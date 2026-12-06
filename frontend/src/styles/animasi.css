@@ -1,0 +1,310 @@
+/* ============================================================================
+   Animasi & Gerak — RentGameWeb (Neon Booth)
+   ----------------------------------------------------------------------------
+   SUMBER NILAI (bukan taksiran):
+     "figma JAVA/prompt_animasi_figcraft_rental_konsol.md" bagian 1 & 2, dan
+     variable collection "NeonBooth / Motion" pada figma.figcraft
+     (motion/press 100, hover 150, fade 200, page 320, toast-in 300,
+      toast-out 200, skeleton 1200, spring/default 300-35).
+
+   PRINSIP YANG DIPATUHI
+     1. Umpan balik muncul saat DITEKAN (press), bukan saat dilepas.
+     2. Spring default tanpa pantulan: cubic-bezier(.22, 1, .36, 1) 350 ms.
+     3. Rute masuk = rute keluar (toast masuk & keluar dari arah yang sama).
+     4. Materialize (scale .96 -> 1 + opacity), bukan sekadar fade.
+     5. Hanya transform/opacity/warna yang dianimasikan; blur tidak.
+     6. Satu-satunya animasi berulang: shimmer skeleton.
+     7. prefers-reduced-motion: semua diganti Dissolve 200 ms tanpa transform,
+        pulsa & shimmer dimatikan.
+
+   File ini dimuat di layer(components) sehingga utilitas Tailwind tetap menang.
+   ========================================================================== */
+
+/* --- Properti kustom agar busur gauge bisa dianimasikan ------------------- */
+@property --persen {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* ============================================================================
+   1. Tombol & item: press 100 ms (scale .97), hover 150 ms
+   ========================================================================== */
+.nb-btn,
+.nb-nav__link,
+.nb-icon-btn,
+.nb-pill-group > * {
+  transition:
+    background-color var(--nb-motion-hover) cubic-bezier(0.4, 0, 0.2, 1),
+    color var(--nb-motion-hover) cubic-bezier(0.4, 0, 0.2, 1),
+    border-color var(--nb-motion-hover) cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow var(--nb-motion-hover) cubic-bezier(0.4, 0, 0.2, 1),
+    transform var(--nb-motion-press) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nb-btn:active,
+.nb-icon-btn:active,
+.nb-pill-group > *:active {
+  transform: scale(0.97);
+}
+
+/* ============================================================================
+   2. Kartu KPI & kartu bilik (signature): hover naik 4 px + glow menguat,
+      press scale .98  — prompt animasi butir 8
+   ========================================================================== */
+.nb-kpi {
+  transition:
+    transform var(--nb-motion-hover) cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow var(--nb-motion-hover) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nb-kpi:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--nb-shadow-card), 0 12px 28px rgba(14, 165, 233, 0.16);
+  }
+}
+
+.nb-kpi:active {
+  transform: scale(0.98);
+}
+
+/* ============================================================================
+   3. Badge Overtime: satu kali berdenyut 600 ms saat layar muncul, TANPA loop
+      — prompt animasi butir 9
+   ========================================================================== */
+.nb-badge--pulse {
+  animation: nb-pulse-sekali 600ms cubic-bezier(0.4, 0, 0.2, 1) 1 both;
+}
+
+@keyframes nb-pulse-sekali {
+  0%   { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+  35%  { box-shadow: 0 0 0 6px rgba(225, 29, 72, 0.22); }
+  100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+}
+
+/* ============================================================================
+   4. Gauge Okupansi: busur terisi 0 -> nilai selama 600 ms ease-out
+      — prompt animasi butir 8 (bagian State & Prototype)
+   ========================================================================== */
+.nb-gauge {
+  transition: --persen 600ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================================
+   5. Toast / umpan balik: masuk 300 ms (geser 24 px + opacity),
+      keluar 200 ms ke arah yang sama, auto-dismiss 3000 ms (diatur app.js)
+      — prompt animasi Tahap D butir 1
+   ========================================================================== */
+.nb-toast {
+  position: fixed;
+  top: var(--nb-space-24);
+  right: var(--nb-space-24);
+  z-index: 1080;
+  max-width: min(430px, calc(100vw - 48px));
+  display: flex;
+  gap: var(--nb-space-12);
+  padding: var(--nb-space-16);
+  border-radius: var(--nb-radius-nested);
+  border: 1px solid var(--nb-glass-border);
+  background-color: var(--nb-glass-modal);
+  -webkit-backdrop-filter: blur(var(--nb-blur-modal));
+  backdrop-filter: blur(var(--nb-blur-modal));
+  box-shadow: var(--nb-shadow-modal);
+  color: var(--nb-text-hi);
+  font-size: 0.8125rem;
+  transform: translateX(0);
+  opacity: 1;
+  transition:
+    transform var(--nb-motion-toast-in) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity var(--nb-motion-toast-in) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nb-toast__body { min-width: 0; flex: 1 1 auto; }
+
+.nb-toast__title {
+  margin: 0 0 2px;
+  font-family: var(--nb-font-body);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  color: var(--nb-text-hi);
+}
+
+.nb-toast__text {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--nb-text-mid);
+  overflow-wrap: anywhere;
+}
+
+.nb-toast__tutup {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--nb-glass-border);
+  border-radius: var(--nb-radius-sm);
+  background-color: transparent;
+  color: var(--nb-text-mid);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--nb-motion-hover) ease, background-color var(--nb-motion-hover) ease;
+}
+
+.nb-toast__tutup:hover {
+  color: var(--nb-text-hi);
+  background-color: var(--nb-hover-pill);
+}
+
+.nb-toast--success { border-left: 3px solid var(--nb-status-success); }
+.nb-toast--info    { border-left: 3px solid var(--nb-status-info); }
+.nb-toast--warning { border-left: 3px solid var(--nb-status-warning); }
+.nb-toast--danger  { border-left: 3px solid var(--nb-status-danger); }
+
+.nb-toast--masuk {
+  animation: nb-toast-masuk var(--nb-motion-toast-in) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nb-toast--keluar {
+  transform: translateX(24px);
+  opacity: 0;
+  transition:
+    transform var(--nb-motion-toast-out) cubic-bezier(0.4, 0, 1, 1),
+    opacity var(--nb-motion-toast-out) cubic-bezier(0.4, 0, 1, 1);
+}
+
+@keyframes nb-toast-masuk {
+  from { transform: translateX(24px); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+/* ============================================================================
+   6. Modal / dropdown: materialize (scale .96 -> 1 + opacity), scrim 0 -> 40 %
+      — prompt animasi Tahap C butir 3 & 4
+   ========================================================================== */
+.nb-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  background-color: var(--nb-scrim);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity var(--nb-motion-fade) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nb-scrim.is-tampil { opacity: 1; }
+
+.nb-modal {
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 350ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nb-modal.is-tampil { opacity: 1; transform: scale(1); }
+
+/* ============================================================================
+   7. Transisi halaman & tab: Motion/Page 320 ms, Motion/Fade 200 ms
+      — prompt animasi bagian 1 & 2
+   ========================================================================== */
+.nb-main {
+  animation: nb-fade-masuk var(--nb-motion-fade) cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes nb-fade-masuk {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Pill aktif pada filter/tab bergeser dengan spring default */
+.nb-pill-group > .is-active {
+  animation: nb-pill-masuk 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes nb-pill-masuk {
+  from { transform: scale(0.94); }
+  to   { transform: scale(1); }
+}
+
+/* ============================================================================
+   8. Skeleton / state loading: shimmer 1200 ms linear, satu-satunya loop
+      — prompt animasi Tahap D butir 5
+   ========================================================================== */
+.nb-skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--nb-radius-sm);
+  background-color: var(--nb-glass-input);
+  min-height: 16px;
+}
+
+.nb-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  animation: nb-shimmer var(--nb-motion-skeleton) linear infinite;
+}
+
+@keyframes nb-shimmer {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%); }
+}
+
+/* ============================================================================
+   9. Aksesibilitas: prefers-reduced-motion -> Dissolve 200 ms tanpa transform
+      — prompt animasi bagian 3 (+ requirement shell §6)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .nb-kpi:hover,
+  .nb-kpi:active,
+  .nb-btn:active,
+  .nb-icon-btn:active,
+  .nb-pill-group > *:active {
+    transform: none;
+  }
+
+  .nb-badge--pulse,
+  .nb-pill-group > .is-active {
+    animation: none;
+  }
+
+  .nb-skeleton::after {
+    animation: none;
+    background-image: none;
+  }
+
+  .nb-toast,
+  .nb-modal,
+  .nb-scrim {
+    transition-duration: 200ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .nb-toast,
+  .nb-toast--masuk,
+  .nb-toast--keluar {
+    animation: none;
+    transform: none;
+  }
+
+  .nb-modal {
+    transform: none;
+    transition-property: opacity;
+  }
+
+  .nb-gauge {
+    transition: none;
+  }
+}

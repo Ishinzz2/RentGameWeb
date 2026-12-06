@@ -7,6 +7,7 @@
   <aside th:replace="~{fragments/sidebar :: sidebar('jaminan')}"></aside>
   <main class="nb-main">
     <div th:replace="~{fragments/topbar :: topbar('Jaminan Sewa', 'Jaminan hanya berlaku untuk sewa Bawa Pulang')}"></div>
+    <div th:replace="~{fragments/flash :: flash}"></div>
 
     <section class="nb-alert nb-alert--info">
       <div>
@@ -16,6 +17,100 @@
           serah unit, dan seluruh jaminan harus selesai sebelum booking dapat berstatus Selesai.
         </p>
       </div>
+    </section>
+
+    <!-- Panel Menunggu Jaminan -->
+    <section class="nb-panel glass-panel">
+      <div class="nb-panel__head">
+        <h2>Menunggu Jaminan</h2>
+        <p th:text="|${#lists.size(menungguJaminan)} booking|">0 booking</p>
+      </div>
+      <div class="nb-table-wrap" th:if="${!#lists.isEmpty(menungguJaminan)}">
+        <table class="nb-table">
+          <caption class="visually-hidden">Booking bawa pulang yang belum memiliki jaminan</caption>
+          <thead>
+            <tr><th scope="col">Booking</th><th scope="col">Member</th><th scope="col">Unit</th><th scope="col">Ambil</th><th scope="col">Status</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="b : ${menungguJaminan}">
+              <td class="nb-mono" th:text="${b.idBooking}">BKG-000</td>
+              <td th:text="${b.member.namaLengkap}">Nama</td>
+              <td th:text="|${b.unit.idUnit} · ${b.unit.nomorBilik}|">PS4-01</td>
+              <td class="nb-mono" th:text="|${T(id.ac.rentgame.core.support.Format).tanggal(b.tglMain)} · ${T(id.ac.rentgame.core.support.Format).jam(b.jamMulai)}|">-</td>
+              <td><span class="nb-badge nb-badge--warning" th:text="${b.statusBooking}">Menunggu</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="nb-empty" th:if="${#lists.isEmpty(menungguJaminan)}">Tidak ada booking yang menunggu jaminan.</p>
+    </section>
+
+    <!-- Form catat jaminan -->
+    <section class="nb-panel glass-panel nb-form-panel">
+      <div class="nb-panel__head">
+        <h2>Catat Jaminan</h2>
+        <p>Deposit Tunai ↔ kartu identitas mengubah field wajib secara otomatis</p>
+      </div>
+      <form th:action="@{/jaminan}" th:object="${form}" method="post" novalidate>
+        <div class="nb-form-grid">
+          <div class="nb-field">
+            <label for="idJaminan">ID Jaminan <span class="nb-req">*</span></label>
+            <input id="idJaminan" type="text" th:field="*{idJaminan}" maxlength="12" required
+                   th:classappend="${#fields.hasErrors('idJaminan')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('idJaminan')}" th:errors="*{idJaminan}"></p>
+          </div>
+
+          <div class="nb-field">
+            <label for="idBooking">Booking (Bawa Pulang) <span class="nb-req">*</span></label>
+            <select id="idBooking" th:field="*{idBooking}" required
+                    th:classappend="${#fields.hasErrors('idBooking')} ? 'is-invalid'">
+              <option value="">— pilih booking —</option>
+              <option th:each="b : ${pilihanBooking}" th:value="${b.idBooking}"
+                      th:text="|${b.idBooking} · ${b.member.namaLengkap} · ${b.unit.idUnit}|"></option>
+            </select>
+            <p class="nb-field__err" th:if="${#fields.hasErrors('idBooking')}" th:errors="*{idBooking}"></p>
+            <p class="nb-field__hint">Hanya booking Bawa Pulang berstatus Menunggu/Berjalan.</p>
+          </div>
+
+          <div class="nb-field">
+            <label for="jenisJaminan">Jenis Jaminan <span class="nb-req">*</span></label>
+            <select id="jenisJaminan" th:field="*{jenisJaminan}" required data-jaminan-jenis>
+              <option value="KTP">KTP</option>
+              <option value="SIM">SIM</option>
+              <option value="Kartu Pelajar/KTM">Kartu Pelajar/KTM</option>
+              <option value="Deposit Tunai">Deposit Tunai</option>
+            </select>
+          </div>
+
+          <div class="nb-field" data-jaminan-field="identitas">
+            <label for="nomorIdentitas">Nomor Identitas</label>
+            <input id="nomorIdentitas" type="text" th:field="*{nomorIdentitas}" maxlength="30"
+                   th:classappend="${#fields.hasErrors('nomorIdentitas')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('nomorIdentitas')}" th:errors="*{nomorIdentitas}"></p>
+            <p class="nb-field__hint">Wajib untuk KTP / SIM / Kartu Pelajar.</p>
+          </div>
+
+          <div class="nb-field" data-jaminan-field="deposit">
+            <label for="nominalDeposit">Nominal Deposit (Rp)</label>
+            <input id="nominalDeposit" type="number" min="1" th:field="*{nominalDeposit}"
+                   th:classappend="${#fields.hasErrors('nominalDeposit')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('nominalDeposit')}" th:errors="*{nominalDeposit}"></p>
+            <p class="nb-field__hint">Wajib untuk Deposit Tunai (minimal Rp 1).</p>
+          </div>
+        </div>
+
+        <div class="nb-alert nb-alert--danger" th:if="${#fields.hasGlobalErrors()}" role="alert">
+          <div>
+            <p class="nb-alert__title">Tidak dapat disimpan</p>
+            <p class="nb-alert__body" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+          </div>
+        </div>
+
+        <div class="nb-form-aksi">
+          <button type="submit" class="nb-btn nb-btn--primary">Simpan Jaminan</button>
+          <a class="nb-btn nb-btn--ghost" th:href="@{/jaminan}">Batal</a>
+        </div>
+      </form>
     </section>
 
     <section class="nb-panel glass-panel">
@@ -28,15 +123,10 @@
           <caption class="visually-hidden">Daftar jaminan sewa</caption>
           <thead>
             <tr>
-              <th scope="col">ID Jaminan</th>
-              <th scope="col">Booking</th>
-              <th scope="col">Member</th>
-              <th scope="col">Unit</th>
-              <th scope="col">Jenis</th>
-              <th scope="col">Nomor / Nominal</th>
-              <th scope="col">Diserahkan</th>
-              <th scope="col">Diambil</th>
-              <th scope="col">Status</th>
+              <th scope="col">ID Jaminan</th><th scope="col">Booking</th><th scope="col">Member</th>
+              <th scope="col">Unit</th><th scope="col">Jenis</th><th scope="col">Nomor / Nominal</th>
+              <th scope="col">Diserahkan</th><th scope="col">Diambil</th><th scope="col">Status</th>
+              <th scope="col"><span class="visually-hidden">Aksi</span></th>
             </tr>
           </thead>
           <tbody th:if="${!#lists.isEmpty(daftar)}">
@@ -62,10 +152,20 @@
                 <span th:class="${T(id.ac.rentgame.core.support.Konstanta).badgeJaminan(j.statusJaminan)}"
                       th:text="${j.statusJaminan}">Ditahan</span>
               </td>
+              <td class="nb-aksi">
+                <span class="nb-aksi__group" th:if="${j.statusJaminan == 'Ditahan'}">
+                  <form th:action="@{/jaminan/{id}/kembalikan(id=${j.idJaminan})}" method="post">
+                    <button type="submit" class="nb-btn nb-btn--ghost nb-btn--sm">Kembalikan</button>
+                  </form>
+                  <form th:action="@{/jaminan/{id}/sita(id=${j.idJaminan})}" method="post">
+                    <button type="submit" class="nb-btn nb-btn--ghost nb-btn--sm nb-btn--danger">Sita</button>
+                  </form>
+                </span>
+              </td>
             </tr>
           </tbody>
           <tbody th:if="${#lists.isEmpty(daftar)}">
-            <tr><td colspan="9" class="nb-empty">Belum ada jaminan tercatat.</td></tr>
+            <tr><td colspan="10" class="nb-empty">Belum ada jaminan tercatat.</td></tr>
           </tbody>
         </table>
       </div>

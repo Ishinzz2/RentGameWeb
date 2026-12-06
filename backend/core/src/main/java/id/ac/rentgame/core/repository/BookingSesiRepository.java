@@ -31,6 +31,19 @@ public interface BookingSesiRepository extends JpaRepository<BookingSesi, String
     long countByStatusBooking(String statusBooking);
     long countByJenisSewa(String jenisSewa);
 
+    /**
+     * Satu booking lengkap (member + unit) untuk halaman detail/check-out.
+     * Wajib JOIN FETCH: open-in-view=false sehingga relasi lazy tidak boleh
+     * disentuh di template.
+     */
+    @Query("""
+           select b from BookingSesi b
+             join fetch b.member
+             join fetch b.unit
+            where b.idBooking = :id
+           """)
+    java.util.Optional<BookingSesi> cariLengkap(@org.springframework.data.repository.query.Param("id") String id);
+
     /** Dipakai penjaga hapus member (mencerminkan FK ON DELETE RESTRICT). */
     long countByMember_IdMember(String idMember);
 

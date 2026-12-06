@@ -1,20 +1,29 @@
 <!--
-  Pesan umpan balik (RedirectAttributes) dalam Bahasa Indonesia.
+  Umpan balik aksi (RedirectAttributes) sebagai TOAST.
   Dipakai: th:replace="~{fragments/flash :: flash}"
-  Sukses dan gagal tidak pernah tampil bersamaan karena controller hanya
-  mengisi salah satunya.
+
+  Spesifikasi gerak (prompt_animasi_figcraft Tahap D butir 1):
+    - muncul dari kanan atas: geser 24 px + opacity, Motion/Toast 300 ms
+    - hilang otomatis setelah 3000 ms, keluar ke arah yang sama 200 ms
+    - prefers-reduced-motion: dissolve 200 ms tanpa transform (lihat animasi.css)
+
+  Auto-dismiss dijalankan app.js ([data-toast]); bila JS mati, toast tetap
+  terbaca dan bisa ditutup manual lewat tombol.
 -->
 <div th:fragment="flash">
-  <div class="nb-alert nb-alert--success" th:if="${sukses != null}" role="status">
-    <div>
-      <p class="nb-alert__title">Berhasil</p>
-      <p class="nb-alert__body" th:text="${sukses}">Data berhasil disimpan.</p>
+  <div class="nb-toast nb-toast--masuk" data-toast="3000" role="status" th:if="${sukses != null}">
+    <div class="nb-toast__body">
+      <p class="nb-toast__title">Berhasil</p>
+      <p class="nb-toast__text" th:text="${sukses}">Data berhasil disimpan.</p>
     </div>
+    <button type="button" class="nb-toast__tutup" data-toast-tutup aria-label="Tutup notifikasi">&times;</button>
   </div>
-  <div class="nb-alert nb-alert--danger" th:if="${gagal != null}" role="alert">
-    <div>
-      <p class="nb-alert__title">Tidak dapat diproses</p>
-      <p class="nb-alert__body" th:text="${gagal}">Data ditolak aturan database.</p>
+
+  <div class="nb-toast nb-toast--danger nb-toast--masuk" data-toast="3000" role="alert" th:if="${gagal != null}">
+    <div class="nb-toast__body">
+      <p class="nb-toast__title">Tidak dapat diproses</p>
+      <p class="nb-toast__text" th:text="${gagal}">Data ditolak aturan database.</p>
     </div>
+    <button type="button" class="nb-toast__tutup" data-toast-tutup aria-label="Tutup notifikasi">&times;</button>
   </div>
 </div>

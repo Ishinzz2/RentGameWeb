@@ -6,7 +6,75 @@
 <div class="nb-shell">
   <aside th:replace="~{fragments/sidebar :: sidebar('extend')}"></aside>
   <main class="nb-main">
-    <div th:replace="~{fragments/topbar :: topbar('Perpanjangan', 'Riwayat tambah durasi sewa')}"></div>
+    <div th:replace="~{fragments/topbar :: topbar('Perpanjangan', 'Tambah durasi sewa yang sedang berjalan')}"></div>
+    <div th:replace="~{fragments/flash :: flash}"></div>
+
+    <section class="nb-panel glass-panel nb-form-panel">
+      <div class="nb-panel__head">
+        <h2>Perpanjang Sewa</h2>
+        <p>Batas kembali lama &amp; baru dihitung sistem (read-only)</p>
+      </div>
+      <form th:action="@{/extend}" th:object="${form}" method="post" novalidate>
+        <div class="nb-form-grid">
+          <div class="nb-field">
+            <label for="idPerpanjangan">ID Perpanjangan <span class="nb-req">*</span></label>
+            <input id="idPerpanjangan" type="text" th:field="*{idPerpanjangan}" maxlength="12" required
+                   th:classappend="${#fields.hasErrors('idPerpanjangan')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('idPerpanjangan')}" th:errors="*{idPerpanjangan}"></p>
+          </div>
+
+          <div class="nb-field">
+            <label for="idBooking">Booking (Berjalan) <span class="nb-req">*</span></label>
+            <select id="idBooking" th:field="*{idBooking}" required
+                    th:classappend="${#fields.hasErrors('idBooking')} ? 'is-invalid'">
+              <option value="">— pilih booking —</option>
+              <option th:each="b : ${pilihanBooking}" th:value="${b.idBooking}"
+                      th:text="|${b.idBooking} · ${b.member.namaLengkap} · ${b.unit.idUnit} · ${b.jenisSewa}|"></option>
+            </select>
+            <p class="nb-field__err" th:if="${#fields.hasErrors('idBooking')}" th:errors="*{idBooking}"></p>
+          </div>
+
+          <div class="nb-field">
+            <label for="tambahanDurasi">Tambahan Durasi (jam) <span class="nb-req">*</span></label>
+            <input id="tambahanDurasi" type="number" min="1" th:field="*{tambahanDurasi}" required
+                   th:classappend="${#fields.hasErrors('tambahanDurasi')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('tambahanDurasi')}" th:errors="*{tambahanDurasi}"></p>
+            <div class="nb-row" style="margin-top:6px">
+              <button type="button" class="nb-btn nb-btn--ghost nb-btn--sm" data-tambah-durasi="12">+12 jam</button>
+              <button type="button" class="nb-btn nb-btn--ghost nb-btn--sm" data-tambah-durasi="24">+24 jam</button>
+            </div>
+          </div>
+
+          <div class="nb-field">
+            <label for="biayaPerpanjangan">Biaya Perpanjangan (Rp) <span class="nb-req">*</span></label>
+            <input id="biayaPerpanjangan" type="number" min="0" th:field="*{biayaPerpanjangan}" required
+                   th:classappend="${#fields.hasErrors('biayaPerpanjangan')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('biayaPerpanjangan')}" th:errors="*{biayaPerpanjangan}"></p>
+          </div>
+
+          <div class="nb-field">
+            <label for="metodeBayar">Metode Bayar <span class="nb-req">*</span></label>
+            <select id="metodeBayar" th:field="*{metodeBayar}" required>
+              <option value="Tunai">Tunai</option>
+              <option value="QRIS">QRIS</option>
+              <option value="Transfer Bank">Transfer Bank</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="nb-alert nb-alert--danger" th:if="${#fields.hasGlobalErrors()}" role="alert">
+          <div>
+            <p class="nb-alert__title">Tidak dapat disimpan</p>
+            <p class="nb-alert__body" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+          </div>
+        </div>
+
+        <div class="nb-form-aksi">
+          <button type="submit" class="nb-btn nb-btn--primary">Simpan Perpanjangan</button>
+          <a class="nb-btn nb-btn--ghost" th:href="@{/extend}">Batal</a>
+        </div>
+      </form>
+    </section>
 
     <section class="nb-panel glass-panel">
       <div class="nb-panel__head">
@@ -18,15 +86,9 @@
           <caption class="visually-hidden">Riwayat perpanjangan sewa</caption>
           <thead>
             <tr>
-              <th scope="col">ID</th>
-              <th scope="col">Booking</th>
-              <th scope="col">Member</th>
-              <th scope="col">Diajukan</th>
-              <th scope="col">Tambahan</th>
-              <th scope="col">Biaya</th>
-              <th scope="col">Metode</th>
-              <th scope="col">Batas Lama</th>
-              <th scope="col">Batas Baru</th>
+              <th scope="col">ID</th><th scope="col">Booking</th><th scope="col">Member</th>
+              <th scope="col">Diajukan</th><th scope="col">Tambahan</th><th scope="col">Biaya</th>
+              <th scope="col">Metode</th><th scope="col">Batas Lama</th><th scope="col">Batas Baru</th>
             </tr>
           </thead>
           <tbody th:if="${!#lists.isEmpty(daftar)}">

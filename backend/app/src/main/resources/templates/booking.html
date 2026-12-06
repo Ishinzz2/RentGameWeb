@@ -7,6 +7,7 @@
   <aside th:replace="~{fragments/sidebar :: sidebar('booking')}"></aside>
   <main class="nb-main">
     <div th:replace="~{fragments/topbar :: topbar('Booking & Sesi', 'Reservasi, sesi berjalan, dan riwayat transaksi')}"></div>
+    <div th:replace="~{fragments/flash :: flash}"></div>
 
     <nav class="nb-pill-group" aria-label="Filter status booking">
       <a th:href="@{/bookings}" th:classappend="${dipilih == 'Semua'} ? 'is-active'"
@@ -24,15 +25,23 @@
     <section class="nb-panel glass-panel">
       <div class="nb-panel__head">
         <h2>Daftar Booking</h2>
-        <p th:text="|Menampilkan ${#lists.size(daftar)} baris|">0 baris</p>
+        <div class="nb-panel__head-aksi">
+          <p th:text="|Menampilkan ${#lists.size(daftar)} baris|">0 baris</p>
+          <a class="nb-btn nb-btn--primary" th:href="@{/bookings/baru}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Buat Booking
+          </a>
+        </div>
       </div>
       <div class="nb-table-wrap">
         <table class="nb-table">
+          <caption class="visually-hidden">Daftar booking dan sesi</caption>
           <thead>
             <tr>
               <th scope="col">ID Booking</th><th scope="col">Member</th><th scope="col">Unit</th>
               <th scope="col">Jenis</th><th scope="col">Jadwal</th><th scope="col">Durasi</th>
               <th scope="col">Batas / Kembali</th><th scope="col">Total Tagihan</th><th scope="col">Status</th>
+              <th scope="col"><span class="visually-hidden">Aksi</span></th>
             </tr>
           </thead>
           <tbody th:if="${!#lists.isEmpty(daftar)}">
@@ -56,10 +65,23 @@
                 <span th:class="${T(id.ac.rentgame.core.support.Konstanta).badgeBooking(b.statusBooking)}"
                       th:text="${b.statusBooking}">Menunggu</span>
               </td>
+              <td class="nb-aksi">
+                <span class="nb-aksi__group">
+                  <!-- Serah unit hanya untuk Menunggu; Bawa Pulang wajib sudah punya jaminan Ditahan -->
+                  <form th:if="${b.statusBooking == 'Menunggu'}" th:action="@{/bookings/{id}/serah(id=${b.idBooking})}" method="post">
+                    <button type="submit" class="nb-btn nb-btn--ghost nb-btn--sm">Serah Unit</button>
+                  </form>
+                  <a th:if="${b.statusBooking == 'Berjalan'}" class="nb-btn nb-btn--ghost nb-btn--sm"
+                     th:href="@{/bookings/{id}/terima(id=${b.idBooking})}">Terima Kembali</a>
+                  <form th:if="${b.statusBooking == 'Menunggu'}" th:action="@{/bookings/{id}/batal(id=${b.idBooking})}" method="post">
+                    <button type="submit" class="nb-btn nb-btn--ghost nb-btn--sm nb-btn--danger">Batalkan</button>
+                  </form>
+                </span>
+              </td>
             </tr>
           </tbody>
           <tbody th:if="${#lists.isEmpty(daftar)}">
-            <tr><td colspan="9" class="nb-empty">Belum ada booking pada filter ini.</td></tr>
+            <tr><td colspan="10" class="nb-empty">Belum ada booking pada filter ini.</td></tr>
           </tbody>
         </table>
       </div>

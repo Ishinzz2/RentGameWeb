@@ -42,10 +42,10 @@
       if (window.matchMedia("(max-width: 992px)").matches) {
         document.body.classList.toggle("sidebar-open");
       } else {
-        document.body.classList.toggle("sidebar-collapsed");
-        var ciutTersimpan = "1";
-        try { localStorage.setItem("nb-sidebar", document.body.classList.contains("sidebar-collapsed") ? "1" : "0"); } catch (e) { /* abaikan */ }
-        void ciutTersimpan;
+        document.body.classList.toggle("sidebar-expanded");
+        try {
+          localStorage.setItem("nb-sidebar-expanded", document.body.classList.contains("sidebar-expanded") ? "1" : "0");
+        } catch (e) { /* abaikan */ }
       }
       return;
     }
@@ -60,8 +60,8 @@
 
   // Ingat keadaan sidebar pada layar besar
   try {
-    if (localStorage.getItem("nb-sidebar") === "1" && window.matchMedia("(min-width: 993px)").matches) {
-      document.body.classList.add("sidebar-collapsed");
+    if (localStorage.getItem("nb-sidebar-expanded") === "1" && window.matchMedia("(min-width: 993px)").matches) {
+      document.body.classList.add("sidebar-expanded");
     }
   } catch (e) { /* abaikan */ }
 
@@ -98,4 +98,58 @@
 
   perbaruiHitungMundur();
   window.setInterval(perbaruiHitungMundur, 30000);
+
+  // --- SearchBar topbar: menyaring baris tabel pada halaman ini ------------
+  function pasangPencarian() {
+    var kotak = document.querySelector("[data-cari]");
+    if (!kotak) return;
+    kotak.addEventListener("input", function () {
+      var kata = kotak.value.trim().toLowerCase();
+      var baris = document.querySelectorAll(".nb-table tbody tr");
+      var tampil = 0;
+
+      for (var i = 0; i < baris.length; i++) {
+        var tr = baris[i];
+        if (tr.querySelector(".nb-empty")) continue;
+        var cocok = kata === "" || tr.textContent.toLowerCase().indexOf(kata) !== -1;
+        tr.hidden = !cocok;
+        if (cocok) tampil++;
+      }
+
+      var info = document.querySelector("[data-cari-info]");
+      if (info) {
+        info.hidden = kata === "";
+        info.textContent = tampil + " baris cocok dengan \"" + kotak.value.trim() + "\"";
+      }
+    });
+  }
+
+  pasangPencarian();
+
+  // --- Toast: auto-dismiss 3000 ms + tombol tutup --------------------------
+  // Spesifikasi: masuk 300 ms dari kanan atas, keluar 200 ms ke arah sama.
+  function tutupToast(el) {
+    if (!el || el.classList.contains("nb-toast--keluar")) return;
+    el.classList.remove("nb-toast--masuk");
+    el.classList.add("nb-toast--keluar");
+    window.setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 200);
+  }
+
+  var daftarToast = document.querySelectorAll("[data-toast]");
+  for (var t = 0; t < daftarToast.length; t++) {
+    (function (el) {
+      var jeda = parseInt(el.getAttribute("data-toast"), 10);
+      if (isNaN(jeda) || jeda <= 0) jeda = 3000;
+      window.setTimeout(function () { tutupToast(el); }, jeda);
+    })(daftarToast[t]);
+  }
+
+  document.addEventListener("click", function (ev) {
+    var tutup = ev.target.closest("[data-toast-tutup]");
+    if (!tutup) return;
+    ev.preventDefault();
+    tutupToast(tutup.closest(".nb-toast"));
+  });
 })();

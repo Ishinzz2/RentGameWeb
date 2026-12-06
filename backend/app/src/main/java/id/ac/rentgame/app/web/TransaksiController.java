@@ -1,31 +1,141 @@
 package id.ac.rentgame.app.web;
 
-import id.ac.rentgame.core.service.TransaksiService;
+import id.ac.rentgame.core.domain.BookingSesi;
+import id.ac.rentgame.core.dto.FormJaminan;
+import id.ac.rentgame.core.dto.FormPerpanjangan;
+import id.ac.rentgame.core.service.JaminanService;
+import id.ac.rentgame.core.service.PerpanjanganService;
+import id.ac.rentgame.core.support.AturanBisnisException;
+import id.ac.rentgame.core.support.Format;
+import id.ac.rentgame.core.support.Konstanta;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** A6, A7 - Jaminan Sewa dan Perpanjangan. */
+import java.util.List;
+
+/**
+ * A6 - Jaminan Sewa dan A7 - Perpanjangan.
+ *
+ * Halaman Jaminan hanya memuat booking Bawa Pulang (Menunggu/Berjalan),
+ * sesuai aturan isolasi jaminan 0.3.3.
+ */
 @Controller
 public class TransaksiController {
 
-    private final TransaksiService transaksi;
+    private final JaminanService jaminanService;
+    private final PerpanjanganService perpanjanganService;
 
-    public TransaksiController(TransaksiService transaksi) {
-        this.transaksi = transaksi;
+    public TransaksiController(JaminanService jaminanService,
+                              PerpanjanganService perpanjanganService) {
+        this.jaminanService = jaminanService;
+        this.perpanjanganService = perpanjanganService;
     }
+
+    // -------------------------------------------------------------- jaminan
 
     @GetMapping("/jaminan")
     public String jaminan(Model model) {
-        model.addAttribute("daftar", transaksi.jaminan());
+        FormJaminan f = new FormJaminan();
+        f.setJenisJaminan(Konstanta.JAMINAN_KTP);
+        f.setNominalDeposit(0);
+        model.addAttribute("form", f);
+        model.addAttribute("daftar", jaminanService.semua());
+        model.addAttribute("pilihanBooking", jaminanService.bookingBawaPulangAktif());
+        model.addAttribute("menungguJaminan", jaminanService.menungguJaminan());
         model.addAttribute("menuAktif", "jaminan");
         return "jaminan";
     }
 
+    @PostMapping("/jaminan")
+    public String simpanJaminan(@Valid @ModelAttribute("form") FormJaminan form,
+                                BindingResult hasil, Model model, RedirectAttributes ra) {
+        if (!hasil.hasErrors()) {
+            try {
+                jaminanService.simpan(form);
+                ra.addFlashAttribute("sukses", "Jaminan " + form.getIdJaminan() + " tercatat (Ditahan).");
+                return "redirect:/jaminan";
+            } catch (AturanBisnisException e) {
+                hasil.reject("global", e.getMessage());
+            }
+        }
+        model.addAttribute("daftar", jaminanService.semua());
+        model.addAttribute("pilihanBooking", jaminanService.bookingBawaPulangAktif());
+        model.addAttribute("menungguJaminan", jaminanService.menungguJaminan());
+        model.addAttribute("menuAktif", "jaminan");
+        return "jaminan";
+    }
+
+    @PostMapping("/jaminan/{id}/kembalikan")
+    public String kembalikanJaminan(@PathVariable String id, RedirectAttributes ra) {
+        try {
+            jaminanService.selesaikan(id, false);
+            ra.addFlashAttribute("sukses", "Jaminan " + id + " ditandai Dikembalikan.");
+        } catch (AturanBisnisException e) {
+            ra.addFlashAttribute("gagal", e.getMessage());
+        }
+        return "redirect:/jaminan";
+    }
+
+    @PostMapping("/jaminan/{id}/sita")
+    public String sitaJaminan(@PathVariable String id, RedirectAttributes ra) {
+        try {
+            jaminanService.selesaikan(id, true);
+            ra.addFlashAttribute("sukses", "Jaminan " + id + " ditandai Disita/Hangus.");
+        } catch (AturanBisnisException e) {
+            ra.addFlashAttribute("gagal", e.getMessage());
+        }
+        return "redirect:/jaminan";
+    }
+
+    // ---------------------------------------------------------- perpanjangan
+
     @GetMapping("/extend")
     public String extend(Model model) {
-        model.addAttribute("daftar", transaksi.perpanjangan());
+        FormPerpanjangan f = new FormPerpanjangan();
+        f.setTambahanDurasi(1);
+        f.setBiayaPerpanjangan(0);
+        f.setMetodeBayar(Konstanta.BAYAR_TUNAI);
+        model.addAttribute("form", f);
+        model.addAttribute("daftar", perpanjanganService.semua());
+        model.addAttribute("pilihanBooking", perpanjanganService.bookingBerjalan());
         model.addAttribute("menuAktif", "extend");
         return "extend";
+    }
+
+    @PostMapping("/extend")
+    public String simpanPerpanjangan(@Valid @ModelAttribute("form") FormPerpanjangan form,
+                                     BindingResult hasil, Model model, RedirectAttributes ra) {
+        if (!hasil.hasErrors()) {
+            try {
+                perpanjanganService.simpan(form);
+                ra.addFlashAttribute("sukses", "Perpanjangan " + form.getIdPerpanjangan() + " tercatat.");
+                return "redirect:/extend";
+            } catch (AturanBisnisException e) {
+                hasil.reject("global", e.getMessage());
+            }
+        }
+        model.addAttribute("daftar", perpanjanganService.semua());
+        model.addAttribute("pilihanBooking", perpanjanganService.bookingBerjalan());
+        model.addAttribute("menuAktif", "extend");
+        return "extend";
+    }
+
+    /** Pratinjau batas kembali (dipakai halaman jaminan untuk info read-only). */
+    @GetMapping("/extend/{id}/batas")
+    public String batas(@PathVariable String id, RedirectAttributes ra) {
+        try {
+            var batas = perpanjanganService.batasSekarang(id);
+            ra.addFlashAttribute("sukses", "Batas kembali efektif " + id + ": " + Format.tanggalJam(batas));
+        } catch (AturanBisnisException e) {
+            ra.addFlashAttribute("gagal", e.getMessage());
+        }
+        return "redirect:/extend";
     }
 }

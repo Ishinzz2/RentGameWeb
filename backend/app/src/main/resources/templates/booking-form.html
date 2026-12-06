@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${judul})}"></head>
+<body>
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar :: sidebar('booking')}"></aside>
+  <main class="nb-main">
+    <div th:replace="~{fragments/topbar :: topbar(${judul}, 'Tarif per jam diambil otomatis dari unit yang dipilih')}"></div>
+    <div th:replace="~{fragments/flash :: flash}"></div>
+
+    <section class="nb-panel glass-panel nb-form-panel">
+      <form th:action="@{${aksi}}" th:object="${form}" method="post" novalidate>
+        <div class="nb-form-grid">
+          <div class="nb-field">
+            <label for="idBooking">ID Booking <span class="nb-req">*</span></label>
+            <input id="idBooking" type="text" th:field="*{idBooking}" maxlength="12" required
+                   placeholder="BKG-20260408"
+                   th:classappend="${#fields.hasErrors('idBooking')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('idBooking')}" th:errors="*{idBooking}"></p>
+          </div>
+
+          <div class="nb-field">
+            <label for="idMember">Member <span class="nb-req">*</span></label>
+            <select id="idMember" th:field="*{idMember}" required
+                    th:classappend="${#fields.hasErrors('idMember')} ? 'is-invalid'">
+              <option value="">— pilih member —</option>
+              <option th:each="m : ${pilihanMember}" th:value="${m.idMember}"
+                      th:text="|${m.idMember} · ${m.namaLengkap}|"></option>
+            </select>
+            <p class="nb-field__err" th:if="${#fields.hasErrors('idMember')}" th:errors="*{idMember}"></p>
+          </div>
+
+          <div class="nb-field">
+            <label for="idUnit">Unit Konsol <span class="nb-req">*</span></label>
+            <select id="idUnit" th:field="*{idUnit}" required
+                    th:classappend="${#fields.hasErrors('idUnit')} ? 'is-invalid'">
+              <option value="">— pilih unit —</option>
+              <option th:each="u : ${pilihanUnit}" th:value="${u.idUnit}"
+                      th:disabled="${u.statusUnit == 'Maintenance'}"
+                      th:text="|${u.idUnit} · ${u.namaKonsol} · ${u.nomorBilik} · Rp ${u.tarifPerJam}/jam${u.statusUnit == 'Maintenance' ? ' (Maintenance)' : ''}|"></option>
+            </select>
+            <p class="nb-field__err" th:if="${#fields.hasErrors('idUnit')}" th:errors="*{idUnit}"></p>
+          </div>
+
+          <div class="nb-field">
+            <label for="jenisSewa">Jenis Sewa <span class="nb-req">*</span></label>
+            <select id="jenisSewa" th:field="*{jenisSewa}" required>
+              <option value="Di Tempat">Di Tempat</option>
+              <option value="Bawa Pulang">Bawa Pulang</option>
+            </select>
+            <p class="nb-field__hint">Bawa Pulang wajib menyerahkan jaminan saat serah unit.</p>
+          </div>
+
+          <div class="nb-field">
+            <label for="tglMain">Tanggal Main <span class="nb-req">*</span></label>
+            <input id="tglMain" type="date" th:field="*{tglMain}" required
+                   th:classappend="${#fields.hasErrors('tglMain')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('tglMain')}" th:errors="*{tglMain}"></p>
+          </div>
+
+          <div class="nb-field">
+            <label for="jamMulai">Jam Mulai <span class="nb-req">*</span></label>
+            <input id="jamMulai" type="time" th:field="*{jamMulai}" required
+                   th:classappend="${#fields.hasErrors('jamMulai')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('jamMulai')}" th:errors="*{jamMulai}"></p>
+          </div>
+
+          <div class="nb-field">
+            <label for="durasiJam">Durasi (jam) <span class="nb-req">*</span></label>
+            <input id="durasiJam" type="number" min="1" th:field="*{durasiJam}" required
+                   th:classappend="${#fields.hasErrors('durasiJam')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('durasiJam')}" th:errors="*{durasiJam}"></p>
+          </div>
+
+          <div class="nb-field">
+            <label for="jumlahStikTambahan">Stik Tambahan</label>
+            <input id="jumlahStikTambahan" type="number" min="0" th:field="*{jumlahStikTambahan}"
+                   th:classappend="${#fields.hasErrors('jumlahStikTambahan')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('jumlahStikTambahan')}" th:errors="*{jumlahStikTambahan}"></p>
+          </div>
+
+          <div class="nb-field">
+            <label for="biayaStikTambahan">Biaya Stik Tambahan (Rp)</label>
+            <input id="biayaStikTambahan" type="number" min="0" th:field="*{biayaStikTambahan}"
+                   th:classappend="${#fields.hasErrors('biayaStikTambahan')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('biayaStikTambahan')}" th:errors="*{biayaStikTambahan}"></p>
+          </div>
+        </div>
+
+        <div class="nb-alert nb-alert--info" role="note">
+          <div>
+            <p class="nb-alert__title">Nilai turunan dihitung sistem</p>
+            <p class="nb-alert__body">
+              Tarif per jam, estimasi biaya sewa, dan jadwal selesai tidak diinput —
+              dihitung dari unit dan durasi saat data disimpan.
+            </p>
+          </div>
+        </div>
+
+        <div class="nb-alert nb-alert--danger" th:if="${#fields.hasGlobalErrors()}" role="alert">
+          <div>
+            <p class="nb-alert__title">Tidak dapat disimpan</p>
+            <p class="nb-alert__body" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+          </div>
+        </div>
+
+        <div class="nb-form-aksi">
+          <button type="submit" class="nb-btn nb-btn--primary">Simpan booking</button>
+          <a class="nb-btn nb-btn--ghost" th:href="@{/bookings}">Batal</a>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+</body>
+</html>

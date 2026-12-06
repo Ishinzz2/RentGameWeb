@@ -40,18 +40,20 @@
   --nb-status-danger: #e11d48;    /* Maintenance, Batal, Disita/Hangus */
 
   /* --- Material kaca (paint + effect dari style Figma) ------------------- */
-  --nb-glass-card: rgba(255, 255, 255, 0.72);      /* glass/card, putih 72% */
-  --nb-glass-panel: rgba(255, 255, 255, 0.80);     /* glass/panel, putih 80% */
-  --nb-glass-sidebar: rgba(255, 255, 255, 0.78);   /* glass/sidebar */
-  --nb-glass-modal: rgba(255, 255, 255, 0.92);     /* glass/modal */
-  --nb-glass-input: rgba(255, 255, 255, 0.60);     /* glass/input */
+  --nb-glass-card: rgba(255, 255, 255, 0.72);      /* node KPI/Tersedia  #FFFFFFB8 */
+  --nb-glass-panel: rgba(255, 255, 255, 0.80);     /* node Panel/Sesi    #FFFFFFCC */
+  --nb-glass-sidebar: rgba(255, 255, 255, 0.72);   /* node Sidebar       #FFFFFFB8 */
+  --nb-glass-modal: rgba(238, 242, 250, 0.85);     /* node Modal         #EEF2FAD9 */
+  --nb-glass-input: rgba(255, 255, 255, 0.70);     /* node SearchBar     #FFFFFFB3 */
   --nb-glass-solid: rgba(255, 255, 255, 0.96);     /* glass/solid-fallback */
   --nb-glass-highlight: rgba(255, 255, 255, 0.90); /* inner shadow atas */
   --nb-glass-border: rgba(148, 163, 184, 0.20);    /* glass/stroke-subtle */
   --nb-glass-border-strong: rgba(148, 163, 184, 0.35); /* prefers-contrast */
-  --nb-active-pill: rgba(108, 75, 255, 0.14);      /* glass/active-pill */
+  --nb-active-pill: rgba(255, 255, 255, 0.72);     /* Nav/dashboard aktif #FFFFFFB8 */
   --nb-hover-pill: rgba(15, 23, 42, 0.06);         /* glass/hover-pill */
   --nb-scrim: rgba(15, 23, 42, 0.30);              /* scrim/modal */
+  --nb-id: #0284c7;                                /* node Id tabel (THead/Td) */
+  --nb-table-head: rgba(238, 242, 250, 0.80);      /* node THead #EEF2FACC */
 
   /* --- Blur (backgroundBlur radius pada style effect) ------------------- */
   --nb-blur-card: 20px;
@@ -87,7 +89,7 @@
   --nb-radius-pill: 999px;
 
   /* --- Sidebar (variable sidebar/*) ------------------------------------- */
-  --nb-sidebar-w: 248px;            /* lebar efektif sidebar (dipakai .nb-shell) */
+  --nb-sidebar-w: 72px;             /* lebar efektif = State=Collapsed (figma.figcraft) */
   --nb-sidebar-margin: 24px;
   --nb-sidebar-collapsed: 72px;
   --nb-sidebar-expanded: 248px;
@@ -111,6 +113,20 @@
   --nb-font-display: "Outfit", system-ui, sans-serif;
   --nb-font-body: "Instrument Sans", system-ui, sans-serif;
   --nb-font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Skala tipografi = text style di figma.figcraft (ukuran/line-height/tracking) */
+  --nb-display-32: 600 2rem/38px var(--nb-font-display);      /* Display/32   -2% */
+  --nb-heading-24: 600 1.5rem/30px var(--nb-font-display);    /* Heading/24   -2% */
+  --nb-heading-20: 600 1.25rem/26px var(--nb-font-display);   /* Heading/20   -1.5% */
+  --nb-title-16:   600 1rem/22px var(--nb-font-body);         /* Title/16     -0.5% */
+  --nb-body-16:    400 1rem/24px var(--nb-font-body);         /* Body/16 */
+  --nb-body-14:    400 0.875rem/20px var(--nb-font-body);     /* Body/14 */
+  --nb-label-14:   500 0.875rem/20px var(--nb-font-body);     /* Label/14 */
+  --nb-caption-12: 500 0.75rem/16px var(--nb-font-body);      /* Caption/12   +1% */
+  --nb-mono-42:    700 2.625rem/46px var(--nb-font-mono);     /* KPI/Num      -3% */
+  --nb-mono-24:    600 1.5rem/30px var(--nb-font-mono);       /* Mono/24      -1% */
+  --nb-mono-14:    500 0.875rem/20px var(--nb-font-mono);     /* Mono/14 */
+  --nb-mono-12:    400 0.75rem/16px var(--nb-font-mono);      /* Mono/12      +2% */
 
   /* --- Jembatan ke variabel Bootstrap 5.3 (--bs-*) ---------------------- */
   --bs-body-font-family: var(--nb-font-body);
@@ -168,6 +184,8 @@
   --nb-active-pill: rgba(108, 75, 255, 0.24);
   --nb-hover-pill: rgba(255, 255, 255, 0.12);
   --nb-scrim: rgba(0, 0, 0, 0.40);
+  --nb-id: #7dd3fc;
+  --nb-table-head: rgba(14, 16, 48, 0.55);
 
   --nb-shadow-card: 0 8px 24px rgba(0, 0, 0, 0.25);
   --nb-shadow-panel: 0 8px 24px rgba(0, 0, 0, 0.25);

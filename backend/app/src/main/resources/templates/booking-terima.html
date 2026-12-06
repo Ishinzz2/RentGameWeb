@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${judul})}"></head>
+<body>
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar :: sidebar('booking')}"></aside>
+  <main class="nb-main">
+    <div th:replace="~{fragments/topbar :: topbar(${judul}, 'Selesaikan sesi dan penyelesaian jaminan')}"></div>
+
+    <section class="nb-panel glass-panel">
+      <div class="nb-panel__head">
+        <h2>Ringkasan Booking</h2>
+        <span class="nb-badge" th:classappend="${booking.jenisSewa == 'Bawa Pulang'} ? 'nb-badge--warning' : 'nb-badge--info'"
+              th:text="${booking.jenisSewa}">Di Tempat</span>
+      </div>
+      <dl class="nb-rincian">
+        <dt>ID booking</dt><dd class="nb-mono" th:text="${booking.idBooking}">BKG-000</dd>
+        <dt>Member</dt><dd th:text="|${booking.member.namaLengkap} (${booking.member.idMember})|">Nama</dd>
+        <dt>Unit</dt><dd th:text="|${booking.unit.idUnit} · ${booking.unit.namaKonsol} · ${booking.unit.nomorBilik}|">Unit</dd>
+        <dt>Batas kembali efektif</dt><dd class="nb-mono" th:text="${booking.batasKembaliEfektifTeks}">-</dd>
+        <dt>Sisa waktu</dt>
+        <dd class="nb-mono" th:classappend="${booking.terlambat} ? 'text-danger'"
+            th:text="${booking.sisaWaktuTeks}">-</dd>
+        <dt>Sewa dasar</dt><dd class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(sewaDasar)}">Rp 0</dd>
+        <dt>Stik tambahan</dt><dd class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(booking.biayaStikTambahan)}">Rp 0</dd>
+        <dt>Perpanjangan</dt><dd class="nb-mono" th:text="${booking.totalPerpanjanganTeks}">Rp 0</dd>
+        <dt>Total tagihan sesi</dt>
+        <dd class="nb-mono nb-strong" th:text="${booking.totalTagihanTeks}">Rp 0</dd>
+      </dl>
+    </section>
+
+    <section class="nb-panel glass-panel nb-form-panel">
+      <form th:action="@{${aksi}}" th:object="${form}" method="post" novalidate>
+        <div class="nb-form-grid">
+          <div class="nb-field">
+            <label for="dendaOvertime">Denda Overtime (Rp)</label>
+            <input id="dendaOvertime" type="number" min="0" th:field="*{dendaOvertime}"
+                   th:classappend="${#fields.hasErrors('dendaOvertime')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('dendaOvertime')}" th:errors="*{dendaOvertime}"></p>
+          </div>
+
+          <div class="nb-field">
+            <label for="metodeBayar">Metode Bayar <span class="nb-req">*</span></label>
+            <select id="metodeBayar" th:field="*{metodeBayar}" required>
+              <option value="">— pilih metode —</option>
+              <option value="Tunai">Tunai</option>
+              <option value="QRIS">QRIS</option>
+              <option value="Transfer Bank">Transfer Bank</option>
+            </select>
+          </div>
+
+          <div class="nb-field nb-field--full" th:if="${booking.bawaPulang}">
+            <label>Penyelesaian Jaminan <span class="nb-req">*</span></label>
+            <div class="nb-pill-group" role="radiogroup" aria-label="Penyelesaian jaminan">
+              <label><input type="radio" th:field="*{aksiJaminan}" value="Kembalikan" class="visually-hidden"> Kembalikan jaminan</label>
+              <label><input type="radio" th:field="*{aksiJaminan}" value="Sita" class="visually-hidden"> Sita / Hangus</label>
+            </div>
+            <p class="nb-field__hint">
+              <span th:text="|${#lists.size(jaminanDitahan)} jaminan masih berstatus Ditahan.|">0 jaminan</span>
+              Pilihan “Sita / Hangus” tidak dapat dibatalkan.
+            </p>
+          </div>
+
+          <div class="nb-field nb-field--full" th:unless="${booking.bawaPulang}">
+            <p class="nb-field__hint">Sewa Di Tempat tidak memiliki jaminan; tidak ada yang perlu diselesaikan.</p>
+          </div>
+        </div>
+
+        <div class="nb-form-aksi">
+          <button type="submit" class="nb-btn nb-btn--primary">Selesaikan check-out</button>
+          <a class="nb-btn nb-btn--ghost" th:href="@{/bookings}">Batal</a>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+</body>
+</html>
