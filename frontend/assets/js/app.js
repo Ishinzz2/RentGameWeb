@@ -130,6 +130,32 @@
 
   pasangPencarian();
 
+  // --- Booking Saya: filter tab status (Semua/Menunggu/Berjalan/Selesai) ---
+  // figma Member/BookingSaya: Tabs/MemberBooking + "Tombol Batalkan hanya
+  // tampil untuk status Menunggu". Filter murni di sisi klien, tanpa request.
+  function pasangTabBooking() {
+    var tab = document.querySelectorAll("[data-tab-booking]");
+    if (!tab.length) return;
+    var kartu = document.querySelectorAll("[data-status]");
+
+    function terapkan(nilai) {
+      for (var i = 0; i < kartu.length; i++) {
+        var status = kartu[i].getAttribute("data-status");
+        kartu[i].hidden = !(nilai === "Semua" || nilai === status);
+      }
+    }
+
+    for (var i = 0; i < tab.length; i++) {
+      tab[i].addEventListener("click", function () {
+        for (var j = 0; j < tab.length; j++) tab[j].classList.remove("is-active");
+        this.classList.add("is-active");
+        terapkan(this.getAttribute("data-tab-booking"));
+      });
+    }
+  }
+
+  pasangTabBooking();
+
   // --- Toast: auto-dismiss 3000 ms + tombol tutup --------------------------
   // Spesifikasi: masuk 300 ms dari kanan atas, keluar 200 ms ke arah sama.
   function tutupToast(el) {

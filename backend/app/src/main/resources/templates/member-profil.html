@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Profil Saya')}"></head>
+<body class="nb-portal-member">
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar-member :: sidebarMember('profil')}"></aside>
+  <main class="nb-main nb-main--member">
+
+    <div class="nb-topbar">
+      <div class="nb-topbar__title">
+        <h1>Profil Saya</h1>
+        <p th:text="|Member ${member.idMember} · terdaftar ${T(id.ac.rentgame.core.support.Format).tanggal(member.tglDaftar)}|">Member</p>
+      </div>
+    </div>
+
+    <div th:replace="~{fragments/flash :: flash}"></div>
+
+    <!--
+      figma.figcraft Member/Profil/Desktop (1440x1024):
+      Card/IdentitySummary 416x876 @ (120,124) r28 padding 28
+      Panel/FormProfil      856x876 @ (560,124) r28 padding 28, gap 24
+    -->
+    <div class="nb-profilgrid">
+
+      <aside class="nb-panel glass-panel nb-identitas" aria-labelledby="judul-identitas">
+        <div class="nb-formstack">
+          <div class="nb-identitas__avatar" aria-hidden="true"
+               th:text="${#strings.substring(member.namaLengkap,0,1)}">R</div>
+          <div>
+            <h2 id="judul-identitas" class="nb-identitas__nama" th:text="${member.namaLengkap}">Nama</h2>
+            <p class="nb-mono nb-muted" th:text="${member.idMember}">MBR-000</p>
+          </div>
+
+          <dl class="nb-rincian">
+            <dt>Nomor HP</dt><dd class="nb-mono" th:text="${member.noHp}">08xx</dd>
+            <dt>Email</dt><dd th:text="${member.email} ?: 'Belum diisi'">-</dd>
+            <dt>Alamat</dt>
+            <dd>
+              <span th:if="${!member.alamatKosong}" th:text="${member.alamat}">Alamat</span>
+              <span th:if="${member.alamatKosong}" class="nb-badge nb-badge--warning">Belum diisi</span>
+            </dd>
+            <dt>Terdaftar</dt>
+            <dd class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).tanggal(member.tglDaftar)}">-</dd>
+          </dl>
+
+          <form th:action="@{/member/keluar}" method="post">
+            <button type="submit" class="nb-btn nb-btn--ghost nb-btn--sm">Ganti Peran (Kembali ke M0)</button>
+          </form>
+        </div>
+      </aside>
+
+      <section class="nb-panel glass-panel nb-panel--form" aria-labelledby="judul-ubah">
+        <form th:action="@{/member/profil}" th:object="${form}" method="post" novalidate>
+          <div class="nb-formstack">
+            <div class="nb-panel__head">
+              <h2 id="judul-ubah">Ubah Data Profil</h2>
+              <span class="nb-badge nb-badge--info">ID tidak dapat diubah</span>
+            </div>
+
+            <div class="nb-form-grid">
+              <div class="nb-field">
+                <label for="idMember">ID Member</label>
+                <input id="idMember" type="text" th:field="*{idMember}" readonly>
+              </div>
+
+              <div class="nb-field">
+                <label for="namaLengkap">Nama Lengkap <span class="nb-req">*</span></label>
+                <input id="namaLengkap" type="text" th:field="*{namaLengkap}" maxlength="100" required
+                       th:classappend="${#fields.hasErrors('namaLengkap')} ? 'is-invalid'">
+                <p class="nb-field__err" th:if="${#fields.hasErrors('namaLengkap')}" th:errors="*{namaLengkap}"></p>
+              </div>
+
+              <div class="nb-field">
+                <label for="noHp">Nomor HP <span class="nb-req">*</span></label>
+                <input id="noHp" type="tel" th:field="*{noHp}" maxlength="15" required
+                       th:classappend="${#fields.hasErrors('noHp')} ? 'is-invalid'">
+                <p class="nb-field__hint">Nomor ini dipakai untuk masuk kembali ke portal.</p>
+                <p class="nb-field__err" th:if="${#fields.hasErrors('noHp')}" th:errors="*{noHp}"></p>
+              </div>
+
+              <div class="nb-field">
+                <label for="email">Email <span class="nb-opt">(opsional)</span></label>
+                <input id="email" type="email" th:field="*{email}" maxlength="100"
+                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                <p class="nb-field__err" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+              </div>
+
+              <div class="nb-field nb-field--full">
+                <label for="alamat">Alamat <span class="nb-opt">(opsional)</span></label>
+                <textarea id="alamat" th:field="*{alamat}" rows="3"></textarea>
+              </div>
+
+              <div class="nb-field">
+                <label for="tglDaftar">Tanggal Daftar <span class="nb-req">*</span></label>
+                <input id="tglDaftar" type="date" th:field="*{tglDaftar}" readonly>
+                <p class="nb-field__hint">Tanggal pendaftaran tidak dapat diubah.</p>
+              </div>
+            </div>
+
+            <p class="nb-alert nb-alert--danger" th:if="${#fields.hasGlobalErrors()}">
+              <span class="nb-alert__title">Tidak dapat disimpan</span>
+              <span class="nb-alert__body" th:each="pesan : ${#fields.globalErrors()}" th:text="${pesan}">-</span>
+            </p>
+          </div>
+
+          <div class="nb-formstack__footer">
+            <a class="nb-btn nb-btn--ghost" th:href="@{/member/beranda}">Kembali</a>
+            <button type="submit" class="nb-btn nb-btn--primary">Simpan Perubahan</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

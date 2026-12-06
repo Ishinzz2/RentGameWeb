@@ -10,7 +10,12 @@
   Auto-dismiss dijalankan app.js ([data-toast]); bila JS mati, toast tetap
   terbaca dan bisa ditutup manual lewat tombol.
 -->
-<div th:fragment="flash">
+<!--
+  Root fragmen memakai th:if: bila tidak ada pesan, elemen tidak dirender sama
+  sekali sehingga tidak menyisakan simpul kosong yang menambah jarak flex
+  (figma: konten halaman mulai tepat di bawah Header/TopBar).
+-->
+<div th:fragment="flash" th:if="${sukses != null or gagal != null}">
   <div class="nb-toast nb-toast--masuk" data-toast="3000" role="status" th:if="${sukses != null}">
     <div class="nb-toast__body">
       <p class="nb-toast__title">Berhasil</p>

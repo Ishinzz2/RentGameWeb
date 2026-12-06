@@ -187,6 +187,26 @@ Di template, semua nilai turunan wajib **read-only** (teks, bukan input).
 - Umpan balik aksi dirender sebagai **toast** (`fragments/flash.html` + `animasi.css`),
   bukan banner statis: masuk dari kanan atas, auto-dismiss 3000 ms (`data-toast`).
 
+- **Portal Member memakai penanda `body.nb-portal-member`.** Semua aturan offset portal
+  (topbar `min-height: 68px` + `margin-bottom: 4px`, `main { padding-top: 4px; gap: 24px }`)
+  hanya boleh aktif lewat kelas itu supaya halaman admin tidak ikut bergeser. Geometri
+  acuannya `Member/*/Desktop` pada `figma.figcraft`: header 1296x68 @ (120,28), blok konten
+  pertama selalu mulai **y = 124**.
+- **Wrapper toast wajib `display: contents`** (`.nb-main > div:has(> .nb-toast)`). Toast
+  adalah overlay pada desain (`Overlay/Toast-*`), jadi tidak boleh mengambil satu celah
+  `gap` di dalam flex `.nb-main`.
+- **Komponen portal Member** (M0-M5) tinggal di blok `PORTAL MEMBER` pada `components.css`:
+  `.nb-masuk*` (Card/PilihPeran 560x683 r28 p32 g20; RoleSelector 2x242x86 r18),
+  `.nb-peran*`, `.nb-mgrid*`, `.nb-sesi*`, `.nb-unitt*`, `.nb-catalog`/`.nb-unitcard*`,
+  `.nb-ajukan`/`.nb-formstack*`/`.nb-policy`/`.nb-nextsteps`, `.nb-bookinggrid`/
+  `.nb-bookinglist`/`.nb-bookingcard*`/`.nb-drawer*`, `.nb-profilgrid`/`.nb-identitas*`,
+  `.nb-seg`, `.nb-jadwal`, `.nb-caption`, `.nb-divider-fade`, `.nb-table--tinggi`.
+  Nilainya hasil pengukuran `figma.figcraft`, bukan taksiran — jangan diubah tanpa
+  mengukur ulang di browser pada 1440x1024.
+- **Label & helper field** memakai ukuran desain: label 11/16 (bukan 12/18), helper 11/16,
+  input `line-height: 18px` sehingga tinggi kotak input = 44 px. Perubahan salah satu nilai
+  ini akan menggeser tinggi `Card/PilihPeran` dari 683 px.
+
 ### 4.4 Bahasa dan Gaya Komunikasi
 
 - **Semua** dokumentasi, komentar kode, pesan UI, nama menu, dan pesan commit memakai **Bahasa Indonesia**.
@@ -301,6 +321,16 @@ Perubahan dianggap selesai hanya jika **semua** terpenuhi:
 | POST | `/extend` | Catat perpanjangan (booking Berjalan) |
 | GET | `/reports/revenue` | Laporan Pendapatan & Denda |
 | GET | `/reports/inventory` | Laporan Inventaris & Game |
+| GET | `/member` | Portal Member M0 - Pilih Peran / Masuk (pencocokan id_member + no_hp) |
+| POST | `/member/masuk` | Cocokkan id_member + no_hp, lalu simpan id_member pada sesi web |
+| POST | `/member/keluar` | Hapus id_member dari sesi (Ganti Peran) |
+| GET | `/member/beranda` | M1 Beranda member (sesi aktif, unit tersedia, 3 booking terakhir) |
+| GET | `/member/katalog` | M2 Katalog unit + game (read-only) |
+| GET | `/member/ajukan` | M3 Form ajukan booking (ID booking dibuat otomatis) |
+| POST | `/member/ajukan` | Kirim permintaan booking (status Menunggu) |
+| GET | `/member/booking?pilih=` | M4 Booking Saya + drawer detail read-only |
+| POST | `/member/booking/{id}/batal` | Batalkan booking milik sendiri berstatus Menunggu |
+| GET/POST | `/member/profil` | M5 Profil: tampilkan + simpan perubahan data member |
 
 Aturan yang mengikat rute tulis:
 
@@ -310,6 +340,14 @@ Aturan yang mengikat rute tulis:
 - Kegagalan aturan bisnis dikembalikan sebagai **pesan validasi form** (`BindingResult`)
   untuk simpan, dan **flash `gagal`** untuk hapus — tidak pernah stack trace 500.
 - Semua pesan berbahasa Indonesia dan siap tampil apa adanya.
+- **Rute `/member/**` bukan autentikasi.** M0 hanya mencocokkan `id_member` + `no_hp` yang
+  sudah terdaftar (desain `Field/IDMember` + `Field/NomorHPTerdaftar`), tanpa kata sandi,
+  OTP, atau pembuatan akun. Sesi web hanya menyimpan `id_member`; otorisasi tetap dicek di
+  controller (booking yang dibatalkan harus milik member pada sesi). Menambah login
+  sungguhan tetap **di luar cakupan** (§7).
+- **Member tidak boleh mengubah nilai turunan.** Seluruh `total_tagihan`, `jadwal_selesai`,
+  `batas_kembali_efektif`, dan `total_perpanjangan` dirender read-only dari `Perhitungan`.
+  Pencatatan jaminan & perpanjangan tetap wewenang kasir.
 
 Aturan khusus alur Bawa Pulang (mencerminkan trigger MySQL, jangan dilonggarkan):
 
@@ -350,7 +388,8 @@ Baca bagian ini sebelum mengubah apa pun.
 
 Hal berikut **tidak boleh** dibuat walau terasa berguna:
 
-- Login/autentikasi, role-based access control, session.
+- Login/autentikasi sungguhan, role-based access control, kata sandi/OTP. (Portal Member
+  M0 pada §5.6 **bukan** autentikasi: hanya pencocokan `id_member` + `no_hp`, sesuai desain.)
 - Payment gateway, notifikasi WhatsApp/email/OTP.
 - Pengantaran unit, kurir, GPS/pelacakan.
 - Unggah foto KTP / foto kondisi unit, tanda tangan digital.
@@ -371,3 +410,4 @@ jangan dibuat.
 | 2026-12-06 | Dokumen dibuat: struktur modular `core`+`app`, skema kanonik, 3 penyesuaian P1–P3, kontrak urutan `@layer`, alur build/jalan, aturan wajib pembaruan |
 | 2026-12-06 | Tambah CRUD data master (Member/Unit/Game): paket `dto/`, fragmen `flash`, halaman `*-form` + `hapus`, kontrak rute §5.6, butir DoD 7–8 (uji POST + penjaga hapus) |
 | 2026-12-06 | Tambah CRUD transaksi (booking → serah → terima kembali, jaminan, perpanjangan), lapisan animasi `animasi.css` 1:1 `prompt_animasi_figcraft`, toast menggantikan alert, kontrak rute transaksi + aturan urutan operasi Bawa Pulang |
+| 2026-12-06 | Tambah Portal Member M0-M5 (`PortalMemberController`, `PortalMemberService`, `FormMasuk`, fragmen `sidebar-member`, 6 template `member-*`): geometri 1:1 `Member/*/Desktop` (M0 560x683, topbar 68, konten mulai y=124), `body.nb-portal-member`, blok CSS `PORTAL MEMBER` (62 kelas), ID booking otomatis, kontrak rute `/member/**`, dan penegasan bahwa portal ini bukan autentikasi |

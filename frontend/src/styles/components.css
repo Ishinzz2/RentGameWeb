@@ -785,18 +785,21 @@ textarea:focus-visible,
 }
 
 .nb-field {
+  /* figma Field/*: label 16 + gap 6 + input 44 + gap 6 + helper 16 = 88 */
   display: flex;
   flex-direction: column;
-  gap: var(--nb-space-4);
+  gap: 6px;
   min-width: 0;
 }
 
 .nb-field--full { grid-column: 1 / -1; }
 
 .nb-field > label {
-  font-size: 0.75rem;
+  /* figma LabelRow 496x16: teks label 11/16, kapital */
+  font-size: 0.6875rem;
+  line-height: 16px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
   color: var(--nb-text-mid);
   text-transform: uppercase;
 }
@@ -808,6 +811,7 @@ textarea:focus-visible,
 .nb-field > select,
 .nb-field > textarea {
   width: 100%;
+  min-height: 44px;                  /* figma InputBox: 44 */
   padding: 0.55rem 0.75rem;
   border-radius: var(--nb-radius-input);
   border: 1px solid var(--nb-glass-border);
@@ -815,7 +819,7 @@ textarea:focus-visible,
   color: var(--nb-text-hi);
   font-family: var(--nb-font-body);
   font-size: 0.875rem;
-  line-height: 1.35;
+  line-height: 18px;                 /* figma InputBox 44 = 18 + 2*12 + 2 border */
   transition: border-color var(--nb-motion-hover) ease, box-shadow var(--nb-motion-hover) ease;
 }
 
@@ -835,8 +839,18 @@ textarea:focus-visible,
 .nb-field > select.is-invalid,
 .nb-field > textarea.is-invalid { border-color: var(--nb-status-danger); }
 
-.nb-field__hint { margin: 0; font-size: 0.6875rem; color: var(--nb-text-mid); }
-.nb-field__err  { margin: 0; font-size: 0.6875rem; color: var(--nb-status-danger); }
+.nb-field__hint {
+  margin: 0;
+  font-size: 0.6875rem;
+  line-height: 16px;                 /* figma Helper: 16 px */
+  color: var(--nb-text-mid);
+}
+.nb-field__err {
+  margin: 0;
+  font-size: 0.6875rem;
+  line-height: 16px;
+  color: var(--nb-status-danger);
+}
 
 .nb-form-aksi {
   display: flex;
@@ -923,6 +937,825 @@ textarea:focus-visible,
 @keyframes nb-masuk {
   from { opacity: 0; }
   to   { opacity: 1; }
+}
+
+
+/* ============================================================================
+   PORTAL MEMBER — figma.figcraft halaman "03 Member" (frame 1440x1024)
+   ----------------------------------------------------------------------------
+   Geometri diambil langsung dari node asli, bukan taksiran:
+     Card/PilihPeran          560x683 @ (440,168)  r28 p32 gap20
+     Card/SesiAktif           780x392 @ (120,124)  r28
+     Card/UnitTersedia        492x392 @ (924,124)  r28 p26
+     Panel/BookingTerakhir   1296x456 @ (120,540)  r28 p26 gap18
+     FilterBar/Katalog       1296x50  @ (120,112)
+     Grid/Catalog            1296x800, Row 388, gap 24 (3 kartu @416)
+     Panel/FormAjukanBooking  760x876 @ (120,124)  r28 p28
+     Panel/PratinjauReadOnly  512x876 @ (904,124)  r28 p26
+     List/MyBookings          720, gap 16, BookingCard 720x183 r24 p22 gap12
+     Drawer/DetailBooking     552x888 @ (864,112) r28 p28
+     Card/IdentitySummary     416x876 @ (120,124) r28 p28
+     Panel/FormProfil         856x876 @ (560,124) r28 p28
+   Lebar konten desain = 1440 - 72 (sidebar) - 24 (gap) - 2*24 (padding) = 1296.
+   ========================================================================== */
+
+/* --- RoleSelector (figma Member/M0: dua kartu peran 242x86, r18) --------- */
+.nb-peran {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;                         /* figma RoleSelector: gap 12, total 496 */
+}
+
+.nb-peran__kartu {
+  min-height: 86px;                  /* figma Role/Admin & Role/Member: 86 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;                          /* figma: gap 6 */
+  padding: 0 12px;
+  border-radius: 18px;               /* figma cornerRadius 18 */
+  border: 1px solid var(--nb-glass-border);
+  background-color: var(--nb-glass-card);   /* #FFFFFFB8 */
+  color: var(--nb-text-mid);                /* Role/Admin: #475569 */
+  font-family: var(--nb-font-body);
+  font-size: 0.875rem;               /* figma 14/20 */
+  line-height: 20px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color var(--nb-motion-hover) ease,
+    color var(--nb-motion-hover) ease,
+    box-shadow var(--nb-motion-hover) ease,
+    transform var(--nb-motion-press) ease;
+}
+
+.nb-peran__kartu:hover {
+  color: var(--nb-text-hi);
+  box-shadow: var(--nb-shadow-card);
+}
+
+.nb-peran__kartu:active { transform: scale(0.97); }   /* press 100 ms */
+
+.nb-peran__kartu.is-active {
+  color: var(--nb-text-hi);                 /* Role/Member: #0F172A */
+  background-color: var(--nb-glass-card);
+  box-shadow:
+    inset 0 0 0 1px rgba(108, 75, 255, 0.10),   /* #6C4BFF1A */
+    var(--nb-shadow-card);
+}
+
+.nb-peran__ikon svg {
+  width: 18px;
+  height: 18px;                      /* figma Icon: Vector 18 */
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* figma Divider/Fade 496x1 (memudar di kedua ujung) */
+.nb-divider-fade {
+  display: block;
+  height: 1px;
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    var(--nb-glass-border-strong) 22%,
+    var(--nb-glass-border-strong) 78%,
+    transparent
+  );
+}
+
+/* --- M0 Pilih Peran ------------------------------------------------------ */
+.nb-masuk {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--nb-space-24);
+}
+
+.nb-masuk__kartu {
+  width: 100%;
+  max-width: 560px;                  /* figma Card/PilihPeran: 560 */
+  padding: 32px;                     /* figma padding 32, gap 20 */
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.nb-masuk__brand {
+  /* figma BrandTop 496x150: monogram 52 + gap10 + title 38 + gap10 + sub 40 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;                         /* figma BrandTop: gap 10 */
+  text-align: center;
+}
+
+/* figma Brand/Monogram 52x52 r14 */
+.nb-masuk__brand .nb-monogram {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  font-size: 1rem;
+}
+
+.nb-masuk__brand strong {
+  /* figma Title: Outfit 700 32/38 */
+  font-family: var(--nb-font-display);
+  font-size: 2rem;
+  line-height: 38px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--nb-text-hi);
+}
+
+.nb-masuk__brand > span {
+  font-size: 0.875rem;
+  line-height: 20px;
+  color: var(--nb-text-mid);
+}
+
+.nb-masuk__masuk {
+  width: 100%;
+  min-height: 48px;                  /* figma Btn/Masuk: 496x48 r16 */
+  justify-content: center;
+  border-radius: var(--nb-radius-button);
+}
+
+.nb-masuk__catatan {
+  margin: 0;
+  padding: 9px 14px;                 /* figma HelperNote 496x36 (r12, border 1px) */
+  border-radius: 12px;
+  background-color: var(--nb-glass-input);
+  border: 1px solid var(--nb-glass-border);
+  font-size: 0.75rem;
+  line-height: 16px;
+  color: var(--nb-text-mid);
+}
+
+/* --- Segmented control (Jenis Sewa / Pilih Peran) ------------------------ */
+.nb-seg {
+  display: flex;
+  gap: 6px;                          /* figma Segmented/JenisSewa: p5 gap6 */
+  padding: 5px;
+  border-radius: var(--nb-radius-button);
+  border: 1px solid var(--nb-glass-border);
+  background-color: var(--nb-glass-input);
+}
+
+.nb-seg > a,
+.nb-seg > label,
+.nb-seg > button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 38px;                  /* figma Seg/*: 38 */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: var(--nb-radius-input);
+  background: transparent;
+  font-family: var(--nb-font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--nb-text-mid);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--nb-motion-hover) ease,
+    color var(--nb-motion-hover) ease;
+}
+
+.nb-seg > a:hover,
+.nb-seg > label:hover,
+.nb-seg > button:hover { color: var(--nb-text-hi); }
+
+.nb-seg > a.is-active,
+.nb-seg > label.is-active,
+.nb-seg > button.is-active {
+  background-color: var(--nb-glass-card);
+  color: var(--nb-text-hi);
+  box-shadow: var(--nb-shadow-card);
+}
+
+.nb-seg input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nb-seg > label { position: relative; }
+
+/* --- Teks bantu kecil ---------------------------------------------------- */
+.nb-caption {
+  margin: 0;
+  font-size: 0.6875rem;              /* figma Label 11/14 */
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--nb-text-mid);
+}
+
+.nb-teks-danger { color: var(--nb-status-danger); }
+
+/* --- M1 Beranda: Card/SesiAktif + Card/UnitTersedia ---------------------- */
+.nb-mgrid {
+  display: grid;
+  gap: var(--nb-space-24);
+  align-items: stretch;
+}
+
+.nb-mgrid--beranda {
+  /* figma: 780 + 24 + 492 = 1296 */
+  grid-template-columns: minmax(0, 780fr) minmax(0, 492fr);
+}
+
+.nb-sesi {
+  position: relative;
+  overflow: hidden;
+}
+
+.nb-sesi__aura {
+  position: absolute;
+  top: -40px;                        /* figma ActiveAura: 320 @ (460,-40) */
+  left: 50%;
+  width: 320px;
+  height: 320px;
+  margin-left: -40px;
+  border-radius: 50%;
+  background-color: var(--nb-glow-coral);
+  opacity: 0.14;
+  filter: blur(60px);
+  pointer-events: none;
+}
+
+.nb-sesi__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nb-space-16);
+  min-width: 0;
+}
+
+.nb-sesi__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--nb-space-12);
+}
+
+.nb-sesi__judul {
+  margin: 4px 0 0;
+  font-family: var(--nb-font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--nb-text-hi);
+}
+
+.nb-sesi__unit {
+  margin: 0;
+  font-family: var(--nb-font-mono);
+  font-size: 1.5rem;                 /* figma Mono/24 */
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--nb-text-hi);
+}
+
+.nb-sesi__konsol {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  color: var(--nb-text-mid);
+}
+
+.nb-sesi__aksi { align-self: flex-start; }
+
+.nb-unitt__angka {
+  display: flex;
+  gap: var(--nb-space-24);
+  padding: var(--nb-space-16) 0;
+}
+
+.nb-unitt__angka > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nb-unitt__angka strong {
+  font-family: var(--nb-font-mono);
+  font-size: 2rem;                   /* figma Mono/32 KPI */
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--nb-text-hi);
+}
+
+.nb-unitt__angka span {
+  font-size: 0.75rem;
+  color: var(--nb-text-mid);
+}
+
+.nb-unitt__daftar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.nb-unitt__daftar > li {
+  padding: 8px 12px;
+  border-radius: var(--nb-radius-sm);
+  background-color: var(--nb-glass-input);
+  border: 1px solid var(--nb-glass-border);
+  font-family: var(--nb-font-mono);
+  font-size: 0.75rem;
+  color: var(--nb-text-mid);
+}
+
+.nb-unitt__aksi { align-self: stretch; justify-content: center; }
+
+/* Panel Booking Terakhir: r28 p26 gap18 (figma Panel/BookingTerakhir) */
+.nb-panel--booking { padding: 26px; gap: 18px; }
+
+/* Tabel beranda: THead 45, Row 90 (figma Row/BKG-20260401 = 1242x90) */
+.nb-table--tinggi th { height: 45px; }
+.nb-table--tinggi td { height: 90px; }
+
+/* --- M2 Katalog --------------------------------------------------------- */
+.nb-filterbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nb-space-16);
+  flex-wrap: wrap;
+  min-height: 50px;                  /* figma FilterBar/Katalog: 1296x50 */
+  padding: 0 var(--nb-space-16);
+  border-radius: var(--nb-radius-card);
+}
+
+.nb-filterbar__left {
+  display: flex;
+  align-items: center;
+  gap: var(--nb-space-12);
+}
+
+.nb-filterbar__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--nb-text-mid);
+}
+
+.nb-filterbar__hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--nb-text-mid);
+}
+
+.nb-catalog {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));  /* figma Row1: 3 x 416 */
+  gap: var(--nb-space-24);
+  align-items: stretch;
+}
+
+.nb-unitcard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nb-space-12);
+  padding: 20px;                     /* figma kartu katalog r18 p20 */
+  min-height: 388px;                 /* figma Row1 tinggi 388 */
+  border-radius: var(--nb-radius-card);
+}
+
+.nb-unitcard.is-off { opacity: 0.72; }
+
+.nb-unitcard__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--nb-space-12);
+}
+
+.nb-unitcard__id {
+  margin: 0;
+  font-family: var(--nb-font-mono);
+  font-size: 0.75rem;                /* figma Mono/12 ID */
+  color: var(--nb-id);
+}
+
+.nb-unitcard__name {
+  margin: 2px 0 0;
+  font-family: var(--nb-font-display);
+  font-size: 1rem;                   /* figma Title/16 */
+  font-weight: 600;
+  color: var(--nb-text-hi);
+}
+
+.nb-unitcard__meta {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--nb-space-12);
+  border-radius: var(--nb-radius-sm);
+  background-color: var(--nb-glass-input);
+  border: 1px solid var(--nb-glass-border);
+}
+
+.nb-unitcard__meta > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--nb-space-8);
+}
+
+.nb-unitcard__meta dt {
+  font-size: 0.75rem;
+  color: var(--nb-text-mid);
+}
+
+.nb-unitcard__meta dd {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--nb-text-hi);
+}
+
+.nb-unitcard__games {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.nb-unitcard__games-title {
+  margin: 0 0 6px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--nb-text-mid);
+}
+
+.nb-unitcard__games ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nb-unitcard__games li {
+  padding: 4px 10px;
+  border-radius: var(--nb-radius-pill);
+  background-color: var(--nb-glass-input);
+  border: 1px solid var(--nb-glass-border);
+  font-size: 0.75rem;
+  color: var(--nb-text-mid);
+}
+
+/* --- M3 Ajukan Booking: 760 + 24 + 512 = 1296 --------------------------- */
+.nb-ajukan {
+  display: grid;
+  grid-template-columns: minmax(0, 760fr) minmax(0, 512fr);
+  gap: var(--nb-space-24);
+  align-items: start;
+}
+
+.nb-panel--form { padding: 28px; }        /* figma Panel/Form*: p28 */
+.nb-panel--pratinjau { padding: 26px; }   /* figma Panel/Pratinjau: p26 */
+
+.nb-formstack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nb-space-16);
+  min-width: 0;
+}
+
+.nb-formstack__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--nb-space-12);
+  margin-top: var(--nb-space-24);
+  padding-top: var(--nb-space-16);
+  border-top: 1px solid var(--nb-glass-border);
+}
+
+.nb-jadwal {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--nb-space-16);
+}
+
+.nb-policy {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nb-space-12);
+  padding: var(--nb-space-16);
+  border-radius: var(--nb-radius-nested);
+  background-color: var(--nb-glass-input);
+  border: 1px solid var(--nb-glass-border);
+}
+
+.nb-policy__ikon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background-color: var(--nb-status-info);
+  color: var(--nb-text-inverse);
+  font-family: var(--nb-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.nb-policy p {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--nb-text-mid);
+}
+
+.nb-nextsteps {
+  padding: 18px;                     /* figma NextSteps: r18 p18 gap10 */
+  border-radius: var(--nb-radius-nested);
+  background-color: var(--nb-glass-input);
+  border: 1px solid var(--nb-glass-border);
+}
+
+.nb-nextsteps__judul {
+  margin: 0 0 10px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--nb-text-mid);
+}
+
+.nb-nextsteps ol {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--nb-text-mid);
+}
+
+/* --- M4 Booking Saya: List 720 + 24 + Drawer 552 = 1296 ----------------- */
+.nb-bookinggrid {
+  display: grid;
+  grid-template-columns: minmax(0, 720fr) minmax(0, 552fr);
+  gap: var(--nb-space-24);
+  align-items: start;
+}
+
+.nb-bookinglist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nb-space-16);
+  min-width: 0;
+}
+
+.nb-bookinglist__rule {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--nb-text-mid);
+}
+
+.nb-bookingcard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nb-space-12);
+  padding: 22px;                     /* figma BookingCard: p22 gap12 */
+  border-radius: var(--nb-radius-card);
+  transition: box-shadow var(--nb-motion-hover) ease, border-color var(--nb-motion-hover) ease;
+}
+
+.nb-bookingcard.is-dipilih {
+  border-color: var(--nb-glow-cyan);
+  box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.16), var(--nb-shadow-card);
+}
+
+.nb-bookingcard__top,
+.nb-bookingcard__mid,
+.nb-bookingcard__bot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nb-space-12);
+}
+
+.nb-bookingcard__mid { align-items: flex-end; }
+
+.nb-bookingcard__unit {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--nb-text-hi);
+}
+
+.nb-bookingcard__jadwal {
+  margin: 3px 0 0;
+  font-size: 0.75rem;
+  color: var(--nb-text-mid);
+}
+
+.nb-bookingcard__nominal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.nb-bookingcard__nominal strong {
+  font-family: var(--nb-font-mono);
+  font-size: 1rem;
+  color: var(--nb-text-hi);
+}
+
+.nb-bookingcard__bot {
+  justify-content: space-between;
+  padding-top: var(--nb-space-12);
+  border-top: 1px solid var(--nb-glass-border);
+}
+
+.nb-bookingcard__bot form { margin: 0; }
+
+.nb-drawer { padding: 28px; }        /* figma Drawer/DetailBooking: p28 */
+
+.nb-drawer__note {
+  padding: 14px;
+  border-radius: var(--nb-radius-input);
+  background-color: var(--nb-glass-input);
+  border: 1px solid var(--nb-glass-border);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--nb-text-mid);
+}
+
+/* --- M5 Profil: 416 + 24 + 856 = 1296 ----------------------------------- */
+.nb-profilgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 416fr) minmax(0, 856fr);
+  gap: var(--nb-space-24);
+  align-items: start;
+}
+
+.nb-identitas { padding: 28px; }     /* figma Card/IdentitySummary: p28 */
+
+.nb-identitas__avatar {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--nb-radius-card);
+  background-image: linear-gradient(135deg, var(--nb-glow-violet), var(--nb-glow-cyan));
+  color: var(--nb-text-inverse);
+  font-family: var(--nb-font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  box-shadow: var(--nb-shadow-glow);
+}
+
+.nb-identitas__nama {
+  margin: 0;
+  font-family: var(--nb-font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--nb-text-hi);
+}
+
+.nb-rincian--rapat { gap: 6px 16px; }
+
+/* --- Penyesuaian layar sempit ------------------------------------------- */
+@media (max-width: 1200px) {
+  .nb-mgrid--beranda,
+  .nb-ajukan,
+  .nb-bookinggrid,
+  .nb-profilgrid { grid-template-columns: minmax(0, 1fr); }
+  .nb-catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nb-unitcard { min-height: 0; }
+}
+
+@media (max-width: 720px) {
+  .nb-catalog,
+  .nb-jadwal { grid-template-columns: minmax(0, 1fr); }
+  .nb-masuk__kartu { padding: 20px; }
+  .nb-table--tinggi td { height: auto; }
+}
+
+/* ============================================================================
+   PORTAL MEMBER — penyelarasan vertikal terhadap figma.figcraft
+   ----------------------------------------------------------------------------
+   Hasil ukur computed style (1440x1024) vs node desain:
+     Header/TopBar   : y=28, tinggi 68  -> .nb-main--member { padding-top: 4px }
+     jarak header    : 124 - 96 = 28   -> .nb-topbar { margin-bottom: 4px } + gap 24
+     Card/SesiAktif  : 780x392   -> .nb-mgrid--beranda > * { min-height: 392px }
+     Panel/BookingTerakhir : 1296x456
+     Panel/FormAjukanBooking & Panel/FormProfil : 876
+     Panel/PratinjauReadOnly : 876
+     Drawer/DetailBooking : 888
+     Card/IdentitySummary : 416x876
+   Tinggi panel di desain bersifat TETAP (frame 1024), sehingga min-height di
+   bawah ini yang menyamakan proporsi; isi tetap mengalir dari atas.
+   ========================================================================== */
+
+.nb-main--member { padding-top: 4px; }
+
+.nb-main--member .nb-topbar {
+  min-height: 68px;
+  margin-bottom: 4px;               /* 68 + 4 + gap 24 = konten mulai y=124 */
+}
+
+/* --- M1 Beranda --------------------------------------------------------- */
+.nb-mgrid--beranda > * { min-height: 392px; }
+.nb-panel--booking { min-height: 456px; }
+
+/* --- M2 Katalog: FilterBar di y=112 (gap 16), Grid di y=180 (gap 18) ---- */
+.nb-main--member .nb-filterbar { margin-top: -12px; }
+.nb-main--member .nb-catalog { margin-top: -6px; }
+
+/* --- M3 Ajukan / M5 Profil: panel 876, aksi menempel di dasar panel ----- */
+.nb-panel--form,
+.nb-panel--pratinjau,
+.nb-panel--identitas { min-height: 876px; }
+
+.nb-panel--form { display: flex; }
+
+.nb-panel--form > form {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--nb-space-24);
+  width: 100%;
+}
+
+.nb-formstack__footer { margin-top: auto; }
+
+.nb-panel--pratinjau { display: flex; flex-direction: column; }
+.nb-panel--pratinjau > .nb-formstack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nb-space-24);
+  flex: 1 1 auto;
+  width: 100%;
+}
+.nb-panel--pratinjau .nb-nextsteps { margin-top: auto; }
+
+/* --- M4 Booking Saya: Drawer 552x888 ----------------------------------- */
+.nb-drawer { min-height: 888px; }
+
+/* --- M5 Profil: Card/IdentitySummary 416x876 --------------------------- */
+.nb-identitas { min-height: 876px; }
+.nb-identitas > .nb-formstack { display: flex; flex-direction: column; gap: 18px; }
+.nb-identitas .nb-btn,
+.nb-identitas form { margin-top: auto; }
+
+/* ============================================================================
+   PORTAL MEMBER — offset kolom sesuai frame Member/* pada figma.figcraft
+   Header/TopBar 1296x68 @ (120,28); blok konten pertama @ (120,124).
+   Shell grid memberi padding 24, jadi main diberi padding-top 4 (24+4=28)
+   dan jarak antar-blok 28 px (28+68+28 = 124).
+   ========================================================================== */
+body.nb-portal-member .nb-main {
+  padding-top: 4px;
+  gap: 24px;                         /* figma: Card/SesiAktif (516) -> Panel/BookingTerakhir (540) */
+}
+
+
+body.nb-portal-member .nb-topbar {
+  min-height: 68px;                  /* figma Header/TopBar: 68 */
+  align-items: center;
+  /* figma: Header/TopBar 28..96, blok konten pertama @124 -> jarak 28 px.
+     Grid main memakai gap 24 (karena Card/SesiAktif 516 -> Panel 540 = 24),
+     jadi sisa 4 px diberikan sebagai margin bawah topbar.
+     Efeknya identik untuk halaman lain: FilterBar/Katalog jadi @112. */
+  margin: 0 0 4px;
+}
+
+/* Toast = Overlay/Toast-* pada figma: mengambang, tidak mengambil ruang flex.
+   Tanpa aturan ini, wrapper toast menambah satu celah gap 28 px. */
+.nb-main > div:has(> .nb-toast) {
+  display: contents;
 }
 
 /* --- Cetak: bersihkan chrome -------------------------------------------- */

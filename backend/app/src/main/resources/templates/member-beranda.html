@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Beranda Member')}"></head>
+<body class="nb-portal-member">
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar-member :: sidebarMember('beranda')}"></aside>
+  <main class="nb-main nb-main--member">
+
+    <!-- figma: Header/TopBar 1296x68 @ (120,28) -->
+    <div class="nb-topbar">
+      <div class="nb-topbar__title">
+        <h1 th:text="|Halo, ${member.namaLengkap}|">Halo, Member</h1>
+        <p th:text="|Member ${member.idMember} &middot; ${member.noHp}|">Member MBR-000</p>
+      </div>
+      <div class="nb-topbar__actions">
+        <a class="nb-btn nb-btn--primary" th:href="@{/member/ajukan}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Ajukan Booking
+        </a>
+      </div>
+    </div>
+
+    <div th:replace="~{fragments/flash :: flash}"></div>
+
+    <!-- figma: Card/SesiAktif 780x392 @ (120,124) + Card/UnitTersedia 492x392 @ (924,124), gap 24 -->
+    <div class="nb-mgrid nb-mgrid--beranda">
+
+      <section class="nb-panel glass-panel nb-sesi" aria-labelledby="judul-sesi">
+        <span class="nb-sesi__aura" aria-hidden="true"></span>
+        <div class="nb-sesi__inner">
+          <div class="nb-sesi__head">
+            <div>
+              <p class="nb-caption">Sesi Aktif</p>
+              <h2 id="judul-sesi" class="nb-sesi__judul">Sesi Berjalan</h2>
+            </div>
+            <span th:if="${sesiAktif != null}" class="nb-badge nb-badge--warning">Berjalan</span>
+            <span th:if="${sesiAktif == null}" class="nb-badge nb-badge--info">Kosong</span>
+          </div>
+
+          <div th:if="${sesiAktif == null}" class="nb-empty">
+            Belum ada sesi yang sedang berjalan. Ajukan booking lalu check-in di kasir.
+          </div>
+
+          <div th:if="${sesiAktif != null}">
+            <p class="nb-sesi__unit nb-mono"
+               th:text="|${sesiAktif.unit.idUnit} &middot; ${sesiAktif.unit.nomorBilik}|">PS5-01</p>
+            <p class="nb-sesi__konsol" th:text="|${sesiAktif.unit.namaKonsol} &middot; ${sesiAktif.jenisSewa}|">PS5</p>
+
+            <dl class="nb-rincian nb-rincian--rapat">
+              <dt>ID Booking</dt><dd class="nb-mono" th:text="${sesiAktif.idBooking}">BKG-000</dd>
+              <dt>Jadwal Main</dt>
+              <dd class="nb-mono" th:text="|${T(id.ac.rentgame.core.support.Format).tanggal(sesiAktif.tglMain)} &middot; ${T(id.ac.rentgame.core.support.Format).jam(sesiAktif.jamMulai)}|">-</dd>
+              <dt>Batas Kembali</dt><dd class="nb-mono" th:text="${sesiAktif.batasKembaliEfektifTeks}">-</dd>
+              <dt>Sisa Waktu</dt>
+              <dd class="nb-mono" th:text="${sesiAktif.sisaWaktuTeks}"
+                  th:classappend="${sesiAktif.terlambat} ? 'nb-teks-danger'">-</dd>
+              <dt>Total Tagihan</dt><dd class="nb-mono nb-strong" th:text="${sesiAktif.totalTagihanTeks}">Rp 0</dd>
+            </dl>
+          </div>
+
+          <a class="nb-btn nb-btn--ghost nb-sesi__aksi" th:href="@{/member/booking}">Lihat Booking Saya</a>
+        </div>
+      </section>
+
+      <section class="nb-panel glass-panel nb-unitt" aria-labelledby="judul-unit">
+        <div class="nb-panel__head">
+          <h2 id="judul-unit">Unit Siap Dipakai</h2>
+          <span class="nb-badge nb-badge--success" th:text="|${#lists.size(unitTersedia)} unit|">0 unit</span>
+        </div>
+
+        <div class="nb-unitt__angka">
+          <div>
+            <strong th:text="${jumlahVip}">0</strong>
+            <span>Bilik VIP</span>
+          </div>
+          <div>
+            <strong th:text="${jumlahReguler}">0</strong>
+            <span>Bilik Reguler</span>
+          </div>
+        </div>
+
+        <ul class="nb-unitt__daftar">
+          <li th:each="u : ${unitTersedia}" th:text="|${u.idUnit} &middot; ${u.nomorBilik} (${u.tipeBilik})|">PS5-01</li>
+          <li th:if="${#lists.isEmpty(unitTersedia)}" class="nb-muted">Tidak ada unit tersedia saat ini.</li>
+        </ul>
+
+        <a class="nb-btn nb-btn--primary nb-unitt__aksi" th:href="@{/member/katalog}">Buka Katalog Unit &amp; Game</a>
+      </section>
+    </div>
+
+    <!-- figma: Panel/BookingTerakhir 1296x456 @ (120,540), r28, padding 26, gap 18, TableBox r18 -->
+    <section class="nb-panel glass-panel nb-panel--booking" aria-labelledby="judul-terakhir">
+      <div class="nb-panel__head">
+        <h2 id="judul-terakhir">3 Booking Terakhir Anda</h2>
+        <a class="nb-btn nb-btn--ghost nb-btn--sm" th:href="@{/member/booking}">Lihat semua di Booking Saya &rarr;</a>
+      </div>
+
+      <div class="nb-table-wrap">
+        <table class="nb-table nb-table--tinggi">
+          <caption class="visually-hidden">Tiga booking terakhir milik member</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID Booking</th>
+              <th scope="col">Jenis Sewa</th>
+              <th scope="col">Unit Konsol &amp; Bilik</th>
+              <th scope="col">Jadwal</th>
+              <th scope="col">Status</th>
+              <th scope="col">Total (RO)</th>
+              <th scope="col"><span class="visually-hidden">Detail</span></th>
+            </tr>
+          </thead>
+          <tbody th:if="${!#lists.isEmpty(bookingTerakhir)}">
+            <tr th:each="b : ${bookingTerakhir}">
+              <td class="nb-mono" th:text="${b.idBooking}">BKG-000</td>
+              <td>
+                <span class="nb-badge"
+                      th:classappend="${b.bawaPulang} ? 'nb-badge--warning' : 'nb-badge--info'"
+                      th:text="${b.jenisSewa}">Di Tempat</span>
+              </td>
+              <td th:text="|${b.unit.idUnit} &middot; ${b.unit.nomorBilik} (${b.unit.tipeBilik})|">PS5-01</td>
+              <td class="nb-mono"
+                  th:text="|${T(id.ac.rentgame.core.support.Format).tanggal(b.tglMain)} &middot; ${T(id.ac.rentgame.core.support.Format).jam(b.jamMulai)}|">-</td>
+              <td>
+                <span class="nb-badge" th:classappend="${T(id.ac.rentgame.core.support.Konstanta).badgeBooking(b.statusBooking)}"
+                      th:text="${b.statusBooking}">Menunggu</span>
+              </td>
+              <td class="nb-mono nb-strong" th:text="${b.totalTagihanTeks}">Rp 0</td>
+              <td class="nb-aksi">
+                <a class="nb-btn nb-btn--ghost nb-btn--sm" th:href="@{/member/booking}">Rincian</a>
+              </td>
+            </tr>
+          </tbody>
+          <tbody th:if="${#lists.isEmpty(bookingTerakhir)}">
+            <tr><td colspan="7" class="nb-empty">Belum ada booking. Ajukan booking pertama Anda.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

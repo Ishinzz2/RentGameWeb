@@ -47,6 +47,26 @@ public interface BookingSesiRepository extends JpaRepository<BookingSesi, String
     /** Dipakai penjaga hapus member (mencerminkan FK ON DELETE RESTRICT). */
     long countByMember_IdMember(String idMember);
 
+    /**
+     * Seluruh booking milik satu member (portal Member: Beranda & Booking Saya).
+     * JOIN FETCH wajib karena open-in-view=false.
+     */
+    @Query("""
+           select b from BookingSesi b
+             join fetch b.member
+             join fetch b.unit
+            where b.member.idMember = :idMember
+            order by b.tglMain desc, b.jamMulai desc
+           """)
+    List<BookingSesi> cariMilikMember(@org.springframework.data.repository.query.Param("idMember") String idMember);
+
     /** Dipakai penjaga hapus unit konsol (mencerminkan FK ON DELETE RESTRICT). */
     long countByUnit_IdUnit(String idUnit);
+
+    /**
+     * ID booking terbesar berformat BKG-######## — dasar pembuatan ID otomatis
+     * pada portal Member (desain M3: "ID Booking dibuat otomatis saat dikirim").
+     */
+    @Query("select max(b.idBooking) from BookingSesi b where b.idBooking like 'BKG-%'")
+    String idTerakhir();
 }

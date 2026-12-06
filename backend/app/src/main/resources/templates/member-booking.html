@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Booking Saya')}"></head>
+<body class="nb-portal-member">
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar-member :: sidebarMember('booking')}"></aside>
+  <main class="nb-main nb-main--member">
+
+    <div class="nb-topbar">
+      <div class="nb-topbar__title">
+        <h1>Booking Saya</h1>
+        <p th:text="|${#lists.size(daftar)} booking tercatat atas nama ${member.namaLengkap}|">0 booking</p>
+      </div>
+      <div class="nb-topbar__actions">
+        <a class="nb-btn nb-btn--primary" th:href="@{/member/ajukan}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Ajukan Booking
+        </a>
+      </div>
+    </div>
+
+    <div th:replace="~{fragments/flash :: flash}"></div>
+
+    <!--
+      figma.figcraft Member/BookingSaya/Desktop (1440x1024):
+      TabsBar 720x50 @ (120,112); List/MyBookings 720 lebar, gap 16,
+      BookingCard 720x183 r24 padding 22 gap 12;
+      Drawer/DetailBooking 552x888 @ (864,112) r28 padding 28.
+    -->
+    <div class="nb-bookinggrid">
+
+      <div class="nb-bookinglist">
+        <nav class="nb-pill-group" aria-label="Filter tab booking">
+          <button type="button" class="is-active" data-tab-booking="Semua">Semua</button>
+          <button type="button" data-tab-booking="Menunggu">Menunggu</button>
+          <button type="button" data-tab-booking="Berjalan">Berjalan</button>
+          <button type="button" data-tab-booking="Selesai">Selesai</button>
+        </nav>
+
+        <p class="nb-bookinglist__rule">Tombol Batalkan hanya tampil untuk status Menunggu</p>
+
+        <article class="nb-bookingcard glass-card" th:each="b : ${daftar}"
+                 th:attr="data-status=${b.statusBooking}"
+                 th:classappend="${dipilih != null and dipilih.idBooking == b.idBooking} ? 'is-dipilih'">
+          <header class="nb-bookingcard__top">
+            <span class="nb-mono nb-strong" th:text="${b.idBooking}">BKG-00000000</span>
+            <span class="nb-badge" th:classappend="${T(id.ac.rentgame.core.support.Konstanta).badgeBooking(b.statusBooking)}"
+                  th:text="${b.statusBooking}">Menunggu</span>
+          </header>
+
+          <div class="nb-bookingcard__mid">
+            <div>
+              <p class="nb-bookingcard__unit" th:text="|${b.unit.idUnit} · ${b.unit.nomorBilik} (${b.unit.tipeBilik})|">PS5-01</p>
+              <p class="nb-bookingcard__jadwal nb-mono"
+                 th:text="|${T(id.ac.rentgame.core.support.Format).tanggal(b.tglMain)} · ${T(id.ac.rentgame.core.support.Format).jam(b.jamMulai)} · ${b.durasiJam} jam|">-</p>
+            </div>
+            <div class="nb-bookingcard__nominal">
+              <span class="nb-caption">Total</span>
+              <strong class="nb-mono" th:text="${b.totalTagihanTeks}">Rp 0</strong>
+            </div>
+          </div>
+
+          <footer class="nb-bookingcard__bot">
+            <form th:if="${b.statusBooking == 'Menunggu'}" th:action="@{/member/booking/{id}/batal(id=${b.idBooking})}" method="post">
+              <button type="submit" class="nb-btn nb-btn--ghost nb-btn--sm nb-btn--danger">Batalkan</button>
+            </form>
+            <a class="nb-btn nb-btn--ghost nb-btn--sm" th:href="@{/member/booking(pilih=${b.idBooking})}">Rincian</a>
+          </footer>
+        </article>
+
+        <p class="nb-empty" th:if="${#lists.isEmpty(daftar)}">Belum ada booking. Ajukan booking pertama Anda.</p>
+      </div>
+
+      <!-- Drawer/DetailBooking (read-only) -->
+      <aside class="nb-panel glass-panel nb-drawer" aria-labelledby="judul-drawer">
+        <div class="nb-formstack">
+          <div class="nb-panel__head">
+            <h2 id="judul-drawer">Detail Booking</h2>
+            <span class="nb-badge nb-badge--info" th:if="${dipilih != null}" th:text="${dipilih.statusBooking}">Menunggu</span>
+          </div>
+
+          <div th:if="${dipilih != null}">
+            <dl class="nb-rincian">
+              <dt>ID Booking</dt><dd class="nb-mono" th:text="${dipilih.idBooking}">BKG-000</dd>
+              <dt>Jenis Sewa</dt><dd th:text="${dipilih.jenisSewa}">Di Tempat</dd>
+              <dt>Unit Konsol</dt><dd th:text="|${dipilih.unit.idUnit} · ${dipilih.unit.nomorBilik} (${dipilih.unit.tipeBilik})|">PS5</dd>
+              <dt>Jadwal Main</dt>
+              <dd class="nb-mono" th:text="|${T(id.ac.rentgame.core.support.Format).tanggal(dipilih.tglMain)} · ${T(id.ac.rentgame.core.support.Format).jam(dipilih.jamMulai)}|">-</dd>
+              <dt>Durasi</dt><dd class="nb-mono" th:text="|${dipilih.durasiJam} jam|">1 jam</dd>
+              <dt>Tarif / Jam</dt><dd class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(dipilih.tarifPerJamSaatBooking)}">Rp 0</dd>
+              <dt>Stik Tambahan</dt><dd class="nb-mono" th:text="|${dipilih.jumlahStikTambahan} · ${T(id.ac.rentgame.core.support.Format).rupiah(dipilih.biayaStikTambahan)}|">0</dd>
+              <dt>Jadwal Selesai</dt><dd class="nb-mono" th:text="${dipilih.jadwalSelesaiAwalTeks}">-</dd>
+              <dt>Batas Kembali</dt><dd class="nb-mono" th:text="${dipilih.batasKembaliEfektifTeks}">-</dd>
+              <dt>Perpanjangan</dt><dd class="nb-mono" th:text="${dipilih.totalPerpanjanganTeks}">Rp 0</dd>
+              <dt>Denda Overtime</dt><dd class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(dipilih.dendaOvertime)}">Rp 0</dd>
+              <dt>Total Tagihan</dt><dd class="nb-mono nb-strong" th:text="${dipilih.totalTagihanTeks}">Rp 0</dd>
+            </dl>
+          </div>
+
+          <p class="nb-empty" th:if="${dipilih == null}">Pilih salah satu booking untuk melihat rincian.</p>
+
+          <div class="nb-drawer__note">
+            Pencatatan jaminan dan perpanjangan dilakukan kasir. Portal ini hanya menampilkan data.
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

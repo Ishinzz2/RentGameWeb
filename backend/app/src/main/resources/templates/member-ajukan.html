@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Ajukan Booking')}"></head>
+<body class="nb-portal-member">
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar-member :: sidebarMember('ajukan')}"></aside>
+  <main class="nb-main nb-main--member">
+
+    <!-- figma: Header/TopBar 1296x68 @ (120,28) -->
+    <div class="nb-topbar">
+      <div class="nb-topbar__title">
+        <h1>Ajukan Booking</h1>
+        <p>Permintaan dikirim sebagai status Menunggu &middot; check-in dilakukan kasir</p>
+      </div>
+      <div class="nb-topbar__actions">
+        <a class="nb-btn nb-btn--ghost" th:href="@{/member/booking}">Booking Saya</a>
+      </div>
+    </div>
+
+    <div th:replace="~{fragments/flash :: flash}"></div>
+
+    <!--
+      figma.figcraft Member/AjukanBooking/Desktop (1440x1024):
+      Panel/FormAjukanBooking 760x876 @ (120,124) r28 padding 28
+      Panel/PratinjauReadOnly  512x876 @ (904,124) r28 padding 26, gap 24
+    -->
+    <div class="nb-ajukan">
+      <section class="nb-panel glass-panel nb-panel--form" aria-labelledby="judul-form">
+        <form th:action="@{/member/ajukan}" th:object="${form}" method="post" novalidate>
+
+          <div class="nb-formstack">
+            <div class="nb-panel__head">
+              <h2 id="judul-form">Detail Permintaan Booking</h2>
+              <span class="nb-mono nb-muted" th:text="|${form.idBooking}|">BKG-00000000</span>
+            </div>
+
+            <!-- Segmented/JenisSewa 704x48 (Di Tempat / Bawa Pulang) -->
+            <div class="nb-seg" role="group" aria-label="Jenis sewa">
+              <label th:classappend="${form.jenisSewa == 'Di Tempat'} ? 'is-active'">
+                <input type="radio" th:field="*{jenisSewa}" value="Di Tempat">
+                <span>Di Tempat</span>
+              </label>
+              <label th:classappend="${form.jenisSewa == 'Bawa Pulang'} ? 'is-active'">
+                <input type="radio" th:field="*{jenisSewa}" value="Bawa Pulang">
+                <span>Bawa Pulang</span>
+              </label>
+            </div>
+
+            <div class="nb-field">
+              <label for="idUnit">Pilih Unit Konsol <span class="nb-req">*</span></label>
+              <select id="idUnit" th:field="*{idUnit}"
+                      th:classappend="${#fields.hasErrors('idUnit')} ? 'is-invalid'">
+                <option value="">— pilih unit —</option>
+                <option th:each="u : ${pilihanUnit}" th:value="${u.idUnit}"
+                        th:text="|${u.idUnit} · ${u.nomorBilik} (${u.tipeBilik}) — ${T(id.ac.rentgame.core.support.Format).rupiah(u.tarifPerJam)}/jam|"
+                        th:disabled="${u.statusUnit == 'Maintenance'}">PS5-01</option>
+              </select>
+              <p class="nb-field__hint">Unit berstatus Maintenance tidak dapat dipilih.</p>
+              <p class="nb-field__err" th:if="${#fields.hasErrors('idUnit')}" th:errors="*{idUnit}"></p>
+            </div>
+
+            <div class="nb-jadwal">
+              <div class="nb-field">
+                <label for="tglMain">Tanggal Main <span class="nb-req">*</span></label>
+                <input id="tglMain" type="date" th:field="*{tglMain}"
+                       th:classappend="${#fields.hasErrors('tglMain')} ? 'is-invalid'">
+                <p class="nb-field__err" th:if="${#fields.hasErrors('tglMain')}" th:errors="*{tglMain}"></p>
+              </div>
+              <div class="nb-field">
+                <label for="jamMulai">Jam Mulai <span class="nb-req">*</span></label>
+                <input id="jamMulai" type="time" th:field="*{jamMulai}"
+                       th:classappend="${#fields.hasErrors('jamMulai')} ? 'is-invalid'">
+                <p class="nb-field__err" th:if="${#fields.hasErrors('jamMulai')}" th:errors="*{jamMulai}"></p>
+              </div>
+              <div class="nb-field">
+                <label for="durasiJam">Durasi (jam) <span class="nb-req">*</span></label>
+                <input id="durasiJam" type="number" min="1" step="1" th:field="*{durasiJam}"
+                       th:classappend="${#fields.hasErrors('durasiJam')} ? 'is-invalid'">
+                <p class="nb-field__err" th:if="${#fields.hasErrors('durasiJam')}" th:errors="*{durasiJam}"></p>
+              </div>
+            </div>
+
+            <div class="nb-field">
+              <label for="jumlahStikTambahan">Jumlah Stik Tambahan <span class="nb-opt">(min 0)</span></label>
+              <input id="jumlahStikTambahan" type="number" min="0" step="1" th:field="*{jumlahStikTambahan}">
+              <p class="nb-field__hint">Biaya ekstra stik dikonfirmasi oleh kasir saat check-in.</p>
+            </div>
+
+            <p class="nb-alert nb-alert--danger" th:if="${#fields.hasGlobalErrors()}">
+              <span class="nb-alert__title">Tidak dapat dikirim</span>
+              <span class="nb-alert__body" th:each="pesan : ${#fields.globalErrors()}" th:text="${pesan}">-</span>
+            </p>
+
+            <div class="nb-policy">
+              <span class="nb-policy__ikon" aria-hidden="true">i</span>
+              <p>Permintaan ini membuat booking berstatus <strong>Menunggu</strong> tanpa pembayaran online,
+                 tanpa upload bukti transfer, dan tanpa OTP. Untuk sewa Di Tempat, cukup datang ke kasir
+                 untuk check-in (tanpa jaminan).</p>
+            </div>
+          </div>
+
+          <div class="nb-formstack__footer">
+            <a class="nb-btn nb-btn--ghost" th:href="@{/member/beranda}">Batal</a>
+            <button type="submit" class="nb-btn nb-btn--primary">Kirim Permintaan</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Panel/PratinjauReadOnly: seluruh nilai turunan hanya dibaca -->
+      <aside class="nb-panel glass-panel nb-panel--pratinjau" aria-labelledby="judul-pratinjau">
+        <div class="nb-formstack">
+          <div class="nb-panel__head">
+            <h2 id="judul-pratinjau">Pratinjau</h2>
+            <span class="nb-badge nb-badge--info">Read-Only</span>
+          </div>
+
+          <dl class="nb-rincian">
+            <dt>ID Booking</dt>
+            <dd class="nb-mono" th:text="${form.idBooking}">BKG-00000000</dd>
+            <dt>Member</dt>
+            <dd th:text="|${member.namaLengkap} · ${member.idMember}|">Nama</dd>
+            <dt>Jenis Sewa</dt>
+            <dd th:text="${form.jenisSewa} ?: 'Di Tempat'">Di Tempat</dd>
+            <dt>Tarif / jam</dt>
+            <dd class="nb-mono">mengikuti master unit</dd>
+            <dt>Jadwal Selesai</dt>
+            <dd class="nb-mono nb-muted">dihitung sistem</dd>
+            <dt>Total Tagihan</dt>
+            <dd class="nb-mono nb-muted">dihitung sistem</dd>
+          </dl>
+
+          <div class="nb-nextsteps">
+            <p class="nb-nextsteps__judul">Langkah berikutnya</p>
+            <ol>
+              <li>Kasir memeriksa permintaan Anda.</li>
+              <li>Check-in: unit diserahkan, status menjadi Berjalan.</li>
+              <li>Untuk Bawa Pulang, kasir mencatat jaminan lebih dulu.</li>
+            </ol>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Katalog Unit & Game')}"></head>
+<body class="nb-portal-member">
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar-member :: sidebarMember('katalog')}"></aside>
+  <main class="nb-main nb-main--member">
+    <div th:replace="~{fragments/topbar :: topbar('Katalog Unit & Game', |${#lists.size(daftarUnit)} unit konsol &middot; data langsung dari database|)}"></div>
+    <div th:replace="~{fragments/flash :: flash}"></div>
+
+    <!-- figma.figcraft: FilterBar/Katalog 1296x50 @ (120,112) + Badge/Mode Lihat (Read-Only) -->
+    <section class="nb-filterbar glass-card">
+      <div class="nb-filterbar__left">
+        <span class="nb-filterbar__label">Mode lihat</span>
+        <span class="nb-badge nb-badge--info">Katalog Read-Only</span>
+      </div>
+      <p class="nb-filterbar__hint">Ajukan booking lewat menu <strong>Ajukan Booking</strong>.</p>
+    </section>
+
+    <!-- figma: Grid/Catalog 1296x800, 2 baris x 3 kolom, gap 24 -->
+    <section class="nb-catalog" aria-label="Katalog unit konsol">
+      <article class="nb-unitcard glass-card" th:each="u : ${daftarUnit}"
+               th:classappend="${u.statusUnit == 'Tersedia'} ? '' : 'is-off'">
+        <header class="nb-unitcard__head">
+          <div>
+            <p class="nb-unitcard__id nb-mono" th:text="${u.idUnit}">PS5-01</p>
+            <h2 class="nb-unitcard__name" th:text="${u.namaKonsol}">PlayStation 5</h2>
+          </div>
+          <span class="nb-badge" th:classappend="${T(id.ac.rentgame.core.support.Konstanta).badgeUnit(u.statusUnit)}"
+                th:text="${u.statusUnit}">Tersedia</span>
+        </header>
+
+        <dl class="nb-unitcard__meta">
+          <div><dt>Bilik</dt><dd th:text="|${u.nomorBilik} (${u.tipeBilik})|">01 (Reguler)</dd></div>
+          <div><dt>Tarif / jam</dt><dd class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(u.tarifPerJam)}">Rp 10.000</dd></div>
+          <div><dt>Stik bawaan</dt><dd class="nb-mono" th:text="|${u.jumlahStikBawaan} stik|">2 stik</dd></div>
+        </dl>
+
+        <div class="nb-unitcard__games">
+          <p class="nb-unitcard__games-title">Game tersedia</p>
+          <ul>
+            <li th:each="g : ${gamePerUnit.get(u.idUnit)}" th:text="${g.judulGame}">Judul</li>
+            <li th:if="${gamePerUnit.get(u.idUnit) == null}" class="nb-muted">Belum ada game terdaftar.</li>
+          </ul>
+        </div>
+
+        <a class="nb-btn nb-btn--ghost nb-btn--sm" th:href="@{/member/ajukan}">Ajukan unit ini</a>
+      </article>
+
+      <p class="nb-empty" th:if="${#lists.isEmpty(daftarUnit)}">Belum ada unit konsol terdaftar.</p>
+    </section>
+  </main>
+</div>
+</body>
+</html>
