@@ -30,4 +30,10 @@ public interface BookingSesiRepository extends JpaRepository<BookingSesi, String
 
     long countByStatusBooking(String statusBooking);
     long countByJenisSewa(String jenisSewa);
+
+    /** Dipakai penjaga hapus member (mencerminkan FK ON DELETE RESTRICT). */
+    long countByMember_IdMember(String idMember);
+
+    /** Dipakai penjaga hapus unit konsol (mencerminkan FK ON DELETE RESTRICT). */
+    long countByUnit_IdUnit(String idUnit);
 }

@@ -7,22 +7,28 @@
   <aside th:replace="~{fragments/sidebar :: sidebar('unit')}"></aside>
   <main class="nb-main">
     <div th:replace="~{fragments/topbar :: topbar('Unit Konsol', |${#lists.size(daftar)} unit terdaftar|)}"></div>
+    <div th:replace="~{fragments/flash :: flash}"></div>
 
     <section class="nb-panel glass-panel">
       <div class="nb-panel__head">
         <h2>Inventaris Unit</h2>
-        <p>Status mengikuti ENUM database: Tersedia / Dipakai / Maintenance</p>
+        <a class="nb-btn nb-btn--primary" th:href="@{/units/baru}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Tambah Unit
+        </a>
       </div>
       <div class="nb-table-wrap">
         <table class="nb-table">
+          <caption class="visually-hidden">Daftar unit konsol</caption>
           <thead>
             <tr>
               <th scope="col">ID Unit</th><th scope="col">Konsol</th><th scope="col">Bilik</th>
               <th scope="col">Tipe</th><th scope="col">Tarif / Jam</th>
               <th scope="col">Stik Bawaan</th><th scope="col">Status</th>
+              <th scope="col"><span class="visually-hidden">Aksi</span></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody th:if="${!#lists.isEmpty(daftar)}">
             <tr th:each="u : ${daftar}">
               <td class="nb-mono" th:text="${u.idUnit}">PS5-00</td>
               <td class="nb-strong" th:text="${u.namaKonsol}">Konsol</td>
@@ -34,7 +40,14 @@
                 <span th:class="${T(id.ac.rentgame.core.support.Konstanta).badgeUnit(u.statusUnit)}"
                       th:text="${u.statusUnit}">Tersedia</span>
               </td>
+              <td class="nb-aksi">
+                <a class="nb-btn nb-btn--ghost nb-btn--sm" th:href="@{/units/{id}/ubah(id=${u.idUnit})}">Ubah</a>
+                <a class="nb-btn nb-btn--ghost nb-btn--sm nb-btn--danger" th:href="@{/units/{id}/hapus(id=${u.idUnit})}">Hapus</a>
+              </td>
             </tr>
+          </tbody>
+          <tbody th:if="${#lists.isEmpty(daftar)}">
+            <tr><td colspan="8" class="nb-empty">Belum ada unit terdaftar.</td></tr>
           </tbody>
         </table>
       </div>

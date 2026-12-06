@@ -7,21 +7,27 @@
   <aside th:replace="~{fragments/sidebar :: sidebar('member')}"></aside>
   <main class="nb-main">
     <div th:replace="~{fragments/topbar :: topbar('Data Member', |${#lists.size(daftar)} pelanggan terdaftar|)}"></div>
+    <div th:replace="~{fragments/flash :: flash}"></div>
 
     <section class="nb-panel glass-panel">
       <div class="nb-panel__head">
         <h2>Daftar Member</h2>
-        <p>Alamat kosong ditandai karena memengaruhi peringatan sewa Bawa Pulang</p>
+        <a class="nb-btn nb-btn--primary" th:href="@{/members/baru}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Tambah Member
+        </a>
       </div>
       <div class="nb-table-wrap">
         <table class="nb-table">
+          <caption class="visually-hidden">Daftar member rental</caption>
           <thead>
             <tr>
               <th scope="col">ID</th><th scope="col">Nama Lengkap</th><th scope="col">No. HP</th>
               <th scope="col">Email</th><th scope="col">Alamat</th><th scope="col">Terdaftar</th>
+              <th scope="col"><span class="visually-hidden">Aksi</span></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody th:if="${!#lists.isEmpty(daftar)}">
             <tr th:each="m : ${daftar}">
               <td class="nb-mono" th:text="${m.idMember}">MBR-000</td>
               <td class="nb-strong" th:text="${m.namaLengkap}">Nama</td>
@@ -32,7 +38,14 @@
                 <span th:if="${m.alamatKosong}" class="nb-badge nb-badge--warning">Belum diisi</span>
               </td>
               <td class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).tanggal(m.tglDaftar)}">-</td>
+              <td class="nb-aksi">
+                <a class="nb-btn nb-btn--ghost nb-btn--sm" th:href="@{/members/{id}/ubah(id=${m.idMember})}">Ubah</a>
+                <a class="nb-btn nb-btn--ghost nb-btn--sm nb-btn--danger" th:href="@{/members/{id}/hapus(id=${m.idMember})}">Hapus</a>
+              </td>
             </tr>
+          </tbody>
+          <tbody th:if="${#lists.isEmpty(daftar)}">
+            <tr><td colspan="7" class="nb-empty">Belum ada member terdaftar.</td></tr>
           </tbody>
         </table>
       </div>

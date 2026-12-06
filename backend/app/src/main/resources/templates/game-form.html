@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${judul})}"></head>
+<body>
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar :: sidebar('game')}"></aside>
+  <main class="nb-main">
+    <div th:replace="~{fragments/topbar :: topbar(${judul}, 'Satu judul hanya boleh terdaftar sekali pada unit yang sama')}"></div>
+
+    <section class="nb-panel glass-panel nb-form-panel">
+      <form th:action="@{${aksi}}" th:object="${form}" method="post" novalidate>
+        <div class="nb-form-grid">
+          <div class="nb-field">
+            <label for="idGame">ID Game <span class="nb-req">*</span></label>
+            <input id="idGame" type="text" th:field="*{idGame}" maxlength="10" required
+                   th:readonly="${form.modeUbah}"
+                   th:classappend="${#fields.hasErrors('idGame')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('idGame')}" th:errors="*{idGame}"></p>
+          </div>
+          <div class="nb-field">
+            <label for="idUnit">Unit Konsol <span class="nb-req">*</span></label>
+            <select id="idUnit" th:field="*{idUnit}" required
+                    th:classappend="${#fields.hasErrors('idUnit')} ? 'is-invalid'">
+              <option value="">— pilih unit —</option>
+              <option th:each="u : ${pilihanUnit}" th:value="${u.idUnit}"
+                      th:text="|${u.idUnit} · ${u.namaKonsol} (${u.nomorBilik})|"></option>
+            </select>
+            <p class="nb-field__err" th:if="${#fields.hasErrors('idUnit')}" th:errors="*{idUnit}"></p>
+          </div>
+          <div class="nb-field nb-field--full">
+            <label for="judulGame">Judul Game <span class="nb-req">*</span></label>
+            <input id="judulGame" type="text" th:field="*{judulGame}" maxlength="100" required
+                   th:classappend="${#fields.hasErrors('judulGame')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('judulGame')}" th:errors="*{judulGame}"></p>
+          </div>
+          <div class="nb-field">
+            <label for="genre">Genre <span class="nb-req">*</span></label>
+            <input id="genre" type="text" th:field="*{genre}" maxlength="50" required
+                   th:classappend="${#fields.hasErrors('genre')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('genre')}" th:errors="*{genre}"></p>
+          </div>
+          <div class="nb-field">
+            <label for="ratingUsia">Rating Usia <span class="nb-req">*</span></label>
+            <input id="ratingUsia" type="text" th:field="*{ratingUsia}" maxlength="10" required
+                   placeholder="E / 13+ / 16+ / 18+"
+                   th:classappend="${#fields.hasErrors('ratingUsia')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('ratingUsia')}" th:errors="*{ratingUsia}"></p>
+          </div>
+        </div>
+
+        <div class="nb-alert nb-alert--danger" th:if="${#fields.hasGlobalErrors()}" role="alert">
+          <div>
+            <p class="nb-alert__title">Tidak dapat disimpan</p>
+            <p class="nb-alert__body" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+          </div>
+        </div>
+
+        <div class="nb-form-aksi">
+          <button type="submit" class="nb-btn nb-btn--primary">Simpan perubahan</button>
+          <a class="nb-btn nb-btn--ghost" th:href="@{/games}">Batal</a>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${judul})}"></head>
+<body>
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar :: sidebar(${menuAktif})}"></aside>
+  <main class="nb-main">
+    <div th:replace="~{fragments/topbar :: topbar(${judul}, 'Konfirmasi tindakan yang tidak dapat dibatalkan')}"></div>
+
+    <section class="nb-panel glass-panel nb-form-panel">
+      <div class="nb-alert nb-alert--danger" role="alert">
+        <div>
+          <p class="nb-alert__title">Perhatian</p>
+          <p class="nb-alert__body" th:text="${pesan}">Data akan dihapus permanen.</p>
+        </div>
+      </div>
+
+      <dl class="nb-rincian">
+        <div class="nb-rincian__row" th:each="r : ${rincian}">
+          <dt th:text="${r[0]}">Field</dt>
+          <dd th:text="${r[1]} ?: '-'">Nilai</dd>
+        </div>
+      </dl>
+
+      <form th:action="@{${aksiHapus}}" method="post" class="nb-form-aksi">
+        <button type="submit" class="nb-btn nb-btn--danger-solid">Hapus permanen</button>
+        <a class="nb-btn nb-btn--ghost" th:href="@{${aksiBatal}}">Batal</a>
+      </form>
+    </section>
+  </main>
+</div>
+</body>
+</html>

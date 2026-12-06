@@ -7,28 +7,41 @@
   <aside th:replace="~{fragments/sidebar :: sidebar('game')}"></aside>
   <main class="nb-main">
     <div th:replace="~{fragments/topbar :: topbar('Katalog Game', |${#lists.size(daftar)} judul game terinstal|)}"></div>
+    <div th:replace="~{fragments/flash :: flash}"></div>
 
     <section class="nb-panel glass-panel">
       <div class="nb-panel__head">
         <h2>Game per Unit</h2>
-        <p>Satu unit dapat memiliki banyak judul (UNIQUE id_unit + judul_game)</p>
+        <a class="nb-btn nb-btn--primary" th:href="@{/games/baru}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Tambah Game
+        </a>
       </div>
       <div class="nb-table-wrap">
         <table class="nb-table">
+          <caption class="visually-hidden">Daftar katalog game per unit</caption>
           <thead>
             <tr>
               <th scope="col">ID Game</th><th scope="col">Unit</th><th scope="col">Judul</th>
               <th scope="col">Genre</th><th scope="col">Rating Usia</th>
+              <th scope="col"><span class="visually-hidden">Aksi</span></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody th:if="${!#lists.isEmpty(daftar)}">
             <tr th:each="g : ${daftar}">
               <td class="nb-mono" th:text="${g.idGame}">GM-000</td>
               <td class="nb-mono" th:text="${g.unit.idUnit}">PS5-00</td>
               <td class="nb-strong" th:text="${g.judulGame}">Judul</td>
               <td th:text="${g.genre}">Genre</td>
               <td><span class="nb-chip" th:text="${g.ratingUsia}">E</span></td>
+              <td class="nb-aksi">
+                <a class="nb-btn nb-btn--ghost nb-btn--sm" th:href="@{/games/{id}/ubah(id=${g.idGame})}">Ubah</a>
+                <a class="nb-btn nb-btn--ghost nb-btn--sm nb-btn--danger" th:href="@{/games/{id}/hapus(id=${g.idGame})}">Hapus</a>
+              </td>
             </tr>
+          </tbody>
+          <tbody th:if="${#lists.isEmpty(daftar)}">
+            <tr><td colspan="6" class="nb-empty">Belum ada game terdaftar.</td></tr>
           </tbody>
         </table>
       </div>

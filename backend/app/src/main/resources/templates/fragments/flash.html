@@ -1,0 +1,20 @@
+<!--
+  Pesan umpan balik (RedirectAttributes) dalam Bahasa Indonesia.
+  Dipakai: th:replace="~{fragments/flash :: flash}"
+  Sukses dan gagal tidak pernah tampil bersamaan karena controller hanya
+  mengisi salah satunya.
+-->
+<div th:fragment="flash">
+  <div class="nb-alert nb-alert--success" th:if="${sukses != null}" role="status">
+    <div>
+      <p class="nb-alert__title">Berhasil</p>
+      <p class="nb-alert__body" th:text="${sukses}">Data berhasil disimpan.</p>
+    </div>
+  </div>
+  <div class="nb-alert nb-alert--danger" th:if="${gagal != null}" role="alert">
+    <div>
+      <p class="nb-alert__title">Tidak dapat diproses</p>
+      <p class="nb-alert__body" th:text="${gagal}">Data ditolak aturan database.</p>
+    </div>
+  </div>
+</div>

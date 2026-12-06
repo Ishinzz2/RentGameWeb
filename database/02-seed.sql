@@ -27,7 +27,13 @@ INSERT INTO tb_member (id_member, nama_lengkap, no_hp, email, alamat, tgl_daftar
   ('MBR-005', 'Fajar Nugroho',  '081234567805', 'fajar.nugroho@mail.com',  'Jl. Diponegoro No. 18, Jakarta Timur',  '2026-02-20'),
   ('MBR-006', 'Yogi Saputra',   '081234567806', 'yogi.saputra@mail.com',   'Jl. Kemang Raya No. 7, Jakarta Selatan','2026-03-05'),
   ('MBR-009', 'Kevin Mahendra', '081234567809', 'kevin.mahendra@mail.com', 'Jl. Kenanga No. 12, Jakarta Selatan',   '2026-12-02'),
-  ('MBR-010', 'Maya Putri',     '081234567810', 'maya.putri@mail.com',     NULL,                                    '2026-12-04');
+  ('MBR-010', 'Maya Putri',     '081234567810', 'maya.putri@mail.com',     NULL,                                    '2026-12-04'),
+  -- Tiga member berikut TIDAK dirinci Dataset v2, tetapi namanya muncul sebagai
+  -- penyewa unit pada tabel Dataset v2 (PS5-01 Bagas, PS5-04 Dimas, XBX-01 Citra).
+  -- Data diisi wajar atas persetujuan operator (lihat docs/SEED-NOTES.md).
+  ('MBR-002', 'Bagas Wijaya',   '081234567802', 'bagas.wijaya@mail.com',   'Jl. Cempaka No. 21, Jakarta Barat',     '2026-03-18'),
+  ('MBR-003', 'Dimas Arya',     '081234567803', 'dimas.arya@mail.com',     'Jl. Anggrek No. 9, Tangerang',          '2026-05-06'),
+  ('MBR-004', 'Citra Dewi',     '081234567804', 'citra.dewi@mail.com',     'Jl. Dahlia No. 3, Bekasi',              '2026-06-22');
 
 -- ---------------------------------------------------------------------------
 -- 2. tb_unit_konsol (8 baris — Dataset v2)
@@ -90,6 +96,64 @@ INSERT INTO tb_booking_sesi (
    '2026-12-01', '13:00:00', 10, 10000,
    0, 0, 0,
    '2026-12-01 13:00:00', '2026-12-01 23:00:00', '2026-12-01 23:10:00', 'QRIS', 'Menunggu');
+
+-- ---------------------------------------------------------------------------
+-- 4b. Tujuh booking pelengkap agar total 12 baris, sesuai Dataset v2 Tahap 2
+--     butir 2: tab status "5 Berjalan, 3 Menunggu, 3 Selesai, 1 Batal".
+--     Dataset v2 hanya merinci 5 booking; 7 baris ini disusun wajar atas
+--     persetujuan operator, dengan dua syarat yang dijaga:
+--       1. status_unit tiap unit tetap konsisten dengan tabel Dataset v2
+--          (PS5-01 Bagas, PS5-04 Dimas, XBX-01 Citra = Dipakai),
+--       2. KPI unit (Tersedia 2, Dipakai 5, Maintenance 1) dan okupansi 63%
+--          tidak berubah. Lihat docs/SEED-NOTES.md.
+-- ---------------------------------------------------------------------------
+INSERT INTO tb_booking_sesi (
+  id_booking, id_member, id_unit, jenis_sewa,
+  tgl_main, jam_mulai, durasi_jam, tarif_per_jam_saat_booking,
+  jumlah_stik_tambahan, biaya_stik_tambahan, denda_overtime,
+  waktu_checkin, waktu_checkout, waktu_bayar, metode_bayar, status_booking
+) VALUES
+  -- Berjalan - Bagas Wijaya / PS5-01 (kartu Perhatian Overtime: batas 14:00 WIB)
+  ('BKG-20260402', 'MBR-002', 'PS5-01', 'Di Tempat',
+   '2026-12-04', '12:00:00', 2, 15000,
+   0, 0, 0,
+   '2026-12-04 12:01:00', NULL, NULL, 'QRIS', 'Berjalan'),
+
+  -- Berjalan - Dimas Arya / PS5-04
+  ('BKG-20260403', 'MBR-003', 'PS5-04', 'Di Tempat',
+   '2026-12-04', '11:00:00', 3, 25000,
+   0, 0, 0,
+   '2026-12-04 11:02:00', NULL, NULL, 'Tunai', 'Berjalan'),
+
+  -- Berjalan - Citra Dewi / XBX-01
+  ('BKG-20260404', 'MBR-004', 'XBX-01', 'Di Tempat',
+   '2026-12-04', '08:00:00', 4, 18000,
+   0, 0, 0,
+   '2026-12-04 08:00:00', NULL, NULL, 'QRIS', 'Berjalan'),
+
+  -- Menunggu - Yogi Saputra / PS4-01 (jadwal hari ini)
+  ('BKG-20260405', 'MBR-006', 'PS4-01', 'Di Tempat',
+   '2026-12-06', '16:00:00', 2, 10000,
+   0, 0, 0,
+   NULL, NULL, NULL, NULL, 'Menunggu'),
+
+  -- Menunggu - Raka Pratama / PS5-02 (jadwal hari ini)
+  ('BKG-20260400', 'MBR-001', 'PS5-02', 'Di Tempat',
+   '2026-12-06', '19:00:00', 2, 15000,
+   0, 0, 0,
+   NULL, NULL, NULL, NULL, 'Menunggu'),
+
+  -- Selesai - Fajar Nugroho / PS5-02
+  ('BKG-20260399', 'MBR-005', 'PS5-02', 'Di Tempat',
+   '2026-12-02', '10:00:00', 2, 15000,
+   0, 0, 0,
+   '2026-12-02 10:00:00', '2026-12-02 12:05:00', '2026-12-02 12:06:00', 'Tunai', 'Selesai'),
+
+  -- Batal - Kevin Mahendra / XBX-01 (tidak jadi main)
+  ('BKG-20260398', 'MBR-009', 'XBX-01', 'Di Tempat',
+   '2026-12-01', '13:00:00', 1, 18000,
+   0, 0, 0,
+   NULL, NULL, NULL, NULL, 'Batal');
 
 -- ---------------------------------------------------------------------------
 -- 5. tb_jaminan_sewa (3 baris — khusus Bawa Pulang)

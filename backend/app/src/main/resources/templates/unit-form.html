@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${judul})}"></head>
+<body>
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar :: sidebar('unit')}"></aside>
+  <main class="nb-main">
+    <div th:replace="~{fragments/topbar :: topbar(${judul}, 'Tarif > 0 dan jumlah stik >= 0 dijaga database')}"></div>
+
+    <section class="nb-panel glass-panel nb-form-panel">
+      <form th:action="@{${aksi}}" th:object="${form}" method="post" novalidate>
+        <div class="nb-form-grid">
+          <div class="nb-field">
+            <label for="idUnit">ID Unit <span class="nb-req">*</span></label>
+            <input id="idUnit" type="text" th:field="*{idUnit}" maxlength="10" required
+                   th:readonly="${form.modeUbah}"
+                   th:classappend="${#fields.hasErrors('idUnit')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('idUnit')}" th:errors="*{idUnit}"></p>
+          </div>
+          <div class="nb-field">
+            <label for="namaKonsol">Nama Konsol <span class="nb-req">*</span></label>
+            <input id="namaKonsol" type="text" th:field="*{namaKonsol}" maxlength="50" required
+                   th:classappend="${#fields.hasErrors('namaKonsol')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('namaKonsol')}" th:errors="*{namaKonsol}"></p>
+          </div>
+          <div class="nb-field">
+            <label for="nomorBilik">Nomor Bilik <span class="nb-req">*</span></label>
+            <input id="nomorBilik" type="text" th:field="*{nomorBilik}" maxlength="20" required
+                   th:classappend="${#fields.hasErrors('nomorBilik')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('nomorBilik')}" th:errors="*{nomorBilik}"></p>
+          </div>
+          <div class="nb-field">
+            <label for="tipeBilik">Tipe Bilik <span class="nb-req">*</span></label>
+            <select id="tipeBilik" th:field="*{tipeBilik}" required>
+              <option value="Reguler">Reguler</option>
+              <option value="VIP">VIP</option>
+            </select>
+            <p class="nb-field__err" th:if="${#fields.hasErrors('tipeBilik')}" th:errors="*{tipeBilik}"></p>
+          </div>
+          <div class="nb-field">
+            <label for="tarifPerJam">Tarif per Jam (Rp) <span class="nb-req">*</span></label>
+            <input id="tarifPerJam" type="number" th:field="*{tarifPerJam}" min="1" required
+                   th:classappend="${#fields.hasErrors('tarifPerJam')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('tarifPerJam')}" th:errors="*{tarifPerJam}"></p>
+          </div>
+          <div class="nb-field">
+            <label for="jumlahStikBawaan">Jumlah Stik Bawaan <span class="nb-req">*</span></label>
+            <input id="jumlahStikBawaan" type="number" th:field="*{jumlahStikBawaan}" min="0" required
+                   th:classappend="${#fields.hasErrors('jumlahStikBawaan')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('jumlahStikBawaan')}" th:errors="*{jumlahStikBawaan}"></p>
+          </div>
+          <div class="nb-field">
+            <label for="statusUnit">Status Unit <span class="nb-req">*</span></label>
+            <select id="statusUnit" th:field="*{statusUnit}" required>
+              <option value="Tersedia">Tersedia</option>
+              <option value="Dipakai">Dipakai</option>
+              <option value="Maintenance">Maintenance</option>
+            </select>
+            <p class="nb-field__err" th:if="${#fields.hasErrors('statusUnit')}" th:errors="*{statusUnit}"></p>
+          </div>
+        </div>
+
+        <div class="nb-alert nb-alert--danger" th:if="${#fields.hasGlobalErrors()}" role="alert">
+          <div>
+            <p class="nb-alert__title">Tidak dapat disimpan</p>
+            <p class="nb-alert__body" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+          </div>
+        </div>
+
+        <div class="nb-form-aksi">
+          <button type="submit" class="nb-btn nb-btn--primary">Simpan perubahan</button>
+          <a class="nb-btn nb-btn--ghost" th:href="@{/units}">Batal</a>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+</body>
+</html>

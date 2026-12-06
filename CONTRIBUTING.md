@@ -47,8 +47,9 @@ RentGameWeb/
 │  │  └─ src/main/java/id/ac/rentgame/core/
 │  │     ├─ domain/             6 entity JPA = 6 tabel kanonik
 │  │     ├─ repository/         Spring Data JPA (JOIN FETCH untuk relasi)
-│  │     ├─ service/            logika baca + nilai turunan (read-only)
-│  │     └─ support/            Konstanta, Format (Rupiah/tanggal), Perhitungan
+│  │     ├─ service/            baca (read-only) + tulis (transaksi CRUD)
+│  │     ├─ dto/                Form* (binding + validasi Bean Validation)
+│  │     └─ support/            Konstanta, Format, Perhitungan, AturanBisnisException
 │  └─ app/                      MODUL PRESENTASI — aplikasi yang dijalankan
 │     └─ src/main/
 │        ├─ java/id/ac/rentgame/app/
@@ -153,7 +154,9 @@ Di template, semua nilai turunan wajib **read-only** (teks, bukan input).
 ### 4.2 Thymeleaf
 
 - Satu file per halaman di `templates/`, nama = nama view yang dikembalikan controller.
-- Fragmen bersama ada di `templates/fragments/` (`head`, `sidebar`, `topbar`).
+- Fragmen bersama ada di `templates/fragments/` (`head`, `sidebar`, `topbar`, `flash`).
+- Halaman tulis: `member-form`/`unit-form`/`game-form` (satu berkas per entitas) dan
+  `hapus.html` (dipakai bersama ketiga entitas untuk konfirmasi hapus).
 - Wajib memakai fragmen, bukan menyalin markup sidebar/topbar antar halaman.
 - Semua teks UI berbahasa Indonesia.
 - Setiap tabel: `<caption class="visually-hidden">` + `<th scope="col">`.
@@ -251,6 +254,39 @@ Perubahan dianggap selesai hanya jika **semua** terpenuhi:
 4. Tidak ada hex langsung di template; tidak ada perubahan manual di `static/assets/`.
 5. `CONTRIBUTING.md` diperbarui bila aturan/struktur/alur berubah.
 6. Commit mengikuti format di 5.4.
+7. Untuk perubahan yang menyentuh alur tulis (CRUD), buktikan dengan **POST nyata**
+   (`curl -X POST`) lalu periksa barisnya langsung di MySQL — bukan hanya halaman GET 200.
+8. Untuk penjaga `ON DELETE RESTRICT`, uji dua arah: data yang masih dipakai **ditolak**,
+   data yang lepas **berhasil dihapus.
+
+### 5.6 Kontrak rute (jangan diubah tanpa memperbarui tabel ini)
+
+| Method | Rute | Guna |
+|---|---|---|
+| GET | `/` | Dashboard operasional |
+| GET | `/members` | Daftar member |
+| GET | `/members/baru` | Form tambah member |
+| POST | `/members` | Simpan member baru |
+| GET | `/members/{id}/ubah` | Form ubah member |
+| POST | `/members/{id}` | Simpan perubahan member |
+| GET | `/members/{id}/hapus` | Konfirmasi hapus member |
+| POST | `/members/{id}/hapus` | Hapus member |
+| GET/POST | `/units`, `/units/baru`, `/units/{id}`, `/units/{id}/ubah`, `/units/{id}/hapus` | Idem untuk Unit Konsol |
+| GET/POST | `/games`, `/games/baru`, `/games/{id}`, `/games/{id}/ubah`, `/games/{id}/hapus` | Idem untuk Katalog Game |
+| GET | `/bookings?status=` | Booking & Sesi + filter status |
+| GET | `/jaminan` | Jaminan Sewa |
+| GET | `/extend` | Perpanjangan |
+| GET | `/reports/revenue` | Laporan Pendapatan & Denda |
+| GET | `/reports/inventory` | Laporan Inventaris & Game |
+
+Aturan yang mengikat rute tulis:
+
+- **ID di URL adalah otoritas**, bukan nilai tersembunyi di form. `POST /members/{id}`
+  memaksa `idMember = {id}` sehingga ID tidak bisa dibelokkan lewat body.
+- **Hapus memakai POST**, bukan GET: `GET .../hapus` hanya menampilkan konfirmasi.
+- Kegagalan aturan bisnis dikembalikan sebagai **pesan validasi form** (`BindingResult`)
+  untuk simpan, dan **flash `gagal`** untuk hapus — tidak pernah stack trace 500.
+- Semua pesan berbahasa Indonesia dan siap tampil apa adanya.
 
 ---
 
@@ -300,3 +336,4 @@ jangan dibuat.
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-06 | Dokumen dibuat: struktur modular `core`+`app`, skema kanonik, 3 penyesuaian P1–P3, kontrak urutan `@layer`, alur build/jalan, aturan wajib pembaruan |
+| 2026-12-06 | Tambah CRUD data master (Member/Unit/Game): paket `dto/`, fragmen `flash`, halaman `*-form` + `hapus`, kontrak rute §5.6, butir DoD 7–8 (uji POST + penjaga hapus) |
