@@ -433,9 +433,12 @@ body.sidebar-expanded .nb-sidebar__brand {
 
 /* --- KPI ------------------------------------------------------------------ */
 .nb-kpi-grid {
-  /* figma Row/KPI-Units: horizontal, gap 16, kartu 284x156 (radius 24) */
+  /* figma Row/KPI-Units: 3 kartu @284x156, gap 16 (884 total).
+     Kolom DIPAKU 3 (bukan auto-fit): pada viewport 1440 scrollbar memakan
+     15 px sehingga lebar konten 873 px < 884 px dan auto-fit akan turun ke
+     2 kolom — itu menyimpang dari desain. 2/1 kolom hanya untuk layar kecil. */
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   align-items: stretch;
 }
@@ -451,7 +454,6 @@ body.sidebar-expanded .nb-sidebar__brand {
 .nb-kpi {
   /* figma.figcraft KPI/Tersedia: 284x156, radius 24, padding 18px 20px */
   padding: 18px 20px;
-  min-height: 156px;
   min-height: 156px;                 /* figma KPI/Tersedia: 284x156 */
   display: flex;
   flex-direction: column;

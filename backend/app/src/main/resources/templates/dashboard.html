@@ -10,45 +10,38 @@
   <main class="nb-main">
     <div th:replace="~{fragments/topbar :: topbar('Dashboard Operasional', ${sekarang})}"></div>
 
-    <!-- KPI unit: seluruh angka berasal dari DashboardService (query nyata) -->
-    <section class="nb-kpi-grid" aria-label="Ringkasan unit">
-      <article class="nb-kpi glass-card nb-kpi--success">
-        <div class="nb-kpi__head">
-          <span class="nb-kpi__label">Tersedia</span>
-          <span class="nb-chip" th:text="|${ringkasan.vipTersedia} VIP &middot; ${ringkasan.regulerTersedia} Reguler|">0 VIP</span>
-        </div>
-        <div class="nb-kpi__value" th:text="${ringkasan.tersedia}">0</div>
-        <div class="nb-kpi__meta">Siap dipakai sekarang</div>
-      </article>
-
-      <article class="nb-kpi glass-card nb-kpi--warning">
-        <div class="nb-kpi__head">
-          <span class="nb-kpi__label">Dipakai</span>
-          <span class="nb-chip" th:text="|${ringkasan.bawaPulangBerjalan} bawa pulang|">0 bawa pulang</span>
-        </div>
-        <div class="nb-kpi__value" th:text="${ringkasan.dipakai}">0</div>
-        <div class="nb-kpi__meta" th:text="|dari ${ringkasan.totalUnit} unit terdaftar|">dari 0 unit</div>
-      </article>
-
-      <article class="nb-kpi glass-card nb-kpi--danger">
-        <div class="nb-kpi__head">
-          <span class="nb-kpi__label">Maintenance</span>
-        </div>
-        <div class="nb-kpi__value" th:text="${ringkasan.maintenance}">0</div>
-        <div class="nb-kpi__meta">Tidak dapat dibooking</div>
-      </article>
-
-      <article class="nb-kpi glass-card nb-kpi--info">
-        <div class="nb-kpi__head">
-          <span class="nb-kpi__label">Sewa Bawa Pulang</span>
-        </div>
-        <div class="nb-kpi__value" th:text="|${ringkasan.bawaPulangBerjalan} / ${ringkasan.bawaPulangMenunggu}|">0 / 0</div>
-        <div class="nb-kpi__meta">sedang dibawa / menunggu serah</div>
-      </article>
-    </section>
-
     <div class="nb-dash-grid">
       <div class="nb-stack">
+
+        <!-- KPI unit: figma.figcraft Row/KPI-Units berada DI DALAM Main/LeftColumn,
+             3 kartu @284x156 gap 16. Seluruh angka berasal dari DashboardService. -->
+        <section class="nb-kpi-grid" aria-label="Ringkasan unit">
+          <article class="nb-kpi glass-card nb-kpi--success">
+            <div class="nb-kpi__head">
+              <span class="nb-kpi__label">Tersedia</span>
+              <span class="nb-chip" th:text="|${ringkasan.vipTersedia} VIP &middot; ${ringkasan.regulerTersedia} Reguler|">0 VIP</span>
+            </div>
+            <div class="nb-kpi__value" th:text="${ringkasan.tersedia}">0</div>
+            <div class="nb-kpi__meta">Siap dipakai sekarang</div>
+          </article>
+
+          <article class="nb-kpi glass-card nb-kpi--warning">
+            <div class="nb-kpi__head">
+              <span class="nb-kpi__label">Dipakai</span>
+              <span class="nb-chip" th:text="|${ringkasan.bawaPulangBerjalan} bawa pulang|">0 bawa pulang</span>
+            </div>
+            <div class="nb-kpi__value" th:text="${ringkasan.dipakai}">0</div>
+            <div class="nb-kpi__meta" th:text="|dari ${ringkasan.totalUnit} unit terdaftar|">dari 0 unit</div>
+          </article>
+
+          <article class="nb-kpi glass-card nb-kpi--danger">
+            <div class="nb-kpi__head">
+              <span class="nb-kpi__label">Maintenance</span>
+            </div>
+            <div class="nb-kpi__value" th:text="${ringkasan.maintenance}">0</div>
+            <div class="nb-kpi__meta">Tidak dapat dibooking</div>
+          </article>
+        </section>
 
         <!-- Sesi berjalan -->
         <section class="nb-panel glass-panel">
@@ -200,6 +193,26 @@
           </div>
           <p class="nb-muted" style="font-size:.75rem;margin:0">
             Jaminan hanya berlaku untuk sewa Bawa Pulang.
+          </p>
+        </section>
+
+        <section class="nb-panel glass-panel">
+          <div class="nb-panel__head">
+            <h2>Sewa Bawa Pulang</h2>
+            <p th:text="|${ringkasan.bawaPulangBerjalan} sedang dibawa|">0 sedang dibawa</p>
+          </div>
+          <div class="nb-split">
+            <div class="nb-split__row">
+              <span class="nb-muted">Sedang dibawa</span>
+              <span class="nb-mono" th:text="${ringkasan.bawaPulangBerjalan}">0</span>
+            </div>
+            <div class="nb-split__row">
+              <span class="nb-muted">Menunggu serah</span>
+              <span class="nb-mono" th:text="${ringkasan.bawaPulangMenunggu}">0</span>
+            </div>
+          </div>
+          <p class="nb-muted" style="font-size:.75rem;margin:0">
+            Jaminan wajib diserahkan saat serah unit.
           </p>
         </section>
 

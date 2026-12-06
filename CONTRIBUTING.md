@@ -172,13 +172,6 @@ Di template, semua nilai turunan wajib **read-only** (teks, bukan input).
 - Bootstrap dikompilasi dari Sass lokal, **bukan CDN**. Alasan: portabilitas workdir + kontrol layer.
 - Font di-self-host di `frontend/assets/fonts/`, bukan Google Fonts CDN.
 - Animasi hanya pada `transform`/`opacity`; hormati `prefers-reduced-motion`.
-- **Lapisan gerak = `frontend/src/styles/animasi.css`** (dimuat setelah `components.css`).
-  Nilainya mengikat dan berasal dari `prompt_animasi_figcraft`: press 100 ms
-  (`scale .97`), hover 150 ms, fade 200 ms, page 320 ms, spring
-  `cubic-bezier(.22, 1, .36, 1)` 350 ms, toast masuk 300 ms / keluar 200 ms
-  (auto-dismiss 3000 ms), shimmer skeleton 1200 ms (satu-satunya loop).
-- Umpan balik aksi dirender sebagai **toast** (`fragments/flash.html`, `data-toast`),
-  bukan alert statis; auto-dismiss dijalankan `app.js`.
 - Setiap material kaca wajib punya fallback (`@supports not (backdrop-filter)` + `prefers-reduced-transparency`).
 - **Model sidebar mengikuti `figma.figcraft`:** keadaan default = `State=Collapsed` (lebar **72 px**,
   item nav **40×40** radius 14, jarak antar item **10 px**, label tersembunyi). Keadaan
@@ -377,5 +370,4 @@ jangan dibuat.
 |---|---|
 | 2026-12-06 | Dokumen dibuat: struktur modular `core`+`app`, skema kanonik, 3 penyesuaian P1–P3, kontrak urutan `@layer`, alur build/jalan, aturan wajib pembaruan |
 | 2026-12-06 | Tambah CRUD data master (Member/Unit/Game): paket `dto/`, fragmen `flash`, halaman `*-form` + `hapus`, kontrak rute §5.6, butir DoD 7–8 (uji POST + penjaga hapus) |
-| 2026-12-06 | Tambah CRUD transaksi (Booking/Serah unit/Terima kembali/Jaminan/Perpanjangan) + `BookingTulisService` yang mencerminkan 3 trigger MySQL, `PenangananError` terpusat, `animasi.css` (gerak 1:1 prompt animasi), toast, dan geometri dashboard hasil pengukuran `figma.figcraft` |
 | 2026-12-06 | Tambah CRUD transaksi (booking → serah → terima kembali, jaminan, perpanjangan), lapisan animasi `animasi.css` 1:1 `prompt_animasi_figcraft`, toast menggantikan alert, kontrak rute transaksi + aturan urutan operasi Bawa Pulang |
