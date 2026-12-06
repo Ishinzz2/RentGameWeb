@@ -75,6 +75,13 @@ public class BookingTulisService {
             throw new AturanBisnisException("Unit " + unit.getIdUnit()
                     + " sedang Maintenance sehingga tidak dapat dibooking.");
         }
+        // figma Admin/Booking/State-Konflik: unit yang sedang dipakai tidak bisa
+        // dibooking lagi sampai sesi berjalan selesai (unit kembali Tersedia).
+        if (Konstanta.UNIT_DIPAKAI.equals(unit.getStatusUnit())) {
+            throw new AturanBisnisException("Unit " + unit.getIdUnit()
+                    + " sedang Dipakai pada sesi lain. Pilih unit berstatus Tersedia "
+                    + "atau selesaikan sesi yang berjalan lebih dulu.");
+        }
 
         String jenis = Konstanta.JENIS_BAWA_PULANG.equals(f.getJenisSewa())
                 ? Konstanta.JENIS_BAWA_PULANG : Konstanta.JENIS_DI_TEMPAT;

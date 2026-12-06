@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/head :: head('Unit Konsol')}"></head>
-<body>
+<body data-bilik-view="grid">
 <div class="nb-mesh-bg" aria-hidden="true"></div>
 <div class="nb-shell">
   <aside th:replace="~{fragments/sidebar :: sidebar('unit')}"></aside>
@@ -9,13 +9,90 @@
     <div th:replace="~{fragments/topbar :: topbar('Unit Konsol', |${#lists.size(daftar)} unit terdaftar|)}"></div>
     <div th:replace="~{fragments/flash :: flash}"></div>
 
-    <section class="nb-panel glass-panel">
-      <div class="nb-panel__head">
-        <h2>Inventaris Unit</h2>
-        <a class="nb-btn nb-btn--primary" th:href="@{/units/baru}">
+    <!--
+      figma.figcraft Admin/Unit/Grid-Bilik (1440x1024):
+      FilterBar/Units 1296x52 @ (120,112); Grid/BoothCards 1296x596 @ (120,184)
+      berisi 2 baris x 4 kartu Booth 306x286 gap 24; Footer/Legend 1296x64 @ (120,804).
+      ViewToggle Grid|Table ada di kanan FilterBar.
+    -->
+    <section class="nb-filterbar glass-card" aria-label="Filter dan tampilan">
+      <div class="nb-filterbar__left">
+        <div class="nb-pill-group" role="tablist" aria-label="Filter status unit">
+          <button type="button" class="is-active" data-tab-unit="Semua">Semua ([[${#lists.size(daftar)}]])</button>
+          <button type="button" data-tab-unit="Tersedia">Tersedia</button>
+          <button type="button" data-tab-unit="Dipakai">Dipakai</button>
+          <button type="button" data-tab-unit="Maintenance">Maintenance</button>
+        </div>
+        <div class="nb-field" style="min-width:180px">
+          <select class="nb-sel" data-filter-tipe aria-label="Filter tipe bilik">
+            <option value="">Semua tipe</option>
+            <option value="Reguler">Reguler</option>
+            <option value="VIP">VIP</option>
+          </select>
+        </div>
+        <a class="nb-btn nb-btn--primary nb-btn--sm" th:href="@{/units/baru}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           Tambah Unit
         </a>
+      </div>
+      <div class="nb-viewtoggle" role="group" aria-label="Pilih tampilan">
+        <button type="button" class="is-active" data-bilik-toggle="grid">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
+          Grid
+        </button>
+        <button type="button" data-bilik-toggle="tabel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          Tabel
+        </button>
+      </div>
+    </section>
+
+    <!-- Grid/BoothCards: 4 x Booth 306x286 -->
+    <div class="nb-grid-bilik" th:if="${!#lists.isEmpty(daftar)}">
+      <article th:each="u : ${daftar}" class="nb-booth"
+               th:classappend="${u.statusUnit == 'Tersedia'} ? 'nb-booth--tersedia' : (${u.statusUnit == 'Dipakai'} ? 'nb-booth--dipakai' : 'nb-booth--maintenance')"
+               th:attr="data-status=${u.statusUnit},data-tipe=${u.tipeBilik}">
+        <span class="nb-booth__aura" aria-hidden="true"></span>
+
+        <div class="nb-booth__top">
+          <span th:class="${T(id.ac.rentgame.core.support.Konstanta).badgeUnit(u.statusUnit)}"
+                th:text="${u.statusUnit}">Tersedia</span>
+          <span class="nb-chip" th:text="${u.tipeBilik}">Reguler</span>
+        </div>
+
+        <p class="nb-booth__code" th:text="|BILIK · ${u.idUnit}|">BILIK · PS5-01</p>
+        <p class="nb-booth__number" th:text="${#strings.replace(u.nomorBilik, 'Bilik ', '')}">01</p>
+
+        <div class="nb-booth__specs">
+          <span class="nb-booth__console" th:text="${u.namaKonsol}">PlayStation 5 Slim</span>
+          <span class="nb-booth__stik" th:text="|${u.jumlahStikBawaan} stik bawaan|">2 stik bawaan</span>
+        </div>
+
+        <span class="nb-booth__rule" aria-hidden="true"></span>
+
+        <div class="nb-booth__foot">
+          <div class="nb-booth__rate">
+            <span class="nb-booth__rate-label">Tarif</span>
+            <span class="nb-booth__rate-value">
+              <span th:text="${T(id.ac.rentgame.core.support.Format).rupiah(u.tarifPerJam)}">Rp 15.000</span>
+              <span class="nb-booth__rate-unit">/jam</span>
+            </span>
+          </div>
+          <div class="nb-booth__actions">
+            <a class="nb-btn nb-btn--ghost nb-btn--sm" th:href="@{/units/{id}/ubah(id=${u.idUnit})}">Ubah</a>
+            <a class="nb-btn nb-btn--ghost nb-btn--sm nb-btn--danger" th:href="@{/units/{id}/hapus(id=${u.idUnit})}">Hapus</a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <p class="nb-empty" th:if="${#lists.isEmpty(daftar)}">Belum ada unit terdaftar.</p>
+
+    <!-- Tampilan tabel (figma Admin/Unit/Tabel) -->
+    <section class="nb-panel glass-panel">
+      <div class="nb-panel__head">
+        <h2>Inventaris Unit</h2>
+        <p th:text="|Menampilkan ${#lists.size(daftar)} unit|">0 unit</p>
       </div>
       <div class="nb-table-wrap">
         <table class="nb-table">
@@ -29,7 +106,7 @@
             </tr>
           </thead>
           <tbody th:if="${!#lists.isEmpty(daftar)}">
-            <tr th:each="u : ${daftar}">
+            <tr th:each="u : ${daftar}" th:attr="data-status=${u.statusUnit},data-tipe=${u.tipeBilik}">
               <td class="nb-mono" th:text="${u.idUnit}">PS5-00</td>
               <td class="nb-strong" th:text="${u.namaKonsol}">Konsol</td>
               <td th:text="${u.nomorBilik}">Bilik</td>
@@ -50,6 +127,18 @@
             <tr><td colspan="8" class="nb-empty">Belum ada unit terdaftar.</td></tr>
           </tbody>
         </table>
+      </div>
+    </section>
+
+    <!-- Footer/Legend 1296x64 -->
+    <section class="nb-legend">
+      <p th:text="|Menampilkan ${#lists.size(daftar)} unit konsol · Ikon gembok menandakan unit memiliki riwayat booking/katalog game (ON DELETE RESTRICT).|">
+        Menampilkan 8 unit konsol
+      </p>
+      <div class="nb-legend__right">
+        <span class="nb-badge nb-badge--success">Tersedia</span>
+        <span class="nb-badge nb-badge--warning">Dipakai</span>
+        <span class="nb-badge nb-badge--danger">Maintenance</span>
       </div>
     </section>
   </main>

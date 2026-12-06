@@ -890,6 +890,21 @@ textarea:focus-visible,
 }
 
 .nb-rincian dt { color: var(--nb-text-mid); }
+
+/* Baris rincian berbentuk div (figma Modal/Hapus: label kiri, nilai kanan) */
+.nb-rincian__row {
+  display: contents;
+}
+
+/* Tombol hapus permanen (figma Btn/Hapus: solid danger, r14, 44 px) */
+.nb-btn--danger-solid {
+  border-color: transparent;
+  background-color: var(--nb-status-danger);
+  color: var(--nb-text-inverse);
+}
+.nb-btn--danger-solid:hover {
+  box-shadow: 0 2px 12px rgba(225, 29, 72, 0.28);
+}
 .nb-rincian dd { margin: 0; color: var(--nb-text-hi); font-weight: 500; overflow-wrap: anywhere; }
 
 .nb-panel__head-aksi { display: flex; align-items: center; gap: var(--nb-space-8); }
@@ -1769,4 +1784,532 @@ body.nb-portal-member .nb-topbar {
     border-color: #cbd5e1 !important;
   }
   body { color: #0f172a; }
+}
+
+/* ============================================================================
+   A3 UNIT KONSOL — figma.figcraft Admin/Unit/*
+   FilterBar/Units 1296x52 @ (120,112): LeftFilters 758x50 (StatusTabs 479x50,
+   FilterTipe 267x42) + ViewToggle 203x44 (Toggle/Grid 109x36, Toggle/Table 80x36).
+   Grid/BoothCards 1296x596: 4 kartu Booth 306x286, gap 24, r24, p20.
+   Footer/Legend 1296x64, r18, p0/22.
+   ========================================================================== */
+
+/* Divider di kaki sidebar (figma NavBottom: Divider 40x1) */
+.nb-sidebar__divider {
+  display: block;
+  height: 1px;
+  margin: 8px 0 4px;
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    var(--nb-glass-border-strong) 22%,
+    var(--nb-glass-border-strong) 78%,
+    transparent
+  );
+}
+
+/* FilterBar: kartu kaca tipis 1296x52 */
+.nb-filterbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nb-space-12);
+  flex-wrap: wrap;
+  min-height: 52px;
+  padding: 0 var(--nb-space-16);
+  border-radius: var(--nb-radius-nested);
+  border: 1px solid var(--nb-glass-border);
+  background-color: var(--nb-glass-card);
+  box-shadow: var(--nb-shadow-card), inset 0 1px 0 var(--nb-glass-highlight);
+}
+
+.nb-filterbar__left {
+  display: flex;
+  align-items: center;
+  gap: var(--nb-space-12);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.nb-filterbar__label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--nb-text-mid);
+}
+
+/* ViewToggle 203x44 (figma ViewToggle: p4 gap4 r14) */
+.nb-viewtoggle {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--nb-radius-input);
+  border: 1px solid var(--nb-glass-border);
+  background-color: var(--nb-table-head);
+}
+
+.nb-viewtoggle > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;                   /* figma Toggle/Grid & Toggle/Table: 36 */
+  padding: 0 14px 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-family: var(--nb-font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--nb-text-mid);
+  cursor: pointer;
+  transition:
+    background-color var(--nb-motion-hover) ease,
+    color var(--nb-motion-hover) ease,
+    transform var(--nb-motion-press) ease;
+}
+
+.nb-viewtoggle > button:hover { color: var(--nb-text-hi); }
+.nb-viewtoggle > button:active { transform: scale(0.97); }
+.nb-viewtoggle > button.is-active {
+  background-color: var(--nb-glass-card);
+  color: var(--nb-text-hi);
+  box-shadow: var(--nb-shadow-card);
+}
+.nb-viewtoggle svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Grid/BoothCards 1296 = 4 x 306 + 3 x 24 */
+.nb-grid-bilik {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 1400px) { .nb-grid-bilik { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1080px) { .nb-grid-bilik { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px)  { .nb-grid-bilik { grid-template-columns: minmax(0, 1fr); } }
+
+/* Booth/PS5-01: 306x286, r24, p20, fill #FFFFFFB8 */
+.nb-booth {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 286px;
+  padding: 20px;
+  border-radius: 24px;
+  border: 1px solid var(--nb-glass-border);
+  background-color: var(--nb-glass-card);
+  box-shadow: var(--nb-shadow-card), inset 0 1px 0 var(--nb-glass-highlight);
+  transition: transform var(--nb-motion-hover) ease, box-shadow var(--nb-motion-hover) ease;
+}
+
+.nb-booth:hover { transform: translateY(-2px); box-shadow: var(--nb-shadow-panel); }
+
+/* BoothAura: ellipse 196 di (129,-38), warna per status */
+.nb-booth__aura {
+  position: absolute;
+  top: -38px;
+  right: -60px;
+  width: 196px;
+  height: 196px;
+  border-radius: 50%;
+  opacity: 0.18;
+  filter: blur(14px);
+  pointer-events: none;
+}
+.nb-booth--tersedia .nb-booth__aura    { background-color: var(--nb-glow-cyan); }
+.nb-booth--dipakai .nb-booth__aura     { background-color: var(--nb-status-warning); }
+.nb-booth--maintenance .nb-booth__aura { background-color: var(--nb-status-danger); }
+
+.nb-booth__top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nb-space-8);
+  min-height: 30px;
+}
+
+.nb-booth__code {
+  margin: 16px 0 0;
+  font-family: var(--nb-font-mono);
+  font-size: 0.75rem;                 /* figma Code: 12 */
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--nb-text-mid);
+}
+
+.nb-booth__number {
+  margin: 0;
+  font-family: var(--nb-font-display);
+  font-size: 4rem;                    /* figma BoothNumber: 64/68 */
+  line-height: 68px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--nb-text-hi);
+}
+
+.nb-booth__specs {
+  position: absolute;
+  left: 114px;
+  top: 94px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nb-booth__console { font-size: 0.875rem; line-height: 20px; font-weight: 600; color: var(--nb-text-hi); }
+.nb-booth__stik    { font-size: 0.75rem; line-height: 16px; color: var(--nb-text-mid); }
+
+.nb-booth__rule {
+  height: 1px;
+  margin: 18px 0 0;
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    var(--nb-glass-border-strong) 12%,
+    var(--nb-glass-border-strong) 88%,
+    transparent
+  );
+}
+
+.nb-booth__foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nb-space-8);
+  padding-top: 14px;
+}
+
+.nb-booth__rate { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nb-booth__rate-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--nb-text-mid);
+}
+.nb-booth__rate-value {
+  font-family: var(--nb-font-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--nb-text-hi);
+}
+.nb-booth__rate-unit { font-size: 0.75rem; font-weight: 400; color: var(--nb-text-mid); }
+
+.nb-booth__actions { display: flex; align-items: center; gap: 6px; }
+
+/* Footer/Legend 1296x64 */
+.nb-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nb-space-16);
+  flex-wrap: wrap;
+  min-height: 64px;
+  padding: 0 22px;
+  border-radius: 18px;
+  border: 1px solid var(--nb-glass-border);
+  background-color: var(--nb-glass-card);
+  font-size: 0.75rem;
+  color: var(--nb-text-mid);
+}
+.nb-legend__right { display: flex; align-items: center; gap: var(--nb-space-12); }
+
+/* Tampilan tabel: disembunyikan saat grid aktif (dan sebaliknya) */
+[data-bilik-view="tabel"] .nb-grid-bilik { display: none; }
+[data-bilik-view="grid"]  .nb-table-wrap { display: none; }
+
+/* ============================================================================
+   STATE ERROR — figma Admin/Booking/State-Error Card/ErrorState 560x380
+   (padding 36, gap 18, ikon 64, radius 28)
+   ========================================================================== */
+.nb-errorstate {
+  width: 100%;
+  max-width: 560px;
+  margin: var(--nb-space-24) auto;
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+  border-radius: var(--nb-radius-panel);
+  border: 1px solid var(--nb-glass-border);
+  background-color: var(--nb-glass-panel);
+  box-shadow: var(--nb-shadow-panel);
+}
+
+.nb-errorstate__icon {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background-color: rgba(225, 29, 72, 0.10);
+  color: var(--nb-status-danger);
+}
+.nb-errorstate__icon svg { width: 30px; height: 30px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+
+.nb-errorstate__title {
+  margin: 0;
+  font-family: var(--nb-font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--nb-text-hi);
+}
+.nb-errorstate__body { margin: 0; font-size: 0.875rem; line-height: 20px; color: var(--nb-text-mid); }
+
+/* ============================================================================
+   CETAK A4 — figma Admin/Laporan/*-Cetak 794x1123, padding 48
+   ========================================================================== */
+.nb-paper {
+  width: 794px;
+  max-width: 100%;
+  min-height: 1123px;
+  margin: 0 auto;
+  padding: 48px;
+  background-color: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.16);
+}
+
+.nb-paper__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #0f172a;
+}
+.nb-paper__brand { display: flex; align-items: center; gap: 12px; }
+.nb-paper__brand strong { font-family: var(--nb-font-display); font-size: 1.125rem; }
+.nb-paper__brand span { display: block; font-size: 0.75rem; color: #475569; }
+.nb-paper__title { margin: 0; font-family: var(--nb-font-display); font-size: 1.25rem; font-weight: 700; }
+.nb-paper__meta { margin: 4px 0 0; font-size: 0.75rem; color: #475569; }
+
+/* Letterhead 698x88: kiri Brand 12 / Title 24 / Meta 12, kanan Tag 12 / Date 12 */
+.nb-paper__head {
+  min-height: 88px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #cbd5e1;
+  align-items: center;
+}
+.nb-paper__left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.nb-paper__right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.nb-paper__brand-line {
+  margin: 0;
+  font-family: var(--nb-font-body);
+  font-size: 0.75rem;                 /* figma Brand: 12 */
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  color: #475569;
+}
+.nb-paper__tag {
+  margin: 0;
+  font-size: 0.75rem;                 /* figma Tag: 12 */
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  color: #475569;
+}
+
+/* SummaryBox 698x123: padding 16, gap 10 (Row4 38 / Rule 1 / GrandRow 30) */
+.nb-paper__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 16px;
+  border-radius: 12px;
+  background-color: #f5f6fa;
+}
+.nb-paper__summary-row { display: flex; justify-content: space-between; gap: 0; }
+.nb-paper__sum-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nb-paper__sum-item span {
+  font-size: 0.75rem;                 /* figma K: 12 */
+  line-height: 16px;
+  color: #475569;
+}
+.nb-paper__sum-item strong {
+  font-family: var(--nb-font-mono);
+  font-size: 0.875rem;                /* figma V: 14 */
+  line-height: 20px;
+  font-weight: 600;
+  color: #0f172a;
+}
+.nb-paper__rule { height: 1px; background-color: #cbd5e1; }
+.nb-paper__grand { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.nb-paper__grand span { font-size: 0.875rem; line-height: 20px; color: #0f172a; }
+.nb-paper__grand strong { font-family: var(--nb-font-mono); font-size: 1.5rem; line-height: 30px; color: #0f172a; }
+
+/* SummaryStrip 698x64: r10, fill #F5F6FA, padding 12/18, 5 sel */
+.nb-paper__strip {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background-color: #f5f6fa;
+}
+
+.nb-paper__body { display: flex; flex-direction: column; gap: 12px; }
+.nb-paper__section { margin-top: 12px; }
+.nb-paper__section h2 { margin: 0 0 8px; font-family: var(--nb-font-display); font-size: 0.9375rem; font-weight: 700; }
+
+.nb-paper table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+.nb-paper th, .nb-paper td { padding: 7px 8px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+.nb-paper thead th { background-color: #f4f7fc; font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
+.nb-paper td.num, .nb-paper th.num { text-align: right; font-family: var(--nb-font-mono); }
+.nb-paper tfoot th { border-top: 2px solid #0f172a; border-bottom: 0; }
+
+.nb-paper__foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.75rem;
+  color: #475569;
+}
+.nb-cetak-bilah { display: flex; align-items: center; gap: var(--nb-space-8); }
+
+
+/* --- Halaman cetak A4: chrome bar + footer tanda tangan ------------------- */
+.nb-cetak-page {
+  margin: 0;
+  padding: 24px 24px 48px;
+  background-color: #eef2fa;
+  min-height: 100vh;
+}
+
+.nb-cetak__bar {
+  width: 794px;
+  max-width: 100%;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.nb-paper__mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  font-size: 0.9rem;
+}
+
+.nb-paper__title-wrap { text-align: right; }
+
+/* PrintBody 698 = 794 - 2*48 */
+.nb-paper__table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+.nb-paper__table th,
+.nb-paper__table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #dbe3f0;
+  text-align: left;
+  vertical-align: middle;
+}
+.nb-paper__table thead th {
+  background-color: #f4f7fc;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #475569;
+  border-bottom: 1px solid #94a3b8;
+}
+.nb-paper__table tfoot th {
+  border-top: 2px solid #0f172a;
+  border-bottom: 0;
+  font-weight: 700;
+}
+.nb-paper__num {
+  font-family: var(--nb-font-mono);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* (GrandRow sudah ditangani .nb-paper__grand) */
+
+/* PrintFooter 698x87: catatan kiri, kolom tanda tangan kanan */
+.nb-paper__footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 1px solid #cbd5e1;
+}
+.nb-paper__note {
+  max-width: 430px;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 16px;
+  color: #475569;
+}
+.nb-paper__sign {
+  /* figma Sign 200x70: label 16 + ruang tanda tangan 38 + nama 16 = 70 */
+  width: 200px;
+  min-height: 70px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 16px;
+  color: #475569;
+}
+.nb-paper__sign-line {
+  height: 38px;                      /* ruang tanda tangan (figma gap 38) */
+  border-bottom: 1px solid #0f172a;
+}
+.nb-paper__sign-name {
+  display: block;
+  margin-top: 0;
+  line-height: 16px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+/* Aturan cetak: hanya kertas yang tampil, ukuran A4 */
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body { background: #fff !important; }
+  .nb-cetak__bar { display: none !important; }
+  .nb-paper {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0;
+    padding: 12mm;
+    box-shadow: none !important;
+    border: 0;
+  }
+  .nb-paper__table th,
+  .nb-paper__table td { border-color: #cbd5e1 !important; }
+  .nb-paper__table thead th { background: #f4f7fc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .nb-paper__summary { background: #f4f7fc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

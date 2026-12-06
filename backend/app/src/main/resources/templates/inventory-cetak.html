@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Cetak Laporan Inventaris')}"></head>
+<!--
+  figma.figcraft Admin/Laporan/Inventaris-Cetak (794x1123, padding 48):
+    PrintBody 698, gap 20
+      Letterhead    698x88
+      SummaryStrip  698x64  (r10, fill #F5F6FA, p12/18, 5 sel space-between)
+      PrintInvTable 698x543 (tabel unit)
+    PrintFooter 698x87
+-->
+<body class="nb-cetak-page">
+
+<div class="nb-cetak__bar">
+  <a class="nb-btn nb-btn--ghost" th:href="@{/reports/inventory}">&larr; Kembali ke laporan</a>
+  <button type="button" class="nb-btn nb-btn--primary" data-aksi="cetak">Cetak / Simpan PDF</button>
+</div>
+
+<main class="nb-paper">
+
+  <div class="nb-paper__body">
+
+    <header class="nb-paper__head">
+      <div class="nb-paper__left">
+        <p class="nb-paper__brand-line">NEON BOOTH &middot; SISTEM RENTAL KONSOL GAME</p>
+        <h1 class="nb-paper__title">Laporan Inventaris Unit &amp; Katalog Game</h1>
+        <p class="nb-paper__meta" th:text="|Dicetak: ${dicetak} &middot; seluruh unit pada database|">Dicetak</p>
+      </div>
+      <div class="nb-paper__right">
+        <p class="nb-paper__tag">VERSI CETAK (@media print)</p>
+        <p class="nb-paper__meta" th:text="|${dicetak}|">Tanggal</p>
+      </div>
+    </header>
+
+    <section class="nb-paper__strip" aria-label="Ringkasan inventaris">
+      <div class="nb-paper__sum-item">
+        <span>Total Unit</span>
+        <strong th:text="${jumlahUnit}">0</strong>
+      </div>
+      <div class="nb-paper__sum-item">
+        <span>Tersedia</span>
+        <strong th:text="${jumlahTersedia}">0</strong>
+      </div>
+      <div class="nb-paper__sum-item">
+        <span>Dipakai</span>
+        <strong th:text="${jumlahDipakai}">0</strong>
+      </div>
+      <div class="nb-paper__sum-item">
+        <span>Maintenance</span>
+        <strong th:text="${jumlahMaintenance}">0</strong>
+      </div>
+      <div class="nb-paper__sum-item">
+        <span>Judul Game</span>
+        <strong th:text="${jumlahGame}">0</strong>
+      </div>
+    </section>
+
+    <section class="nb-paper__section">
+      <h2>Daftar Unit Konsol</h2>
+      <table class="nb-paper__table">
+        <thead>
+          <tr>
+            <th scope="col">ID Unit</th>
+            <th scope="col">Konsol</th>
+            <th scope="col">Bilik</th>
+            <th scope="col">Tipe</th>
+            <th scope="col">Tarif / Jam</th>
+            <th scope="col">Stik</th>
+            <th scope="col">Game</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="b : ${baris}">
+            <td class="nb-paper__num" th:text="${b.unit.idUnit}">PS5-00</td>
+            <td th:text="${b.unit.namaKonsol}">Konsol</td>
+            <td th:text="${b.unit.nomorBilik}">Bilik</td>
+            <td th:text="${b.unit.tipeBilik}">Reguler</td>
+            <td class="nb-paper__num" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.unit.tarifPerJam)}">Rp 0</td>
+            <td class="nb-paper__num" th:text="${b.unit.jumlahStikBawaan}">0</td>
+            <td class="nb-paper__num" th:text="${b.jumlahGame}">0</td>
+            <td th:text="${b.unit.statusUnit}">Tersedia</td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(baris)}">
+            <td colspan="8">Belum ada unit terdaftar.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="nb-paper__section">
+      <h2>Katalog Game Terinstal</h2>
+      <table class="nb-paper__table">
+        <thead>
+          <tr><th scope="col">ID Game</th><th scope="col">Judul</th><th scope="col">Genre</th><th scope="col">Rating</th><th scope="col">Unit</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="g : ${game}">
+            <td class="nb-paper__num" th:text="${g.idGame}">GM-000</td>
+            <td th:text="${g.judulGame}">Judul</td>
+            <td th:text="${g.genre}">Genre</td>
+            <td th:text="${g.ratingUsia}">E</td>
+            <td class="nb-paper__num" th:text="${g.unit != null} ? ${g.unit.idUnit} : '-'">-</td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(game)}">
+            <td colspan="5">Belum ada game terdaftar.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+  </div>
+
+  <footer class="nb-paper__footer">
+    <p class="nb-paper__note">
+      Dokumen ini dihasilkan otomatis oleh Sistem Informasi Rental Konsol Game.
+      Sidebar dan tombol filter disembunyikan otomatis via <code>@media print</code>.
+    </p>
+    <div class="nb-paper__sign">
+      <span>Kasir / Admin</span>
+      <div class="nb-paper__sign-line" aria-hidden="true"></div>
+      <span class="nb-paper__sign-name" th:text="${hariIni}">Tanggal</span>
+    </div>
+  </footer>
+
+</main>
+</body>
+</html>

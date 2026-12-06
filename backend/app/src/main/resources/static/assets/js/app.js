@@ -40,6 +40,13 @@
       return;
     }
 
+    var cetak = ev.target.closest("[data-aksi='cetak']");
+    if (cetak) {
+      ev.preventDefault();
+      window.print();
+      return;
+    }
+
     var ciut = ev.target.closest("[data-aksi='sidebar']");
     if (ciut) {
       ev.preventDefault();
@@ -129,6 +136,56 @@
   }
 
   pasangPencarian();
+
+  // --- Unit Konsol: toggle Grid/Tabel + filter status & tipe ---------------
+  // figma Admin/Unit/Grid-Bilik: ViewToggle Grid|Tabel, StatusTabs, FilterTipe.
+  function pasangBilik() {
+    var tombol = document.querySelectorAll("[data-bilik-toggle]");
+    var papan = document.body;
+    if (tombol.length) {
+      for (var i = 0; i < tombol.length; i++) {
+        tombol[i].addEventListener("click", function () {
+          for (var j = 0; j < tombol.length; j++) tombol[j].classList.remove("is-active");
+          this.classList.add("is-active");
+          papan.setAttribute("data-bilik-view", this.getAttribute("data-bilik-toggle"));
+        });
+      }
+    }
+
+    var kartu = document.querySelectorAll(".nb-booth[data-status]");
+    var baris = document.querySelectorAll(".nb-table tbody tr[data-status]");
+    var tabStatus = document.querySelectorAll("[data-bilik-status]");
+    var filterTipe = document.querySelector("[data-filter-tipe]");
+    if (!kartu.length && !baris.length) return;
+
+    var statusAktif = "Semua";
+
+    function terapkan() {
+      var tipe = filterTipe ? filterTipe.value : "";
+      for (var k = 0; k < kartu.length; k++) {
+        var okStatus = statusAktif === "Semua" || kartu[k].getAttribute("data-status") === statusAktif;
+        var okTipe = tipe === "" || kartu[k].getAttribute("data-tipe") === tipe;
+        kartu[k].hidden = !(okStatus && okTipe);
+      }
+      for (var b = 0; b < baris.length; b++) {
+        var okS = statusAktif === "Semua" || baris[b].getAttribute("data-status") === statusAktif;
+        var okT = tipe === "" || baris[b].getAttribute("data-tipe") === tipe;
+        baris[b].hidden = !(okS && okT);
+      }
+    }
+
+    for (var s = 0; s < tabStatus.length; s++) {
+      tabStatus[s].addEventListener("click", function () {
+        for (var t = 0; t < tabStatus.length; t++) tabStatus[t].classList.remove("is-active");
+        this.classList.add("is-active");
+        statusAktif = this.getAttribute("data-bilik-status");
+        terapkan();
+      });
+    }
+    if (filterTipe) filterTipe.addEventListener("change", terapkan);
+  }
+
+  pasangBilik();
 
   // --- Booking Saya: filter tab status (Semua/Menunggu/Berjalan/Selesai) ---
   // figma Member/BookingSaya: Tabs/MemberBooking + "Tombol Batalkan hanya

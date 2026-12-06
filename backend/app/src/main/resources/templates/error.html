@@ -7,15 +7,19 @@
   <aside th:replace="~{fragments/sidebar :: sidebar('')}"></aside>
   <main class="nb-main">
     <div th:replace="~{fragments/topbar :: topbar(${judulHalaman} ?: 'Terjadi Kesalahan', 'Permintaan tidak dapat diproses')}"></div>
-    <section class="nb-panel glass-panel">
-      <div class="nb-alert nb-alert--danger" role="alert">
-        <div>
-          <p class="nb-alert__title" th:text="${judulHalaman} ?: 'Halaman gagal dimuat'">Halaman gagal dimuat</p>
-          <p class="nb-alert__body" th:text="${pesan} ?: 'Silakan ulangi aksi Anda.'">Silakan ulangi aksi Anda.</p>
-        </div>
-      </div>
-      <div class="nb-form-aksi">
-        <a class="nb-btn nb-btn--primary" th:href="@{${kembali} ?: '/'}">Kembali</a>
+
+    <!--
+      figma.figcraft Admin/Booking/State-Error: Card/ErrorState 560x380 @ (460,312),
+      padding 36, gap 18, ikon 64, judul 20/30, body 14/20, tombol 157x46.
+    -->
+    <section class="nb-errorstate" role="alert">
+      <span class="nb-errorstate__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".6" fill="currentColor" stroke="none"/><path d="M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20.2h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+      </span>
+      <h2 class="nb-errorstate__title" th:text="${judulHalaman} ?: 'Halaman gagal dimuat'">Halaman gagal dimuat</h2>
+      <p class="nb-errorstate__body" th:text="${pesan} ?: 'Silakan ulangi aksi Anda.'">Silakan ulangi aksi Anda.</p>
+      <div class="nb-form-aksi" style="justify-content:center;border:0;margin:0;padding:0">
+        <a class="nb-btn nb-btn--primary" th:href="@{${kembali} ?: '/'}">Muat ulang</a>
         <a class="nb-btn nb-btn--ghost" th:href="@{/}">Dashboard</a>
       </div>
     </section>

@@ -207,6 +207,24 @@ Di template, semua nilai turunan wajib **read-only** (teks, bukan input).
   input `line-height: 18px` sehingga tinggi kotak input = 44 px. Perubahan salah satu nilai
   ini akan menggeser tinggi `Card/PilihPeran` dari 683 px.
 
+- **Halaman entry `/masuk` memakai komponen `Card/PilihPeran` yang sama** dengan portal
+  Member M0 (560x683 r28 p32 g20, `RoleSelector` 2x242x86). Jangan membuat varian kedua:
+  satu set kelas `.nb-masuk*` + `.nb-peran*` dipakai kedua halaman.
+- **Halaman Unit punya dua tampilan** (`Admin/Unit/Grid-Bilik` + `Admin/Unit/Tabel`) yang
+  dipilih lewat `data-bilik-view` pada `<body>`: `.nb-grid-bilik`/`.nb-booth*` (kartu
+  306x286 r24 p20, aura 196 px per status, nomor bilik 64/68) dan tabel biasa. Toggle
+  `data-bilik-toggle` + filter `data-filter-tipe` dijalankan `app.js`; jangan menambah
+  logika tampilan di server.
+- **Halaman cetak A4** (`revenue-cetak.html`, `inventory-cetak.html`) adalah halaman
+  mandiri tanpa sidebar/topbar, memakai `.nb-paper*` (794x1123, padding 48, Letterhead
+  698x88, SummaryBox 698x123 / SummaryStrip 698x64, PrintFooter 698x87 dengan Sign 200x70).
+  Satu-satunya aturan `@page` berada di blok itu — jangan menambah `@page` kedua.
+- **State galat** memakai `.nb-errorstate*` (`Card/ErrorState` 560x380, padding 36, gap 18,
+  ikon 64) dan dirender `error.html`; jangan mengembalikan halaman error bawaan Spring.
+- **Sidebar admin punya `Action/Cetak` + `Action/GantiPeran`** di kaki sidebar sesuai
+  `Sidebar/Admin-Interactive`. Cetak memakai `data-aksi="cetak"` (handler di `app.js`),
+  ganti peran menuju `/masuk`. Jangan menghapus salah satunya.
+
 ### 4.4 Bahasa dan Gaya Komunikasi
 
 - **Semua** dokumentasi, komentar kode, pesan UI, nama menu, dan pesan commit memakai **Bahasa Indonesia**.
@@ -332,6 +350,10 @@ Perubahan dianggap selesai hanya jika **semua** terpenuhi:
 | POST | `/member/booking/{id}/batal` | Batalkan booking milik sendiri berstatus Menunggu |
 | GET/POST | `/member/profil` | M5 Profil: tampilkan + simpan perubahan data member |
 
+| GET | `/masuk` | Halaman entry "Pilih Peran" (Admin/Kasir → `/`, Member → `/member`) |
+| GET | `/reports/revenue/cetak` | Versi cetak A4 Laporan Pendapatan (tanpa chrome) |
+| GET | `/reports/inventory/cetak` | Versi cetak A4 Laporan Inventaris (tanpa chrome) |
+
 Aturan yang mengikat rute tulis:
 
 - **ID di URL adalah otoritas**, bukan nilai tersembunyi di form. `POST /members/{id}`
@@ -358,6 +380,9 @@ Aturan khusus alur Bawa Pulang (mencerminkan trigger MySQL, jangan dilonggarkan)
   Sita) dalam transaksi yang sama, dan wajib mengisi `metode_bayar`.
 - `status_unit` mengikuti aturan 0.3.4: serah → `Dipakai`, terima kembali → `Tersedia`.
 - `metode_bayar` pada `tb_booking_sesi` tetap NULL sampai check-out (penyesuaian P3).
+- **Booking baru hanya untuk unit `Tersedia`.** Unit `Maintenance` dan unit yang sedang
+  `Dipakai` sesi lain ditolak dengan pesan validasi (mencerminkan frame
+  `Admin/Booking/State-Konflik`), bukan error 500 dan bukan diam-diam lolos.
 
 ---
 
@@ -411,3 +436,4 @@ jangan dibuat.
 | 2026-12-06 | Tambah CRUD data master (Member/Unit/Game): paket `dto/`, fragmen `flash`, halaman `*-form` + `hapus`, kontrak rute §5.6, butir DoD 7–8 (uji POST + penjaga hapus) |
 | 2026-12-06 | Tambah CRUD transaksi (booking → serah → terima kembali, jaminan, perpanjangan), lapisan animasi `animasi.css` 1:1 `prompt_animasi_figcraft`, toast menggantikan alert, kontrak rute transaksi + aturan urutan operasi Bawa Pulang |
 | 2026-12-06 | Tambah Portal Member M0-M5 (`PortalMemberController`, `PortalMemberService`, `FormMasuk`, fragmen `sidebar-member`, 6 template `member-*`): geometri 1:1 `Member/*/Desktop` (M0 560x683, topbar 68, konten mulai y=124), `body.nb-portal-member`, blok CSS `PORTAL MEMBER` (62 kelas), ID booking otomatis, kontrak rute `/member/**`, dan penegasan bahwa portal ini bukan autentikasi |
+| 2026-12-07 | Tambah halaman entry `/masuk` (`MasukController`, memakai ulang `Card/PilihPeran` 560x683), aksi sidebar `Action/Cetak` + `Action/GantiPeran`, tampilan `Admin/Unit/Grid-Bilik` (`data-bilik-view`, `.nb-booth*`, ViewToggle + filter tipe), halaman cetak A4 `/reports/{revenue,inventory}/cetak` (Letterhead 88, SummaryBox 123 / SummaryStrip 64, PrintFooter 87, Sign 70), state error `.nb-errorstate`, aturan booking hanya untuk unit `Tersedia`, serta kontrak rute & kelas CSS terkait |
