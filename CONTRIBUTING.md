@@ -1,0 +1,302 @@
+# CONTRIBUTING.md — RentGameWeb
+
+Panduan kontribusi untuk **Sistem Informasi Rental Konsol Game** (project UAS).
+Dokumen ini ditujukan untuk kontributor manusia **dan** AI Agent lain agar setiap
+perubahan konsisten dengan arsitektur, skema database, dan design system yang sudah
+ditetapkan.
+
+> **ATURAN WAJIB — JANGAN DILEWATI**
+> Setiap perubahan pada codebase yang **memengaruhi aturan, struktur folder, alur kerja,
+> skema database, kontrak rute, atau design token** WAJIB disertai pembaruan file
+> `CONTRIBUTING.md` **pada perubahan (commit) yang sama**.
+> Tidak ada pengecualian. Pull request / commit yang mengubah salah satu hal di atas
+> tanpa memperbarui `CONTRIBUTING.md` dianggap **belum selesai** dan harus ditolak.
+>
+> Aturan ini berlaku juga bagi AI Agent: sebelum menutup tugas, periksa apakah
+> `CONTRIBUTING.md` masih akurat. Jika tidak, perbarui dulu.
+
+---
+
+## 1. Ringkasan Project
+
+| Aspek | Keterangan |
+|---|---|
+| Nama | RentGameWeb — Neon Booth |
+| Jenis | Aplikasi web operasional kasir/admin rental konsol game + portal member |
+| Bahasa dokumentasi | **Bahasa Indonesia** (seluruh komentar kode, pesan UI, commit, dan dokumen) |
+| Bahasa kode | Identifier, nama tabel, nama kolom, nama paket = **Inggris** |
+| Backend | Java 25 · Spring Boot 4.2.0 · Spring MVC (Thymeleaf) · Spring Data JPA |
+| Frontend | Thymeleaf + Bootstrap 5.3.9 (dikompilasi dari Sass) + Tailwind CSS 4.3.5 + `glass.css` |
+| Database | MySQL 9.4 (Laragon) · `db_rental_konsol_game` |
+| Build | Maven Wrapper (Maven 3.10.2) · npm (frontend) |
+| Design source | `figma.figcraft` (tema terang) + `hasil warna-warni figma.fig` (tema gelap Neon Booth) |
+
+**Bukan** SPA React. Render dilakukan server-side oleh Thymeleaf; JavaScript hanya
+untuk interaksi ringan (tema, sidebar, hitung mundur).
+
+---
+
+## 2. Struktur Folder
+
+```
+RentGameWeb/
+├─ backend/                     ← Maven multi-module (parent + 2 modul)
+│  ├─ pom.xml                   POM induk (packaging: pom, modules: core, app)
+│  ├─ mvnw / mvnw.cmd           Maven Wrapper (portabel, tanpa install Maven)
+│  ├─ core/                     MODUL DOMAIN — tidak tahu HTTP/Thymeleaf
+│  │  └─ src/main/java/id/ac/rentgame/core/
+│  │     ├─ domain/             6 entity JPA = 6 tabel kanonik
+│  │     ├─ repository/         Spring Data JPA (JOIN FETCH untuk relasi)
+│  │     ├─ service/            logika baca + nilai turunan (read-only)
+│  │     └─ support/            Konstanta, Format (Rupiah/tanggal), Perhitungan
+│  └─ app/                      MODUL PRESENTASI — aplikasi yang dijalankan
+│     └─ src/main/
+│        ├─ java/id/ac/rentgame/app/
+│        │  ├─ RentGameApplication.java
+│        │  └─ web/             controller per modul halaman
+│        └─ resources/
+│           ├─ application.yml
+│           ├─ templates/       Thymeleaf (satu file per halaman + fragments/)
+│           └─ static/assets/   HASIL BUILD — jangan disunting manual
+├─ frontend/                    ← sumber gaya (single source of truth)
+│  ├─ package.json              skrip build + devDependency
+│  ├─ src/styles/
+│  │  ├─ bootstrap.scss         Bootstrap dari Sass ($enable-important-utilities: false)
+│  │  ├─ main.css               entry: urutan @layer + @theme + @source
+│  │  ├─ tokens.css             token Neon Booth (terang + [data-theme="dark"])
+│  │  ├─ glass.css              material kaca + fallback aksesibilitas
+│  │  ├─ components.css         sidebar, badge, tabel, KPI, gauge, cetak
+│  │  └─ fonts.css              @font-face font lokal
+│  ├─ assets/fonts/             .woff2 (Outfit, Instrument Sans, JetBrains Mono)
+│  ├─ assets/js/app.js          interaksi: tema, sidebar, hitung mundur
+│  └─ scripts/sync.mjs          salin hasil build → backend static
+├─ database/
+│  ├─ 01-schema.sql             DDL kanonik + 3 trigger (SUMBER KEBENARAN SKEMA)
+│  └─ 02-seed.sql               seed Dataset v2 + catatan kelengkapan
+├─ docs/                        DESIGN-TOKENS, SCHEMA-NOTES, SEED-NOTES, ARCHITECTURE, RUNBOOK
+├─ figma JAVA/                  spesifikasi asli (READ-ONLY, jangan diubah)
+├─ figma.figcraft               file desain tema terang (tidak di-commit)
+└─ hasil warna-warni figma.fig  file desain tema gelap (tidak di-commit)
+```
+
+### Aturan kepemilikan folder (siapa boleh mengubah apa)
+
+| Folder | Boleh diubah | Catatan |
+|---|---|---|
+| `frontend/src/**`, `frontend/assets/**` | Ya | Satu-satunya tempat menulis CSS/JS |
+| `backend/app/src/main/resources/static/**` | **Tidak** | Hasil `npm run build`; akan tertimpa |
+| `backend/core/**` | Ya | Domain/repository/service |
+| `backend/app/**/web/**`, `templates/**` | Ya | Controller + view |
+| `database/01-schema.sql` | Hati-hati | Perubahan skema wajib memperbarui `docs/SCHEMA-NOTES.md` |
+| `figma JAVA/**` | **Tidak** | Sumber spesifikasi read-only |
+| `*.fig`, `*.figcraft` | **Tidak** | Di-ignore git; dibaca via FigCraft MCP |
+
+---
+
+## 3. Skema Database Kanonik
+
+6 tabel. **Nama tabel dan kolom tidak boleh diubah** dari DDL kanonik.
+
+| Tabel | PK | Kolom penting |
+|---|---|---|
+| `tb_member` | `id_member` | `nama_lengkap`, `no_hp` (unique), `email` (NULL, unique), `alamat` (NULL), `tgl_daftar` |
+| `tb_unit_konsol` | `id_unit` | `nama_konsol`, `nomor_bilik`, `tipe_bilik` ENUM(Reguler,VIP), `tarif_per_jam`, `jumlah_stik_bawaan`, `status_unit` ENUM(Tersedia,Dipakai,Maintenance) |
+| `tb_katalog_game` | `id_game` | `id_unit` FK, `judul_game`, `genre`, `rating_usia`, UNIQUE(`id_unit`,`judul_game`) |
+| `tb_booking_sesi` | `id_booking` | `id_member` FK, `id_unit` FK, `jenis_sewa` ENUM(Di Tempat,Bawa Pulang), `tgl_main`, `jam_mulai`, `durasi_jam`, `tarif_per_jam_saat_booking`, `jumlah_stik_tambahan`, `biaya_stik_tambahan`, `denda_overtime`, `waktu_checkin`, `waktu_checkout`, `waktu_bayar`, `metode_bayar` (NULL), `status_booking` ENUM(Menunggu,Berjalan,Selesai,Batal) |
+| `tb_jaminan_sewa` | `id_jaminan` | `id_booking` FK, `jenis_jaminan` ENUM(KTP,SIM,Kartu Pelajar/KTM,Deposit Tunai), `nomor_identitas` (NULL), `nominal_deposit`, `waktu_serah`, `waktu_ambil_balik`, `status_jaminan` ENUM(Ditahan,Dikembalikan,Disita/Hangus) |
+| `tb_perpanjangan_sewa` | `id_perpanjangan` | `id_booking` FK, `waktu_pengajuan`, `tambahan_durasi`, `biaya_perpanjangan`, `metode_bayar`, `batas_kembali_lama`, `batas_kembali_baru` |
+
+### 3 penyesuaian yang WAJIB dipertahankan (lihat `docs/SCHEMA-NOTES.md`)
+
+| Kode | Perubahan | Alasan |
+|---|---|---|
+| P1 | `tb_member.email` NOT NULL → **NULL** | Form Member di Sub-PRD menetapkan email opsional |
+| P2 | `tb_member.alamat` NOT NULL → **NULL** | Alamat opsional; Dataset v2 butuh Maya Putri alamat kosong sebagai demo peringatan lunak |
+| P3 | `tb_booking_sesi.metode_bayar` NOT NULL → **NULL** | Form "Buat Booking Baru" tidak punya field `metode_bayar`; diisi saat check-out |
+
+### Nilai turunan — DILARANG DISIMPAN
+
+Dihitung di `core/service/Perhitungan.java` dan disimpan sebagai field `@Transient`:
+
+- `jadwalSelesaiAwal` = `tgl_main + jam_mulai + durasi_jam`
+- `batasKembaliEfektif` = `jadwalSelesaiAwal + total durasi perpanjangan`
+- `totalTagihanSesi` = `durasi_jam × tarif_per_jam_saat_booking + biaya_stik_tambahan + denda_overtime + total biaya perpanjangan`
+- `sisaMenit` = selisih `batasKembaliEfektif` dengan waktu sekarang
+
+Di template, semua nilai turunan wajib **read-only** (teks, bukan input).
+
+### Trigger database — jangan ditimpa
+
+`database/01-schema.sql` membuat 3 trigger yang menjaga aturan Bawa Pulang:
+
+1. `trg_jaminan_before_insert` / `trg_jaminan_before_update` — jaminan hanya sah untuk booking `Bawa Pulang`.
+2. `trg_booking_before_update` — `Berjalan` butuh jaminan `Ditahan`; `Selesai` butuh semua jaminan selesai.
+
+`spring.jpa.hibernate.ddl-auto` **harus tetap `none`**. Jangan pernah diubah ke
+`update`/`create` — Hibernate akan mengabaikan trigger dan CHECK constraint.
+
+---
+
+## 4. Standar Penulisan Kode
+
+### 4.1 Java (modul `core` dan `app`)
+
+- Paket: `id.ac.rentgame.core.**` (domain/repository/service/support) dan `id.ac.rentgame.app.**` (web).
+- **Lapisan:** controller → service → repository. Controller **tidak** memanggil repository langsung.
+- **`core` tidak boleh** mengimpor `org.springframework.web.*` atau `thymeleaf`.
+- Entity memakai **String** untuk kolom ENUM (bukan `enum` Java) agar nilai database identik dengan ERD.
+- Relasi yang dibaca template wajib `JOIN FETCH` di repository (`open-in-view: false`).
+- Service baca: `@Transactional(readOnly = true)`.
+- Nama field Java camelCase; nama kolom eksplisit via `@Column(name = "...")`.
+- Setiap class/berkas diberi JavaDoc singkat berbahasa Indonesia yang menjelaskan **alasan**, bukan mengulang nama method.
+
+### 4.2 Thymeleaf
+
+- Satu file per halaman di `templates/`, nama = nama view yang dikembalikan controller.
+- Fragmen bersama ada di `templates/fragments/` (`head`, `sidebar`, `topbar`).
+- Wajib memakai fragmen, bukan menyalin markup sidebar/topbar antar halaman.
+- Semua teks UI berbahasa Indonesia.
+- Setiap tabel: `<caption class="visually-hidden">` + `<th scope="col">`.
+- Semua `<input>` teks wajib `maxlength` persis sesuai batas kolom MySQL (10/12/15/20/30/50/100).
+- Nilai turunan tidak boleh dirender sebagai input.
+
+### 4.3 CSS / Frontend
+
+- **Tidak ada hex langsung di template atau komponen.** Selalu rujuk token `--nb-*`.
+- Urutan `@layer` di `frontend/src/styles/main.css` adalah **kontrak**:
+  `theme → base → bootstrap → components → utilities`. Jangan diubah tanpa uji ulang di browser.
+- `$enable-important-utilities: false` di `bootstrap.scss` **wajib tetap** — tanpanya utilitas Bootstrap akan mengalahkan Tailwind.
+- Bootstrap dikompilasi dari Sass lokal, **bukan CDN**. Alasan: portabilitas workdir + kontrol layer.
+- Font di-self-host di `frontend/assets/fonts/`, bukan Google Fonts CDN.
+- Animasi hanya pada `transform`/`opacity`; hormati `prefers-reduced-motion`.
+- Setiap material kaca wajib punya fallback (`@supports not (backdrop-filter)` + `prefers-reduced-transparency`).
+
+### 4.4 Bahasa dan Gaya Komunikasi
+
+- **Semua** dokumentasi, komentar kode, pesan UI, nama menu, dan pesan commit memakai **Bahasa Indonesia**.
+- Nama variabel, method, class, tabel, kolom, dan path URL memakai bahasa Inggris.
+- Copywriting UI: kata kerja aktif, konsisten ("Simpan perubahan", bukan "Submit").
+
+---
+
+## 5. Alur Kerja
+
+### 5.1 Menyiapkan environment
+
+```bash
+# Backend (butuh JDK 25; Maven tidak perlu di-install, wrapper sudah ada)
+cd backend
+./mvnw -DskipTests package
+
+# Frontend (butuh Node 20+ dan npm)
+cd frontend
+npm install
+npm run build          # Sass → Tailwind → sinkron ke backend static
+```
+
+### 5.2 Menjalankan aplikasi
+
+```bash
+# 1) Siapkan database (sekali saja, akan MENGHAPUS database lama)
+mysql -u root < database/01-schema.sql
+mysql -u root < database/02-seed.sql
+
+# 2) Jalankan
+cd backend
+./mvnw -pl app -am spring-boot:run
+# atau: java -jar app/target/rentgame-app-0.0.1-SNAPSHOT.jar
+```
+
+Aplikasi: <http://localhost:8080>
+
+### 5.3 Siklus perubahan gaya (CSS)
+
+```bash
+cd frontend
+npm run build     # WAJIB setelah mengubah apa pun di src/styles/ atau assets/
+```
+
+`npm run build` melakukan: `bootstrap.scss` → `bs-custom.css` → Tailwind (`main.css`)
+→ `scripts/sync.mjs` menyalin `app.css`, font, `app.js`, Bootstrap JS ke
+`backend/app/src/main/resources/static/assets/`.
+
+### 5.4 Format pesan commit
+
+Conventional Commits, **deskripsi Bahasa Indonesia**:
+
+```
+<tipe>(<cakupan>): <deskripsi singkat>
+
+<penjelasan opsional: alasan perubahan, bukan sekadar daftar file>
+```
+
+Tipe: `feat`, `fix`, `refactor`, `docs`, `style`, `test`, `build`, `chore`.
+Cakupan: `core`, `app`, `frontend`, `database`, `docs`.
+
+Contoh:
+
+```
+feat(app): tambah halaman Jaminan Sewa dengan panel menunggu jaminan
+fix(core): hitung batas kembali efektif dari total durasi perpanjangan
+docs: perbarui CONTRIBUTING dengan aturan layer CSS
+```
+
+### 5.5 Definition of Done
+
+Perubahan dianggap selesai hanya jika **semua** terpenuhi:
+
+1. `cd backend && ./mvnw -q -DskipTests package` → BUILD SUCCESS.
+2. `cd frontend && npm run build` → sukses tanpa error (warning `@charset` dari Bootstrap diabaikan).
+3. Aplikasi dijalankan dan halaman terkait dibuka → HTTP 200 dan data tampil benar.
+4. Tidak ada hex langsung di template; tidak ada perubahan manual di `static/assets/`.
+5. `CONTRIBUTING.md` diperbarui bila aturan/struktur/alur berubah.
+6. Commit mengikuti format di 5.4.
+
+---
+
+## 6. Bagian Khusus untuk AI Agent
+
+Baca bagian ini sebelum mengubah apa pun.
+
+1. **Baca dulu, tulis kemudian.** Sebelum mengubah file, baca isinya. Jangan menebak
+   nama method, nama kolom, atau id elemen.
+2. **Jangan menambah library baru** tanpa persetujuan. Stack sudah dikunci:
+   Spring Boot 4.2.0, Bootstrap 5.3.9 (Sass), Tailwind 4.3.5, MySQL 9.4.
+3. **Jangan mengubah `ddl-auto`.** Skema dikelola `database/*.sql`.
+4. **Jangan menyunting `backend/app/src/main/resources/static/**`.** Sumber ada di
+   `frontend/`; jalankan `npm run build`.
+5. **Jangan membuat angka statis di template.** Semua angka berasal dari service yang
+   membaca database. Jika data belum ada di seed, tulis di `docs/SEED-NOTES.md` sebagai
+   terbuka — jangan dikarang.
+6. **Jangan menambah entitas/tabel.** Enam tabel kanonik bersifat final.
+7. **Setelah mengubah aturan, struktur, atau alur:** perbarui `CONTRIBUTING.md` pada
+   perubahan yang sama. Ini gate, bukan kesopanan.
+8. **Verifikasi dengan bukti nyata** (output build, status HTTP, isi HTML/DB), bukan
+   asumsi. Laporkan blocker apa adanya.
+9. **Bahasa Indonesia** untuk seluruh dokumentasi dan komentar yang ditulis.
+
+---
+
+## 7. Batasan Cakupan (Out of Scope)
+
+Hal berikut **tidak boleh** dibuat walau terasa berguna:
+
+- Login/autentikasi, role-based access control, session.
+- Payment gateway, notifikasi WhatsApp/email/OTP.
+- Pengantaran unit, kurir, GPS/pelacakan.
+- Unggah foto KTP / foto kondisi unit, tanda tangan digital.
+- Denda kerusakan terpisah atau potongan deposit parsial (kerusakan ditangani lewat
+  `status_jaminan = 'Disita/Hangus'`).
+- Tarif harian terpisah untuk Bawa Pulang.
+- Input manual untuk nilai turunan.
+
+Jika ada kebutuhan yang tidak tercantum di ERD v2 maupun Sub-PRD: **laporkan dulu**,
+jangan dibuat.
+
+---
+
+## 8. Riwayat Perubahan Dokumen
+
+| Tanggal | Perubahan |
+|---|---|
+| 2026-12-06 | Dokumen dibuat: struktur modular `core`+`app`, skema kanonik, 3 penyesuaian P1–P3, kontrak urutan `@layer`, alur build/jalan, aturan wajib pembaruan |

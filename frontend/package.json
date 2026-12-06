@@ -1,0 +1,19 @@
+{
+  "name": "rentgame-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sumber daya gaya (Bootstrap 5 Sass + Tailwind CSS + glassmorphism) untuk RentGameWeb",
+  "type": "module",
+  "scripts": {
+    "build:scss": "sass --no-source-map --style=expanded --load-path=node_modules src/styles/bootstrap.scss .build/bs-custom.css",
+    "build:css": "tailwindcss -i src/styles/main.css -o .build/main.css --minify",
+    "build": "npm run build:scss && npm run build:css && node scripts/sync.mjs",
+    "fonts": "node scripts/fetch-fonts.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "bootstrap": "5.3.9",
+    "sass": "1.108.2",
+    "tailwindcss": "4.3.5"
+  }
+}

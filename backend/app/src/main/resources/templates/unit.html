@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Unit Konsol')}"></head>
+<body>
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar :: sidebar('unit')}"></aside>
+  <main class="nb-main">
+    <div th:replace="~{fragments/topbar :: topbar('Unit Konsol', |${#lists.size(daftar)} unit terdaftar|)}"></div>
+
+    <section class="nb-panel glass-panel">
+      <div class="nb-panel__head">
+        <h2>Inventaris Unit</h2>
+        <p>Status mengikuti ENUM database: Tersedia / Dipakai / Maintenance</p>
+      </div>
+      <div class="nb-table-wrap">
+        <table class="nb-table">
+          <thead>
+            <tr>
+              <th scope="col">ID Unit</th><th scope="col">Konsol</th><th scope="col">Bilik</th>
+              <th scope="col">Tipe</th><th scope="col">Tarif / Jam</th>
+              <th scope="col">Stik Bawaan</th><th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="u : ${daftar}">
+              <td class="nb-mono" th:text="${u.idUnit}">PS5-00</td>
+              <td class="nb-strong" th:text="${u.namaKonsol}">Konsol</td>
+              <td th:text="${u.nomorBilik}">Bilik</td>
+              <td><span class="nb-chip" th:text="${u.tipeBilik}">Reguler</span></td>
+              <td class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(u.tarifPerJam)}">Rp 0</td>
+              <td class="nb-mono" th:text="${u.jumlahStikBawaan}">0</td>
+              <td>
+                <span th:class="${T(id.ac.rentgame.core.support.Konstanta).badgeUnit(u.statusUnit)}"
+                      th:text="${u.statusUnit}">Tersedia</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

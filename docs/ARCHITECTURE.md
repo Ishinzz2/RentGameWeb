@@ -1,0 +1,112 @@
+# ARCHITECTURE — RentGameWeb
+
+Dokumen ini menjelaskan **mengapa** struktur backend dipisah menjadi dua modul dan
+bagaimana satu permintaan HTTP berjalan dari database sampai HTML.
+
+## 1. Bentuk sistem
+
+```
+Peramban  ──HTTP──>  app (Spring MVC, Thymeleaf)  ──>  core (service)  ──>  repository  ──>  MySQL 9.4
+```
+
+Satu proses, satu port (`8080`). Tidak ada SPA terpisah, tidak ada CORS.
+Aset CSS/JS adalah hasil build `frontend/` yang disalin ke `app/src/main/resources/static/`.
+
+## 2. Mengapa modular (parent + `core` + `app`)
+
+| Alasan | Konsekuensi praktis |
+|---|---|
+| Aturan bisnis harus bisa diuji tanpa web server | `mvn -pl core test` menjalankan 19 unit test logika turunan dalam < 1 detik |
+| Lapisan tampilan bisa diganti tanpa menyentuh domain | `app` satu-satunya modul yang tahu Thymeleaf/HTTP |
+| Mencegah controller "gemuk" | Controller hanya memanggil service dan menaruh model attribute |
+| Menegakkan batas dependensi | `core` **tidak** boleh mengimpor `org.springframework.web.*` |
+
+Pemindaian Spring dilakukan eksplisit di `RentGameApplication`:
+
+```java
+@SpringBootApplication(scanBasePackages = "id.ac.rentgame")
+@EntityScan(basePackages = "id.ac.rentgame.core.domain")
+@EnableJpaRepositories(basePackages = "id.ac.rentgame.core.repository")
+```
+
+Catatan versi: pada Spring Boot 4.2.0, `EntityScan` berada di
+`org.springframework.boot.persistence.autoconfigure` (bukan
+`org.springframework.boot.autoconfigure.domain` seperti Boot 3.x).
+
+## 3. Alur satu permintaan (contoh `GET /`)
+
+1. `DashboardController.dashboard()` dipanggil.
+2. `DashboardService.ringkas()` menghitung dari database:
+   - KPI unit: `countByStatusUnit(...)`
+   - rincian VIP/Reguler: iterasi `findAll()` (jumlah unit kecil, 8 baris)
+   - okupansi: `round(dipakai * 100 / total)`
+   - jaminan ditahan: `countByStatusJaminan(...)`
+   - sesi berjalan & menunggu: `BookingService.sesiBerjalan()/menunggu()`
+3. `BookingService.lengkapi()` mengisi field `@Transient` untuk setiap booking:
+   `jadwalSelesaiAwal`, `batasKembaliEfektif`, `totalPerpanjangan`,
+   `totalDurasiPerpanjangan`, `totalTagihanSesi`, `sisaMenit`.
+4. `RingkasanDashboard` dikirim ke `dashboard.html`, lalu dirender.
+
+**Tidak ada angka yang ditulis manual di template.** Semua berasal dari query.
+
+## 4. Relasi dan `open-in-view: false`
+
+`spring.jpa.open-in-view: false` dipilih agar sesi Hibernate tidak terbuka selama
+rendering. Konsekuensinya relasi **wajib** di-`JOIN FETCH` di repository untuk data
+yang dibaca template:
+
+```java
+@Query("""
+       select b from BookingSesi b
+         join fetch b.member
+         join fetch b.unit
+        order by b.tglMain desc, b.jamMulai desc
+       """)
+List<BookingSesi> semuanya();
+```
+
+Aturan ini berlaku untuk `BookingSesiRepository`, `JaminanSewaRepository`, dan
+`PerpanjanganSewaRepository`.
+
+## 5. Nilai turunan tidak pernah disimpan
+
+`core/support/Perhitungan.java` adalah satu-satunya tempat rumus:
+
+| Nilai | Rumus |
+|---|---|
+| `jadwalSelesaiAwal` | `tgl_main + jam_mulai + durasi_jam` |
+| `batasKembaliEfektif` | `jadwalSelesaiAwal + Σ tambahan_durasi` |
+| `totalTagihanSesi` | `durasi_jam × tarif_per_jam_saat_booking + biaya_stik_tambahan + denda_overtime + Σ biaya_perpanjangan` |
+| `sisaMenit` | `batasKembaliEfektif − sekarang` |
+
+Tidak ada kolom database untuk nilai-nilai ini. Di UI semuanya teks read-only.
+
+## 6. Aturan Bawa Pulang dijaga dua lapis
+
+| Lapis | Lokasi | Fungsi |
+|---|---|---|
+| Database | 3 trigger di `database/01-schema.sql` | Menolak INSERT/UPDATE yang melanggar (`SIGNAL SQLSTATE '45000'`) |
+| Aplikasi | `core/service/*`, `core/support/Konstanta.java` | Menyembunyikan aksi tidak sah, menampilkan badge/masking |
+
+Trigger adalah otoritas terakhir. `ddl-auto: none` wajib: kalau Hibernate diminta
+membuat skema, trigger dan CHECK constraint hilang.
+
+## 7. Pemisahan tanggung jawab tampilan
+
+| Berkas | Peran |
+|---|---|
+| `frontend/src/styles/tokens.css` | Satu-satunya sumber nilai warna/radius/motion |
+| `frontend/src/styles/glass.css` | Material kaca + fallback (`@supports`, `prefers-*`) |
+| `frontend/src/styles/components.css` | Sidebar, badge, tabel, KPI, gauge, aturan cetak |
+| `frontend/src/styles/main.css` | Kontrak urutan `@layer` (`theme → base → bootstrap → components → utilities`) |
+| `backend/.../templates/**` | Hanya struktur + kelas; tidak ada hex dan tidak ada CSS inline baru |
+
+## 8. Yang sengaja TIDAK dibangun
+
+Mengikuti larangan `prompt_sewa_bawa_pulang_figcraft.md` §0.2 dan Sub-PRD §3:
+
+- pengantaran/kurir/GPS, unggah foto KTP, tanda tangan digital
+- payment gateway, notifikasi WhatsApp/OTP
+- kolom denda kerusakan terpisah atau potongan deposit parsial
+- input manual untuk nilai turunan
+- keranjang/halaman login (aplikasi operasional kasir terbuka langsung)

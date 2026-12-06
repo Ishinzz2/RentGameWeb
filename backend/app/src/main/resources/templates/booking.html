@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Booking & Sesi')}"></head>
+<body>
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar :: sidebar('booking')}"></aside>
+  <main class="nb-main">
+    <div th:replace="~{fragments/topbar :: topbar('Booking & Sesi', 'Reservasi, sesi berjalan, dan riwayat transaksi')}"></div>
+
+    <nav class="nb-pill-group" aria-label="Filter status booking">
+      <a th:href="@{/bookings}" th:classappend="${dipilih == 'Semua'} ? 'is-active'"
+         th:text="|Semua (${jumlahSemua})|">Semua</a>
+      <a th:href="@{/bookings(status='Berjalan')}" th:classappend="${dipilih == 'Berjalan'} ? 'is-active'"
+         th:text="|Berjalan (${jumlahBerjalan})|">Berjalan</a>
+      <a th:href="@{/bookings(status='Menunggu')}" th:classappend="${dipilih == 'Menunggu'} ? 'is-active'"
+         th:text="|Menunggu (${jumlahMenunggu})|">Menunggu</a>
+      <a th:href="@{/bookings(status='Selesai')}" th:classappend="${dipilih == 'Selesai'} ? 'is-active'"
+         th:text="|Selesai (${jumlahSelesai})|">Selesai</a>
+      <a th:href="@{/bookings(status='Batal')}" th:classappend="${dipilih == 'Batal'} ? 'is-active'"
+         th:text="|Batal (${jumlahBatal})|">Batal</a>
+    </nav>
+
+    <section class="nb-panel glass-panel">
+      <div class="nb-panel__head">
+        <h2>Daftar Booking</h2>
+        <p th:text="|Menampilkan ${#lists.size(daftar)} baris|">0 baris</p>
+      </div>
+      <div class="nb-table-wrap">
+        <table class="nb-table">
+          <thead>
+            <tr>
+              <th scope="col">ID Booking</th><th scope="col">Member</th><th scope="col">Unit</th>
+              <th scope="col">Jenis</th><th scope="col">Jadwal</th><th scope="col">Durasi</th>
+              <th scope="col">Batas / Kembali</th><th scope="col">Total Tagihan</th><th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody th:if="${!#lists.isEmpty(daftar)}">
+            <tr th:each="b : ${daftar}">
+              <td class="nb-mono" th:text="${b.idBooking}">BKG-000</td>
+              <td>
+                <div class="nb-strong" th:text="${b.member.namaLengkap}">Nama</div>
+                <div class="nb-muted nb-mono" th:text="${b.member.idMember}">MBR-000</div>
+              </td>
+              <td>
+                <div class="nb-strong" th:text="${b.unit.idUnit}">PS5-00</div>
+                <div class="nb-muted" th:text="${b.unit.nomorBilik}">Bilik</div>
+              </td>
+              <td><span class="nb-chip" th:text="${b.jenisSewa}">Di Tempat</span></td>
+              <td class="nb-mono"
+                  th:text="|${T(id.ac.rentgame.core.support.Format).tanggal(b.tglMain)} · ${T(id.ac.rentgame.core.support.Format).jam(b.jamMulai)}|">-</td>
+              <td class="nb-mono" th:text="|${b.durasiJam} jam|">0 jam</td>
+              <td class="nb-mono" th:text="${b.batasKembaliEfektifTeks}">-</td>
+              <td class="nb-mono" th:text="${b.totalTagihanTeks}">Rp 0</td>
+              <td>
+                <span th:class="${T(id.ac.rentgame.core.support.Konstanta).badgeBooking(b.statusBooking)}"
+                      th:text="${b.statusBooking}">Menunggu</span>
+              </td>
+            </tr>
+          </tbody>
+          <tbody th:if="${#lists.isEmpty(daftar)}">
+            <tr><td colspan="9" class="nb-empty">Belum ada booking pada filter ini.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

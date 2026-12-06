@@ -1,0 +1,33 @@
+package id.ac.rentgame.core.repository;
+
+import id.ac.rentgame.core.domain.BookingSesi;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import java.util.List;
+
+/**
+ * Query memakai JOIN FETCH agar template Thymeleaf dapat membaca
+ * booking.member / booking.unit tanpa LazyInitializationException.
+ */
+public interface BookingSesiRepository extends JpaRepository<BookingSesi, String> {
+
+    @Query("""
+           select b from BookingSesi b
+             join fetch b.member
+             join fetch b.unit
+            order by b.tglMain desc, b.jamMulai desc
+           """)
+    List<BookingSesi> semuanya();
+
+    @Query("""
+           select b from BookingSesi b
+             join fetch b.member
+             join fetch b.unit
+            where b.statusBooking = :status
+            order by b.jamMulai asc
+           """)
+    List<BookingSesi> findByStatus(String status);
+
+    long countByStatusBooking(String statusBooking);
+    long countByJenisSewa(String jenisSewa);
+}

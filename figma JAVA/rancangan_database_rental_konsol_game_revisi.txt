@@ -1,0 +1,166 @@
+====================================================================
+PROJECT UAS - SISTEM RENTAL KONSOL GAME  (VERSI REVISI)
+Struktur Tabel, Field, Tipe Data, Constraint, PK, dan FK
+====================================================================
+Ketentuan yang dipatuhi:
+- 3 tabel master + 3 tabel transaksi TIDAK diubah (nama & jumlah tetap).
+- tb_sewa_berjalan dan tb_pembayaran tidak dipakai.
+- Yang diubah hanya isian (field) dan constraint.
+- Konvensi nama: prefix tgl_ = DATE, prefix waktu_ = DATETIME.
+- Semua FK: ON UPDATE CASCADE, ON DELETE RESTRICT.
+- Semua satuan uang = Rupiah (INT), satuan durasi = jam.
+ 
+--------------------------------------------------------------------
+A. 3 TABEL MASTER
+--------------------------------------------------------------------
+ 
+1. tb_member (Data Pelanggan / Penyewa)
+   - id_member          : VARCHAR(10)   [PK]
+   - nama_lengkap       : VARCHAR(100)  NOT NULL
+   - no_hp              : VARCHAR(15)   NOT NULL, UNIQUE
+   - email              : VARCHAR(100)  NULL, UNIQUE
+   - alamat             : TEXT          NULL
+   - tgl_daftar         : DATE          NOT NULL
+ 
+2. tb_unit_konsol (Data Perangkat Konsol & Bilik/Ruangan)
+   - id_unit            : VARCHAR(10)   [PK]
+   - nama_konsol        : VARCHAR(50)   NOT NULL
+   - nomor_bilik        : VARCHAR(20)   NOT NULL
+   - tipe_bilik         : ENUM('Reguler', 'VIP')  NOT NULL   [BARU]
+   - tarif_per_jam      : INT           NOT NULL, CHECK (tarif_per_jam > 0)
+   - jumlah_stik_bawaan : INT           NOT NULL, CHECK (jumlah_stik_bawaan >= 0)
+   - status_unit        : ENUM('Tersedia', 'Dipakai', 'Maintenance')
+                          NOT NULL, DEFAULT 'Tersedia'
+ 
+3. tb_katalog_game (Daftar Judul Game Terinstal / Kaset)
+   - id_game            : VARCHAR(10)   [PK]
+   - id_unit            : VARCHAR(10)   NOT NULL [FK -> tb_unit_konsol.id_unit]
+   - judul_game         : VARCHAR(100)  NOT NULL
+   - genre              : VARCHAR(50)   NOT NULL
+   - rating_usia        : VARCHAR(10)   NOT NULL
+   - UNIQUE (id_unit, judul_game)       [BARU: mencegah judul ganda di unit yang sama]
+ 
+ 
+--------------------------------------------------------------------
+B. 3 TABEL TRANSAKSI
+--------------------------------------------------------------------
+ 
+1. tb_booking_sesi (Transaksi Reservasi, Sesi Main, dan Pembayaran Sesi)
+   - id_booking                  : VARCHAR(12)   [PK]
+   - id_member                   : VARCHAR(10)   NOT NULL [FK -> tb_member.id_member]
+   - id_unit                     : VARCHAR(10)   NOT NULL [FK -> tb_unit_konsol.id_unit]
+   - tgl_main                    : DATE          NOT NULL
+   - jam_mulai                   : TIME          NOT NULL
+   - durasi_jam                  : INT           NOT NULL, CHECK (durasi_jam > 0)
+   - tarif_per_jam_saat_booking  : INT           NOT NULL   [BARU: snapshot tarif]
+   - jumlah_stik_tambahan        : INT           NOT NULL, DEFAULT 0   [BARU]
+   - biaya_stik_tambahan         : INT           NOT NULL, DEFAULT 0   [BARU]
+   - denda_overtime              : INT           NOT NULL, DEFAULT 0   [BARU]
+   - waktu_checkin               : DATETIME      NULL
+   - waktu_checkout              : DATETIME      NULL, CHECK (waktu_checkout >= waktu_checkin)
+   - waktu_bayar                 : DATETIME      NULL   [RENAME dari tgl_bayar]
+   - metode_bayar                : ENUM('Tunai', 'QRIS', 'Transfer Bank')  NULL
+   - status_booking              : ENUM('Menunggu', 'Berjalan', 'Selesai', 'Batal')
+                                   NOT NULL, DEFAULT 'Menunggu'   [BARU: nilai 'Berjalan']
+ 
+2. tb_jaminan_sewa (Transaksi Deposit & Jaminan Fisik Penyewa)
+   - id_jaminan         : VARCHAR(12)   [PK]
+   - id_booking         : VARCHAR(12)   NOT NULL [FK -> tb_booking_sesi.id_booking]
+   - jenis_jaminan      : ENUM('KTP', 'SIM', 'Kartu Pelajar/KTM', 'Deposit Tunai')  NOT NULL
+   - nomor_identitas    : VARCHAR(30)   NULL   (diisi untuk KTP/SIM/KTM; NULL untuk Deposit Tunai)
+   - nominal_deposit    : INT           NULL   [BARU] (diisi untuk Deposit Tunai; NULL untuk lainnya)
+   - waktu_serah        : DATETIME      NOT NULL
+   - waktu_ambil_balik  : DATETIME      NULL
+   - status_jaminan     : ENUM('Ditahan', 'Dikembalikan', 'Disita/Hangus')
+                          NOT NULL, DEFAULT 'Ditahan'
+   - CHECK: jika jenis_jaminan = 'Deposit Tunai' maka nominal_deposit NOT NULL (> 0)
+            dan nomor_identitas NULL; selain itu nomor_identitas NOT NULL
+            dan nominal_deposit NULL.
+ 
+3. tb_perpanjangan_sewa (Transaksi Tambah Durasi / Extend)
+   - id_perpanjangan    : VARCHAR(12)   [PK]
+   - id_booking         : VARCHAR(12)   NOT NULL [FK -> tb_booking_sesi.id_booking]
+                          [DIUBAH dari id_sewa -> tb_sewa_berjalan]
+   - waktu_pengajuan    : DATETIME      NOT NULL
+   - tambahan_durasi    : INT           NOT NULL, CHECK (tambahan_durasi > 0)  (satuan jam)
+   - biaya_perpanjangan : INT           NOT NULL, CHECK (biaya_perpanjangan >= 0)
+   - metode_bayar       : ENUM('Tunai', 'QRIS', 'Transfer Bank')  NOT NULL
+   - batas_kembali_lama : DATETIME      NOT NULL   [BARU]
+   - batas_kembali_baru : DATETIME      NOT NULL, CHECK (batas_kembali_baru > batas_kembali_lama)
+ 
+ 
+--------------------------------------------------------------------
+C. RELASI ANTAR TABEL
+--------------------------------------------------------------------
+- tb_member (1) ---- (N) tb_booking_sesi
+- tb_unit_konsol (1) ---- (N) tb_booking_sesi
+- tb_unit_konsol (1) ---- (N) tb_katalog_game
+- tb_booking_sesi (1) ---- (N) tb_jaminan_sewa
+- tb_booking_sesi (1) ---- (N) tb_perpanjangan_sewa
+ 
+Seluruh FK menunjuk ke tabel yang terdefinisi (tidak ada referensi ke
+tb_sewa_berjalan atau tb_pembayaran).
+ 
+ 
+--------------------------------------------------------------------
+D. ATURAN NILAI TURUNAN (TIDAK DISIMPAN, DIHITUNG SAAT QUERY)
+--------------------------------------------------------------------
+- Biaya sewa dasar   = durasi_jam * tarif_per_jam_saat_booking
+- Jadwal selesai awal = tgl_main + jam_mulai + durasi_jam
+- Total tagihan sesi = biaya sewa dasar + biaya_stik_tambahan + denda_overtime
+                       (+ SUM(biaya_perpanjangan) dari tb_perpanjangan_sewa)
+Alasan tidak disimpan: mencegah redundansi dan data tidak sinkron.
+ 
+Aturan yang dijaga oleh aplikasi (tidak bisa dinyatakan lewat constraint standar):
+- batas_kembali_lama pada perpanjangan pertama = jadwal selesai awal;
+  pada perpanjangan berikutnya = batas_kembali_baru perpanjangan sebelumnya.
+- tb_unit_konsol.status_unit diubah menjadi 'Dipakai' saat check-in dan
+  'Tersedia' saat check-out (disinkronkan dengan status_booking).
+- Pengecekan jadwal bentrok pada unit yang sama (tgl_main, jam_mulai, durasi).
+ 
+ 
+--------------------------------------------------------------------
+E. 2 RANCANGAN LAPORAN (OUTPUT SISTEM)
+--------------------------------------------------------------------
+ 
+1. Laporan Pendapatan Rental & Denda per Periode
+   - Sumber Tabel : tb_booking_sesi, tb_perpanjangan_sewa, tb_unit_konsol
+                    (tb_member opsional untuk menampilkan nama penyewa)
+   - Keterangan   : Menampilkan rekap total pemasukan harian/bulanan,
+                    rincian omzet per unit konsol dan per tipe_bilik (VIP/Reguler),
+                    serta total pemasukan dari denda overtime (denda_overtime)
+                    dan ekstra stik (biaya_stik_tambahan).
+   - Komponen pemasukan:
+       a. Sewa dasar            : tb_booking_sesi (durasi_jam * tarif_per_jam_saat_booking)
+       b. Perpanjangan          : tb_perpanjangan_sewa.biaya_perpanjangan
+       c. Denda overtime        : tb_booking_sesi.denda_overtime
+       d. Ekstra stik           : tb_booking_sesi.biaya_stik_tambahan
+   - Filter       : status_booking = 'Selesai'; periode berdasarkan waktu_bayar
+                    (untuk komponen b, berdasarkan waktu_pengajuan).
+ 
+2. Laporan Inventaris Unit Konsol & Katalog Game Terinstal
+   - Sumber Tabel : tb_unit_konsol, tb_katalog_game
+   - Keterangan   : Menampilkan daftar seluruh perangkat konsol, nomor bilik,
+                    tipe bilik, tarif sewa, status ketersediaan unit
+                    (Tersedia/Dipakai/Maintenance), serta daftar judul game
+                    dan genre yang terinstal di tiap unit.
+ 
+ 
+--------------------------------------------------------------------
+F. RINGKASAN PERUBAHAN DARI VERSI AWAL
+--------------------------------------------------------------------
+ 1. tb_perpanjangan_sewa: id_sewa (-> tb_sewa_berjalan) diganti id_booking (-> tb_booking_sesi).
+ 2. tb_perpanjangan_sewa: tambah batas_kembali_lama.
+ 3. tb_booking_sesi: tambah tarif_per_jam_saat_booking, jumlah_stik_tambahan,
+    biaya_stik_tambahan, denda_overtime.
+ 4. tb_booking_sesi: tgl_bayar diganti waktu_bayar (konsistensi tipe DATETIME).
+ 5. tb_booking_sesi: status_booking ditambah nilai 'Berjalan'.
+ 6. tb_jaminan_sewa: nomor_identitas dipisah menjadi nomor_identitas + nominal_deposit.
+ 7. tb_unit_konsol: tambah tipe_bilik.
+ 8. tb_katalog_game: tambah UNIQUE (id_unit, judul_game).
+ 9. Seluruh tabel: tambah NOT NULL / UNIQUE / CHECK / DEFAULT dan aturan FK.
+10. Laporan 1: sumber tabel diganti ke tabel yang benar-benar ada.
+ 
+ 
+
+ 

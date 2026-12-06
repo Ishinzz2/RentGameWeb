@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Dashboard Operasional')}"></head>
+<body>
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar :: sidebar('dashboard')}"></aside>
+
+  <main class="nb-main">
+    <div th:replace="~{fragments/topbar :: topbar('Dashboard Operasional', ${sekarang})}"></div>
+
+    <!-- KPI unit: seluruh angka berasal dari DashboardService (query nyata) -->
+    <section class="nb-kpi-grid" aria-label="Ringkasan unit">
+      <article class="nb-kpi glass-card nb-kpi--success">
+        <div class="nb-kpi__head">
+          <span class="nb-kpi__label">Tersedia</span>
+          <span class="nb-chip" th:text="|${ringkasan.vipTersedia} VIP &middot; ${ringkasan.regulerTersedia} Reguler|">0 VIP</span>
+        </div>
+        <div class="nb-kpi__value" th:text="${ringkasan.tersedia}">0</div>
+        <div class="nb-kpi__meta">Siap dipakai sekarang</div>
+      </article>
+
+      <article class="nb-kpi glass-card nb-kpi--warning">
+        <div class="nb-kpi__head">
+          <span class="nb-kpi__label">Dipakai</span>
+          <span class="nb-chip" th:text="|${ringkasan.bawaPulangBerjalan} bawa pulang|">0 bawa pulang</span>
+        </div>
+        <div class="nb-kpi__value" th:text="${ringkasan.dipakai}">0</div>
+        <div class="nb-kpi__meta" th:text="|dari ${ringkasan.totalUnit} unit terdaftar|">dari 0 unit</div>
+      </article>
+
+      <article class="nb-kpi glass-card nb-kpi--danger">
+        <div class="nb-kpi__head">
+          <span class="nb-kpi__label">Maintenance</span>
+        </div>
+        <div class="nb-kpi__value" th:text="${ringkasan.maintenance}">0</div>
+        <div class="nb-kpi__meta">Tidak dapat dibooking</div>
+      </article>
+
+      <article class="nb-kpi glass-card nb-kpi--info">
+        <div class="nb-kpi__head">
+          <span class="nb-kpi__label">Sewa Bawa Pulang</span>
+        </div>
+        <div class="nb-kpi__value" th:text="|${ringkasan.bawaPulangBerjalan} / ${ringkasan.bawaPulangMenunggu}|">0 / 0</div>
+        <div class="nb-kpi__meta">sedang dibawa / menunggu serah</div>
+      </article>
+    </section>
+
+    <div class="nb-dash-grid">
+      <div class="nb-stack">
+
+        <!-- Sesi berjalan -->
+        <section class="nb-panel glass-panel">
+          <div class="nb-panel__head">
+            <h2>Sesi Berjalan</h2>
+            <p th:text="|${#lists.size(ringkasan.sesiBerjalan)} sesi aktif|">0 sesi aktif</p>
+          </div>
+
+          <div class="nb-table-wrap">
+            <table class="nb-table">
+              <caption class="visually-hidden">Daftar sesi yang sedang berjalan</caption>
+              <thead>
+                <tr>
+                  <th scope="col">ID Booking</th>
+                  <th scope="col">Member</th>
+                  <th scope="col">Unit / Bilik</th>
+                  <th scope="col">Jenis</th>
+                  <th scope="col">Batas Selesai / Kembali</th>
+                  <th scope="col">Sisa</th>
+                  <th scope="col">Total</th>
+                </tr>
+              </thead>
+              <tbody th:if="${ringkasan.adaSesiBerjalan}">
+                <tr th:each="b : ${ringkasan.sesiBerjalan}">
+                  <td class="nb-mono" th:text="${b.idBooking}">BKG-000</td>
+                  <td>
+                    <div class="nb-strong" th:text="${b.member.namaLengkap}">Nama</div>
+                    <div class="nb-muted nb-mono" th:text="${b.member.noHp}">08xx</div>
+                  </td>
+                  <td>
+                    <div class="nb-strong" th:text="${b.unit.idUnit}">PS5-01</div>
+                    <div class="nb-muted" th:text="|${b.unit.namaKonsol} &middot; ${b.unit.nomorBilik}|">Konsol</div>
+                  </td>
+                  <td>
+                    <span class="nb-chip" th:text="${b.jenisSewa}">Di Tempat</span>
+                  </td>
+                  <td>
+                    <div class="nb-mono" th:text="${b.batasKembaliEfektifTeks}">-</div>
+                    <div class="nb-muted" th:text="|${b.durasiJam} jam|">0 jam</div>
+                  </td>
+                  <td>
+                    <span class="nb-mono"
+                          th:classappend="${b.terlambat} ? 'text-danger'"
+                          th:attr="data-batas=${b.batasKembaliEfektif}"
+                          th:text="${b.sisaWaktuTeks}">00:00:00</span>
+                  </td>
+                  <td class="nb-mono" th:text="${b.totalTagihanTeks}">Rp 0</td>
+                </tr>
+              </tbody>
+              <tbody th:unless="${ringkasan.adaSesiBerjalan}">
+                <tr>
+                  <td colspan="7" class="nb-empty">Belum ada sesi yang berjalan.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Booking menunggu -->
+        <section class="nb-panel glass-panel">
+          <div class="nb-panel__head">
+            <h2>Menunggu Hari Ini</h2>
+            <p th:text="|${#lists.size(ringkasan.menungguHariIni)} booking menunggu|">0 booking</p>
+          </div>
+
+          <div class="nb-table-wrap">
+            <table class="nb-table">
+              <caption class="visually-hidden">Booking berstatus menunggu</caption>
+              <thead>
+                <tr>
+                  <th scope="col">ID Booking</th>
+                  <th scope="col">Member</th>
+                  <th scope="col">Unit</th>
+                  <th scope="col">Jenis</th>
+                  <th scope="col">Jadwal Mulai</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody th:if="${ringkasan.adaMenunggu}">
+                <tr th:each="b : ${ringkasan.menungguHariIni}">
+                  <td class="nb-mono" th:text="${b.idBooking}">BKG-000</td>
+                  <td th:text="${b.member.namaLengkap}">Nama</td>
+                  <td th:text="|${b.unit.idUnit} &middot; ${b.unit.nomorBilik}|">PS5-01</td>
+                  <td><span class="nb-chip" th:text="${b.jenisSewa}">Di Tempat</span></td>
+                  <td class="nb-mono"
+                      th:text="|${T(id.ac.rentgame.core.support.Format).tanggal(b.tglMain)} &middot; ${T(id.ac.rentgame.core.support.Format).jam(b.jamMulai)}|">-</td>
+                  <td>
+                    <span th:class="${T(id.ac.rentgame.core.support.Konstanta).badgeBooking(b.statusBooking)}"
+                          th:text="${b.statusBooking}">Menunggu</span>
+                  </td>
+                </tr>
+              </tbody>
+              <tbody th:unless="${ringkasan.adaMenunggu}">
+                <tr>
+                  <td colspan="6" class="nb-empty">Tidak ada booking yang menunggu.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Panel kanan: okupansi, jaminan, perhatian -->
+      <div class="nb-stack">
+        <section class="nb-panel glass-panel">
+          <div class="nb-panel__head">
+            <h2>Okupansi</h2>
+            <p th:text="|${ringkasan.dipakai} dari ${ringkasan.totalUnit} unit|">0 dari 0 unit</p>
+          </div>
+
+          <div class="nb-gauge" th:style="|--persen:${ringkasan.okupansiPersen}|" role="img"
+               th:attr="aria-label=|Okupansi ${ringkasan.okupansiPersen} persen|">
+            <div class="nb-gauge__inner">
+              <div class="nb-gauge__value" th:text="|${ringkasan.okupansiPersen}%|">0%</div>
+              <span class="nb-gauge__label">terpakai</span>
+            </div>
+          </div>
+
+          <div class="nb-split">
+            <div class="nb-split__row">
+              <span class="nb-muted">VIP</span>
+              <span class="nb-mono" th:text="|${ringkasan.vipDipakai} / ${ringkasan.vipTotal}|">0 / 0</span>
+            </div>
+            <div class="nb-bar"><span th:style="|width:${ringkasan.vipTotal == 0 ? 0 : (ringkasan.vipDipakai * 100 / ringkasan.vipTotal)}%|"></span></div>
+
+            <div class="nb-split__row">
+              <span class="nb-muted">Reguler</span>
+              <span class="nb-mono" th:text="|${ringkasan.regulerDipakai} / ${ringkasan.regulerTotal}|">0 / 0</span>
+            </div>
+            <div class="nb-bar"><span th:style="|width:${ringkasan.regulerTotal == 0 ? 0 : (ringkasan.regulerDipakai * 100 / ringkasan.regulerTotal)}%|"></span></div>
+
+            <div class="nb-split__row">
+              <span class="nb-muted">Maintenance</span>
+              <span class="nb-mono" th:text="${ringkasan.maintenance}">0</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="nb-panel glass-panel">
+          <div class="nb-panel__head">
+            <h2>Jaminan Ditahan</h2>
+            <p th:text="|${ringkasan.jaminanDitahan} item|">0 item</p>
+          </div>
+          <div class="nb-split">
+            <div class="nb-split__row">
+              <span class="nb-muted">KTP / SIM / KTM</span>
+              <span class="nb-mono" th:text="${ringkasan.jaminanIdentitas}">0</span>
+            </div>
+            <div class="nb-split__row">
+              <span class="nb-muted">Deposit tunai</span>
+              <span class="nb-mono" th:text="${ringkasan.jaminanDeposit}">0</span>
+            </div>
+          </div>
+          <p class="nb-muted" style="font-size:.75rem;margin:0">
+            Jaminan hanya berlaku untuk sewa Bawa Pulang.
+          </p>
+        </section>
+
+        <section class="nb-alert nb-alert--warning" th:if="${ringkasan.adaOvertime}">
+          <div>
+            <p class="nb-alert__title">Perhatian: sesi melewati batas</p>
+            <p class="nb-alert__body">
+              <span class="nb-mono" th:text="${ringkasan.overtime.idBooking}">BKG-000</span>
+              <span th:text="|(${ringkasan.overtime.unit.nomorBilik} &middot; ${ringkasan.overtime.member.namaLengkap})|"></span>
+              <span th:text="${ringkasan.overtime.sisaWaktuTeks}"></span>
+            </p>
+          </div>
+        </section>
+
+        <section class="nb-alert nb-alert--info" th:unless="${ringkasan.adaOvertime}">
+          <div>
+            <p class="nb-alert__title">Tidak ada overtime</p>
+            <p class="nb-alert__body">Seluruh sesi berjalan masih dalam batas waktu.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="nb-muted" style="font-size:.75rem">
+      Neon Booth &middot; Sistem Rental Konsol Game &middot;
+      <span th:text="${hariIni}">hari ini</span>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

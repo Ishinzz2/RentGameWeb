@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Terjadi Kesalahan')}"></head>
+<body>
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar :: sidebar('')}"></aside>
+  <main class="nb-main">
+    <div th:replace="~{fragments/topbar :: topbar('Terjadi Kesalahan', 'Permintaan tidak dapat diproses')}"></div>
+    <section class="nb-panel glass-panel">
+      <h2 style="margin:0;font-family:var(--nb-font-display);font-size:1.1rem">Halaman gagal dimuat</h2>
+      <p class="nb-muted" style="margin:0">
+        Silakan kembali ke <a th:href="@{/}">Dashboard</a> dan ulangi aksi.
+      </p>
+    </section>
+  </main>
+</div>
+</body>
+</html>

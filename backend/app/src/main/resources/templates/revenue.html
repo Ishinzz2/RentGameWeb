@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Laporan Pendapatan')}"></head>
+<body>
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar :: sidebar('pendapatan')}"></aside>
+  <main class="nb-main">
+    <div class="nb-topbar">
+      <div class="nb-topbar__title">
+        <h1>Laporan Pendapatan &amp; Denda</h1>
+        <p th:text="|Dicetak: ${dicetak} &middot; booking Batal tidak dihitung|">Dicetak</p>
+      </div>
+      <div class="nb-topbar__actions">
+        <button type="button" class="nb-btn nb-btn--primary" onclick="window.print()">Cetak Laporan</button>
+      </div>
+    </div>
+
+    <section class="nb-kpi-grid">
+      <article class="nb-kpi glass-card">
+        <div class="nb-kpi__head"><span class="nb-kpi__label">Sesi</span></div>
+        <div class="nb-kpi__value" th:text="${r.jumlahSesi}">0</div>
+        <div class="nb-kpi__meta" th:text="|${r.totalJam} jam total|">0 jam</div>
+      </article>
+      <article class="nb-kpi glass-card">
+        <div class="nb-kpi__head"><span class="nb-kpi__label">Sewa Dasar</span></div>
+        <div class="nb-kpi__value" style="font-size:1.25rem"
+             th:text="${T(id.ac.rentgame.core.support.Format).rupiah(r.sewaDasar)}">Rp 0</div>
+        <div class="nb-kpi__meta">durasi &times; tarif saat booking</div>
+      </article>
+      <article class="nb-kpi glass-card nb-kpi--info">
+        <div class="nb-kpi__head"><span class="nb-kpi__label">Stik Tambahan</span></div>
+        <div class="nb-kpi__value" style="font-size:1.25rem"
+             th:text="${T(id.ac.rentgame.core.support.Format).rupiah(r.stik)}">Rp 0</div>
+        <div class="nb-kpi__meta">biaya stik tambahan</div>
+      </article>
+      <article class="nb-kpi glass-card nb-kpi--warning">
+        <div class="nb-kpi__head"><span class="nb-kpi__label">Perpanjangan</span></div>
+        <div class="nb-kpi__value" style="font-size:1.25rem"
+             th:text="${T(id.ac.rentgame.core.support.Format).rupiah(r.perpanjangan)}">Rp 0</div>
+        <div class="nb-kpi__meta">seluruh riwayat extend</div>
+      </article>
+      <article class="nb-kpi glass-card nb-kpi--danger">
+        <div class="nb-kpi__head"><span class="nb-kpi__label">Denda Overtime</span></div>
+        <div class="nb-kpi__value" style="font-size:1.25rem"
+             th:text="${T(id.ac.rentgame.core.support.Format).rupiah(r.overtime)}">Rp 0</div>
+        <div class="nb-kpi__meta">denda keterlambatan</div>
+      </article>
+      <article class="nb-kpi glass-card nb-kpi--success">
+        <div class="nb-kpi__head"><span class="nb-kpi__label">Total</span></div>
+        <div class="nb-kpi__value" style="font-size:1.25rem"
+             th:text="${T(id.ac.rentgame.core.support.Format).rupiah(r.total)}">Rp 0</div>
+        <div class="nb-kpi__meta">pendapatan kotor</div>
+      </article>
+    </section>
+
+    <div class="nb-dash-grid">
+      <section class="nb-panel glass-panel">
+        <div class="nb-panel__head">
+          <h2>Rekap per Jenis Sewa</h2>
+        </div>
+        <div class="nb-table-wrap">
+          <table class="nb-table">
+            <thead>
+              <tr><th scope="col">Jenis Sewa</th><th scope="col">Sesi</th><th scope="col">Jam</th><th scope="col">Pendapatan</th></tr>
+            </thead>
+            <tbody>
+              <tr th:each="b : ${r.perJenis}">
+                <td th:text="${b.label}">Di Tempat</td>
+                <td class="nb-mono" th:text="${b.sesi}">0</td>
+                <td class="nb-mono" th:text="${b.jam}">0</td>
+                <td class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.pendapatan)}">Rp 0</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">TOTAL</th>
+                <th class="nb-mono" th:text="${r.jumlahSesi}">0</th>
+                <th class="nb-mono" th:text="${r.totalJam}">0</th>
+                <th class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(r.total)}">Rp 0</th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section class="nb-panel glass-panel">
+        <div class="nb-panel__head">
+          <h2>Rekap per Tipe Bilik</h2>
+        </div>
+        <div class="nb-table-wrap">
+          <table class="nb-table">
+            <thead>
+              <tr><th scope="col">Tipe</th><th scope="col">Sesi</th><th scope="col">Jam</th><th scope="col">Pendapatan</th></tr>
+            </thead>
+            <tbody>
+              <tr th:each="b : ${r.perTipe}">
+                <td th:text="${b.label}">Reguler</td>
+                <td class="nb-mono" th:text="${b.sesi}">0</td>
+                <td class="nb-mono" th:text="${b.jam}">0</td>
+                <td class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.pendapatan)}">Rp 0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

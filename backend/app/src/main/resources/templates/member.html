@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Data Member')}"></head>
+<body>
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar :: sidebar('member')}"></aside>
+  <main class="nb-main">
+    <div th:replace="~{fragments/topbar :: topbar('Data Member', |${#lists.size(daftar)} pelanggan terdaftar|)}"></div>
+
+    <section class="nb-panel glass-panel">
+      <div class="nb-panel__head">
+        <h2>Daftar Member</h2>
+        <p>Alamat kosong ditandai karena memengaruhi peringatan sewa Bawa Pulang</p>
+      </div>
+      <div class="nb-table-wrap">
+        <table class="nb-table">
+          <thead>
+            <tr>
+              <th scope="col">ID</th><th scope="col">Nama Lengkap</th><th scope="col">No. HP</th>
+              <th scope="col">Email</th><th scope="col">Alamat</th><th scope="col">Terdaftar</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="m : ${daftar}">
+              <td class="nb-mono" th:text="${m.idMember}">MBR-000</td>
+              <td class="nb-strong" th:text="${m.namaLengkap}">Nama</td>
+              <td class="nb-mono" th:text="${m.noHp}">08xx</td>
+              <td th:text="${m.email} ?: '-'">-</td>
+              <td>
+                <span th:if="${!m.alamatKosong}" th:text="${m.alamat}">Alamat</span>
+                <span th:if="${m.alamatKosong}" class="nb-badge nb-badge--warning">Belum diisi</span>
+              </td>
+              <td class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).tanggal(m.tglDaftar)}">-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  RentGameWeb — POM induk (agregator, packaging: pom)
+  ============================================================================
+  Struktur MODULAR (bukan monolit satu modul):
+
+    core/  -> lapisan domain: entity JPA, repository, service, utilitas format.
+              Tidak tahu apa pun soal HTTP/Thymeleaf.
+    app/   -> lapisan presentasi: aplikasi Spring Boot yang dijalankan,
+              controller, template Thymeleaf, aset statis hasil build frontend.
+
+  Alasan pemisahan: aturan bisnis (termasuk cermin trigger Bawa Pulang) dapat
+  diuji tanpa menyalakan web server, dan lapisan tampilan dapat diganti tanpa
+  menyentuh domain.
+
+  Versi mengikuti Spring Boot 4.2.0 (rilis stabil terbaru, Java 25).
+  ============================================================================
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>id.ac.rentgame</groupId>
+  <artifactId>rentgame-parent</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <packaging>pom</packaging>
+
+  <name>RentGameWeb</name>
+  <description>Sistem Informasi Rental Konsol Game — backend modular (core + app)</description>
+
+  <modules>
+    <module>core</module>
+    <module>app</module>
+  </modules>
+
+  <properties>
+    <java.version>25</java.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+  </properties>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <configuration>
+            <release>${java.version}</release>
+            <parameters>true</parameters>
+          </configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+</project>

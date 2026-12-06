@@ -1,0 +1,45 @@
+/* ============================================================================
+   Entry CSS — urutan layer adalah kontrak, jangan diubah tanpa uji ulang
+   ----------------------------------------------------------------------------
+   theme      : variabel Tailwind
+   base       : Preflight (reset)
+   bootstrap  : komponen Bootstrap hasil kompilasi Sass (bs-custom.css)
+   components : token Neon Booth + material kaca + font
+   utilities  : utilitas Tailwind (menang atas Bootstrap)
+   ========================================================================== */
+
+@layer theme, base, bootstrap, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "../../.build/bs-custom.css" layer(bootstrap);
+
+@import "./fonts.css" layer(components);
+@import "./tokens.css" layer(components);
+@import "./glass.css" layer(components);
+@import "./components.css" layer(components);
+
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Pindai template Thymeleaf & skrip milik backend (di luar folder frontend). */
+@source "../../../backend/app/src/main/resources/templates";
+@source "../../../backend/app/src/main/resources/static/assets/js";
+
+/* Jembatan token Tailwind v4 -> token Neon Booth */
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-nb-bg: var(--nb-bg-deep);
+  --color-nb-canvas: var(--nb-bg-canvas);
+  --color-nb-violet: var(--nb-glow-violet);
+  --color-nb-cyan: var(--nb-glow-cyan);
+  --color-nb-coral: var(--nb-glow-coral);
+  --color-nb-hi: var(--nb-text-hi);
+  --color-nb-mid: var(--nb-text-mid);
+  --color-nb-success: var(--nb-status-success);
+  --color-nb-info: var(--nb-status-info);
+  --color-nb-warning: var(--nb-status-warning);
+  --color-nb-danger: var(--nb-status-danger);
+}

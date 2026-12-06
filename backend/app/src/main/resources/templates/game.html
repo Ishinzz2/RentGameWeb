@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Katalog Game')}"></head>
+<body>
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar :: sidebar('game')}"></aside>
+  <main class="nb-main">
+    <div th:replace="~{fragments/topbar :: topbar('Katalog Game', |${#lists.size(daftar)} judul game terinstal|)}"></div>
+
+    <section class="nb-panel glass-panel">
+      <div class="nb-panel__head">
+        <h2>Game per Unit</h2>
+        <p>Satu unit dapat memiliki banyak judul (UNIQUE id_unit + judul_game)</p>
+      </div>
+      <div class="nb-table-wrap">
+        <table class="nb-table">
+          <thead>
+            <tr>
+              <th scope="col">ID Game</th><th scope="col">Unit</th><th scope="col">Judul</th>
+              <th scope="col">Genre</th><th scope="col">Rating Usia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="g : ${daftar}">
+              <td class="nb-mono" th:text="${g.idGame}">GM-000</td>
+              <td class="nb-mono" th:text="${g.unit.idUnit}">PS5-00</td>
+              <td class="nb-strong" th:text="${g.judulGame}">Judul</td>
+              <td th:text="${g.genre}">Genre</td>
+              <td><span class="nb-chip" th:text="${g.ratingUsia}">E</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

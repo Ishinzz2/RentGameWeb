@@ -1,0 +1,45 @@
+# ============================================================================
+# RentGameWeb — berkas yang tidak boleh masuk repositori
+# ============================================================================
+
+# --- Java / Maven -----------------------------------------------------------
+target/
+*.class
+*.jar
+*.war
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+
+# --- Node / frontend --------------------------------------------------------
+node_modules/
+frontend/.build/
+frontend/dist/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Alat bantu lokal (tidak portabel antar mesin) -------------------------
+.tools/
+.build-log/
+.scratch/
+*.log
+cp.txt
+
+# --- Berkas desain besar (sumber ada di folder "figma JAVA") ---------------
+# Disimpan di luar git agar repositori tetap ringan; lihat CONTRIBUTING.md.
+*.figcraft
+*.fig
+
+# --- IDE / OS ---------------------------------------------------------------
+.idea/
+*.iml
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- Rahasia / konfigurasi lokal -------------------------------------------
+.env
+.env.local
+application-local.yml
+application-local.properties

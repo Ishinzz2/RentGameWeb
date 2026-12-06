@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Perpanjangan')}"></head>
+<body>
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar :: sidebar('extend')}"></aside>
+  <main class="nb-main">
+    <div th:replace="~{fragments/topbar :: topbar('Perpanjangan', 'Riwayat tambah durasi sewa')}"></div>
+
+    <section class="nb-panel glass-panel">
+      <div class="nb-panel__head">
+        <h2>Riwayat Perpanjangan</h2>
+        <p th:text="|${#lists.size(daftar)} baris|">0 baris</p>
+      </div>
+      <div class="nb-table-wrap">
+        <table class="nb-table">
+          <caption class="visually-hidden">Riwayat perpanjangan sewa</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Booking</th>
+              <th scope="col">Member</th>
+              <th scope="col">Diajukan</th>
+              <th scope="col">Tambahan</th>
+              <th scope="col">Biaya</th>
+              <th scope="col">Metode</th>
+              <th scope="col">Batas Lama</th>
+              <th scope="col">Batas Baru</th>
+            </tr>
+          </thead>
+          <tbody th:if="${!#lists.isEmpty(daftar)}">
+            <tr th:each="p : ${daftar}">
+              <td class="nb-mono" th:text="${p.idPerpanjangan}">EXT-000</td>
+              <td class="nb-mono" th:text="${p.booking.idBooking}">BKG-000</td>
+              <td th:text="${p.booking.member.namaLengkap}">Nama</td>
+              <td class="nb-mono"
+                  th:text="${T(id.ac.rentgame.core.support.Format).tanggalJam(p.waktuPengajuan)}">-</td>
+              <td class="nb-mono" th:text="|+${p.tambahanDurasi} jam|">+0 jam</td>
+              <td class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(p.biayaPerpanjangan)}">Rp 0</td>
+              <td><span class="nb-chip" th:text="${p.metodeBayar}">Tunai</span></td>
+              <td class="nb-mono"
+                  th:text="${T(id.ac.rentgame.core.support.Format).tanggalJam(p.batasKembaliLama)}">-</td>
+              <td class="nb-mono"
+                  th:text="${T(id.ac.rentgame.core.support.Format).tanggalJam(p.batasKembaliBaru)}">-</td>
+            </tr>
+          </tbody>
+          <tbody th:if="${#lists.isEmpty(daftar)}">
+            <tr><td colspan="9" class="nb-empty">Belum ada perpanjangan tercatat.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

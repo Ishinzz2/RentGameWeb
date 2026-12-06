@@ -1,0 +1,46 @@
+# ============================================================================
+# Konfigurasi aplikasi RentGameWeb
+# ----------------------------------------------------------------------------
+# Basis data: MySQL 9.4 (Laragon) yang sudah aktif pada port 3306.
+# Skema TIDAK dibuat oleh Hibernate (ddl-auto: none) — skema kanonik berada di
+# database/01-schema.sql dan dijalankan manual. Ini disengaja agar trigger
+# Bawa Pulang (trg_*) tidak pernah ditimpa Hibernate.
+# ============================================================================
+spring:
+  application:
+    name: rentgame
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/db_rental_konsol_game?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Jakarta&characterEncoding=UTF-8
+    username: root
+    password: ""
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        jdbc:
+          time_zone: Asia/Jakarta
+
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+
+  web:
+    resources:
+      cache:
+        period: 0
+
+server:
+  port: 8080
+  error:
+    include-message: always
+
+logging:
+  level:
+    id.ac.rentgame: INFO
+    org.hibernate.SQL: WARN

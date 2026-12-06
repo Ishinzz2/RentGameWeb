@@ -1,0 +1,19 @@
+<!--
+  Topbar halaman (fragmen).
+  Dipakai: th:replace="~{fragments/topbar :: topbar('Judul', 'Subjudul')}"
+-->
+<div class="nb-topbar" th:fragment="topbar(judul, subjudul)">
+  <div class="nb-topbar__title">
+    <h1 th:text="${judul}">Judul</h1>
+    <p th:text="${subjudul}">Subjudul</p>
+  </div>
+  <div class="nb-topbar__actions">
+    <button type="button" class="nb-icon-btn" data-aksi="sidebar" aria-label="Ciutkan atau buka sidebar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="nb-btn nb-btn--primary" th:href="@{/bookings}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Buat Booking
+    </a>
+  </div>
+</div>

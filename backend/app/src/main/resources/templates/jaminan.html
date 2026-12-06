@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Jaminan Sewa')}"></head>
+<body>
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar :: sidebar('jaminan')}"></aside>
+  <main class="nb-main">
+    <div th:replace="~{fragments/topbar :: topbar('Jaminan Sewa', 'Jaminan hanya berlaku untuk sewa Bawa Pulang')}"></div>
+
+    <section class="nb-alert nb-alert--info">
+      <div>
+        <p class="nb-alert__title">Jaminan hanya untuk sewa Bawa Pulang</p>
+        <p class="nb-alert__body">
+          Booking <em>Di Tempat</em> tidak memiliki jaminan. Jaminan wajib diserahkan saat
+          serah unit, dan seluruh jaminan harus selesai sebelum booking dapat berstatus Selesai.
+        </p>
+      </div>
+    </section>
+
+    <section class="nb-panel glass-panel">
+      <div class="nb-panel__head">
+        <h2>Daftar Jaminan</h2>
+        <p th:text="|${#lists.size(daftar)} baris|">0 baris</p>
+      </div>
+      <div class="nb-table-wrap">
+        <table class="nb-table">
+          <caption class="visually-hidden">Daftar jaminan sewa</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID Jaminan</th>
+              <th scope="col">Booking</th>
+              <th scope="col">Member</th>
+              <th scope="col">Unit</th>
+              <th scope="col">Jenis</th>
+              <th scope="col">Nomor / Nominal</th>
+              <th scope="col">Diserahkan</th>
+              <th scope="col">Diambil</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody th:if="${!#lists.isEmpty(daftar)}">
+            <tr th:each="j : ${daftar}">
+              <td class="nb-mono" th:text="${j.idJaminan}">JMN-000</td>
+              <td class="nb-mono" th:text="${j.booking.idBooking}">BKG-000</td>
+              <td th:text="${j.booking.member.namaLengkap}">Nama</td>
+              <td>
+                <div class="nb-strong" th:text="${j.booking.unit.idUnit}">PS5-00</div>
+                <div class="nb-muted" th:text="${j.booking.unit.nomorBilik}">Bilik</div>
+              </td>
+              <td><span class="nb-chip" th:text="${j.jenisJaminan}">KTP</span></td>
+              <td class="nb-mono">
+                <span th:if="${j.jenisJaminan == 'Deposit Tunai'}"
+                      th:text="${T(id.ac.rentgame.core.support.Format).rupiah(j.nominalDeposit)}">Rp 0</span>
+                <span th:unless="${j.jenisJaminan == 'Deposit Tunai'}" th:text="${j.nomorIdentitas}">-</span>
+              </td>
+              <td class="nb-mono"
+                  th:text="${T(id.ac.rentgame.core.support.Format).tanggalJam(j.waktuSerah)}">-</td>
+              <td class="nb-mono"
+                  th:text="${T(id.ac.rentgame.core.support.Format).tanggalJam(j.waktuAmbilBalik)}">-</td>
+              <td>
+                <span th:class="${T(id.ac.rentgame.core.support.Konstanta).badgeJaminan(j.statusJaminan)}"
+                      th:text="${j.statusJaminan}">Ditahan</span>
+              </td>
+            </tr>
+          </tbody>
+          <tbody th:if="${#lists.isEmpty(daftar)}">
+            <tr><td colspan="9" class="nb-empty">Belum ada jaminan tercatat.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!--
+  Fragmen <head> bersama.
+  Dipakai: th:replace="~{fragments/head :: head('Judul Halaman')}"
+  Aset CSS/JS sepenuhnya lokal (hasil build frontend -> static/assets),
+  tanpa CDN, agar workdir tetap portabel.
+-->
+<head th:fragment="head(judul)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|${judul} &middot; Neon Booth|">Neon Booth</title>
+  <link rel="stylesheet" th:href="@{/assets/css/app.css}">
+  <script defer th:src="@{/assets/js/app.js}"></script>
+</head>

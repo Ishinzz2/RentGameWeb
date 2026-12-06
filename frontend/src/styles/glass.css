@@ -1,0 +1,114 @@
+/* ============================================================================
+   Material Kaca — Glassmorphism Neon Booth
+   Prinsip (skill glassmorphism): transparansi + blur + border tipis + shadow.
+   Setiap permukaan punya fallback padat & menghormati prefers-*.
+   File ini dimuat di layer(components) supaya utilitas Tailwind tetap menang.
+   ========================================================================== */
+
+.glass-card,
+.glass-panel,
+.glass-sidebar,
+.glass-modal,
+.glass-input {
+  border: 1px solid var(--nb-glass-border);
+  background-clip: padding-box;
+}
+
+.glass-card {
+  background-color: var(--nb-glass-card);
+  -webkit-backdrop-filter: blur(var(--nb-blur-card));
+  backdrop-filter: blur(var(--nb-blur-card));
+  border-radius: var(--nb-radius-card);
+  box-shadow: var(--nb-shadow-card), inset 0 1px 0 var(--nb-glass-highlight);
+}
+
+.glass-panel {
+  background-color: var(--nb-glass-panel);
+  -webkit-backdrop-filter: blur(var(--nb-blur-panel));
+  backdrop-filter: blur(var(--nb-blur-panel));
+  border-radius: var(--nb-radius-panel);
+  box-shadow: var(--nb-shadow-panel), inset 0 1px 0 var(--nb-glass-highlight);
+}
+
+.glass-sidebar {
+  background-color: var(--nb-glass-sidebar);
+  -webkit-backdrop-filter: blur(var(--nb-blur-sidebar));
+  backdrop-filter: blur(var(--nb-blur-sidebar));
+  border-radius: var(--nb-radius-sidebar);
+  box-shadow: var(--nb-shadow-sidebar), inset 0 1px 0 var(--nb-glass-highlight);
+}
+
+.glass-modal {
+  background-color: var(--nb-glass-modal);
+  -webkit-backdrop-filter: blur(var(--nb-blur-modal));
+  backdrop-filter: blur(var(--nb-blur-modal));
+  border-radius: var(--nb-radius-panel);
+  box-shadow: var(--nb-shadow-modal), inset 0 1px 0 var(--nb-glass-highlight);
+}
+
+.glass-input {
+  background-color: var(--nb-glass-input);
+  -webkit-backdrop-filter: blur(var(--nb-blur-input));
+  backdrop-filter: blur(var(--nb-blur-input));
+  border-radius: var(--nb-radius-input);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* Latar mesh: blob ungu / cyan / coral di atas kanvas (statis, tanpa animasi) */
+.nb-mesh-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--nb-bg-deep);
+  background-image:
+    radial-gradient(48rem 32rem at -6% -8%, color-mix(in srgb, var(--nb-glow-violet-soft) 55%, transparent), transparent 70%),
+    radial-gradient(42rem 30rem at 104% 6%, color-mix(in srgb, var(--nb-glow-cyan-soft) 50%, transparent), transparent 72%),
+    radial-gradient(36rem 26rem at 88% 96%, color-mix(in srgb, var(--nb-glow-coral-soft) 45%, transparent), transparent 74%),
+    radial-gradient(30rem 24rem at 18% 92%, color-mix(in srgb, var(--nb-glow-violet-soft) 40%, transparent), transparent 76%);
+}
+
+/* Butir halus (noise 3%) — pengganti layer "Mesh/Noise-3pct" pada Figma */
+.nb-mesh-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* --- Fallback: peramban tanpa backdrop-filter ---------------------------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-card,
+  .glass-panel,
+  .glass-sidebar,
+  .glass-modal,
+  .glass-input {
+    background-color: var(--nb-glass-solid);
+  }
+}
+
+/* --- Preferensi pengguna: kurangi transparansi --------------------------- */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-card,
+  .glass-panel,
+  .glass-sidebar,
+  .glass-modal,
+  .glass-input {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--nb-glass-solid);
+  }
+}
+
+/* --- Preferensi pengguna: kontras lebih tinggi --------------------------- */
+@media (prefers-contrast: more) {
+  .glass-card,
+  .glass-panel,
+  .glass-sidebar,
+  .glass-modal,
+  .glass-input {
+    border-color: var(--nb-glass-border-strong);
+    background-color: var(--nb-glass-solid);
+  }
+}

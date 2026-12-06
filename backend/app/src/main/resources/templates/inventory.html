@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Laporan Inventaris')}"></head>
+<body>
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar :: sidebar('inventaris')}"></aside>
+  <main class="nb-main">
+    <div class="nb-topbar">
+      <div class="nb-topbar__title">
+        <h1>Laporan Inventaris &amp; Game</h1>
+        <p th:text="|Dicetak: ${dicetak}|">Dicetak</p>
+      </div>
+      <div class="nb-topbar__actions">
+        <button type="button" class="nb-btn nb-btn--primary" onclick="window.print()">Cetak Laporan</button>
+      </div>
+    </div>
+
+    <section class="nb-panel glass-panel">
+      <div class="nb-panel__head">
+        <h2>Unit Konsol</h2>
+        <p th:text="|${#lists.size(baris)} unit|">0 unit</p>
+      </div>
+      <div class="nb-table-wrap">
+        <table class="nb-table">
+          <caption class="visually-hidden">Inventaris unit konsol</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID Unit</th>
+              <th scope="col">Konsol</th>
+              <th scope="col">Bilik</th>
+              <th scope="col">Tipe</th>
+              <th scope="col">Tarif / Jam</th>
+              <th scope="col">Stik</th>
+              <th scope="col">Judul Game</th>
+              <th scope="col">Status</th>
+              <th scope="col">Catatan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="b : ${baris}">
+              <td class="nb-mono" th:text="${b.unit.idUnit}">PS5-00</td>
+              <td th:text="${b.unit.namaKonsol}">Konsol</td>
+              <td th:text="${b.unit.nomorBilik}">Bilik</td>
+              <td><span class="nb-chip" th:text="${b.unit.tipeBilik}">Reguler</span></td>
+              <td class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.unit.tarifPerJam)}">Rp 0</td>
+              <td class="nb-mono" th:text="${b.unit.jumlahStikBawaan}">0</td>
+              <td class="nb-mono" th:text="${b.jumlahGame}">0</td>
+              <td>
+                <span th:class="${T(id.ac.rentgame.core.support.Konstanta).badgeUnit(b.unit.statusUnit)}"
+                      th:text="${b.unit.statusUnit}">Tersedia</span>
+              </td>
+              <td class="nb-muted" th:text="${b.catatanBawaPulang} ?: '-'">-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="nb-panel glass-panel">
+      <div class="nb-panel__head">
+        <h2>Katalog Game</h2>
+        <p th:text="|${#lists.size(game)} judul|">0 judul</p>
+      </div>
+      <div class="nb-table-wrap">
+        <table class="nb-table">
+          <caption class="visually-hidden">Katalog game terinstal</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID Game</th>
+              <th scope="col">Judul</th>
+              <th scope="col">Genre</th>
+              <th scope="col">Rating</th>
+              <th scope="col">Unit</th>
+            </tr>
+          </thead>
+          <tbody th:if="${!#lists.isEmpty(game)}">
+            <tr th:each="g : ${game}">
+              <td class="nb-mono" th:text="${g.idGame}">GM-000</td>
+              <td th:text="${g.judulGame}">Judul</td>
+              <td><span class="nb-chip" th:text="${g.genre}">Genre</span></td>
+              <td class="nb-mono" th:text="${g.ratingUsia}">E</td>
+              <td class="nb-mono" th:text="${g.unit != null} ? ${g.unit.idUnit} : '-'">-</td>
+            </tr>
+          </tbody>
+          <tbody th:if="${#lists.isEmpty(game)}">
+            <tr><td colspan="5" class="nb-empty">Belum ada game terdaftar.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
