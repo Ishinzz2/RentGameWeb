@@ -307,4 +307,10 @@
   .nb-gauge {
     transition: none;
   }
+
+  /* Sidebar hover-expand: lebar berganti tanpa durasi spring. */
+  .nb-sidebar {
+    transition-duration: 200ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
 }

@@ -65,42 +65,38 @@
                   <th scope="col">ID Booking</th>
                   <th scope="col">Member</th>
                   <th scope="col">Unit / Bilik</th>
-                  <th scope="col">Jenis</th>
                   <th scope="col">Batas Selesai / Kembali</th>
-                  <th scope="col">Sisa</th>
-                  <th scope="col">Total</th>
+                  <th scope="col">Sisa / Status</th>
+                  <th scope="col">Aksi</th>
                 </tr>
               </thead>
               <tbody th:if="${ringkasan.adaSesiBerjalan}">
-                <tr th:each="b : ${ringkasan.sesiBerjalan}">
-                  <td class="nb-mono" th:text="${b.idBooking}">BKG-000</td>
+                <tr th:each="b : ${ringkasan.sesiBerjalan}" th:classappend="${b.bawaPulang} ? 'nb-baris--badge'">
+                  <td class="nb-id" th:text="${b.idBooking}">BKG-000</td>
                   <td>
-                    <div class="nb-strong" th:text="${b.member.namaLengkap}">Nama</div>
-                    <div class="nb-muted nb-mono" th:text="${b.member.noHp}">08xx</div>
+                    <div class="nb-sel">
+                      <span class="nb-strong" th:text="${b.member.namaLengkap}">Nama</span>
+                      <span class="nb-badge nb-badge--warning" th:if="${b.bawaPulang}">Bawa Pulang</span>
+                    </div>
                   </td>
-                  <td>
-                    <div class="nb-strong" th:text="${b.unit.idUnit}">PS5-01</div>
-                    <div class="nb-muted" th:text="|${b.unit.namaKonsol} &middot; ${b.unit.nomorBilik}|">Konsol</div>
-                  </td>
-                  <td>
-                    <span class="nb-chip" th:text="${b.jenisSewa}">Di Tempat</span>
-                  </td>
-                  <td>
-                    <div class="nb-mono" th:text="${b.batasKembaliEfektifTeks}">-</div>
-                    <div class="nb-muted" th:text="|${b.durasiJam} jam|">0 jam</div>
-                  </td>
+                  <td class="nb-muted" th:text="|${b.unit.idUnit} · ${b.unit.nomorBilik}|">PS5-01 · Bilik 01</td>
+                  <td class="nb-mono"
+                      th:text="|${T(id.ac.rentgame.core.support.Format).tanggal(b.tglMain)} · ${T(id.ac.rentgame.core.support.Format).jam(b.batasKembaliEfektif)}|">-</td>
                   <td>
                     <span class="nb-mono"
                           th:classappend="${b.terlambat} ? 'text-danger'"
                           th:attr="data-batas=${b.batasKembaliEfektif}"
                           th:text="${b.sisaWaktuTeks}">00:00:00</span>
                   </td>
-                  <td class="nb-mono" th:text="${b.totalTagihanTeks}">Rp 0</td>
+                  <td class="nb-aksi">
+                    <a class="nb-btn nb-btn--primary nb-btn--aksi"
+                       th:href="@{/bookings/{id}/terima(id=${b.idBooking})}">Check-Out</a>
+                  </td>
                 </tr>
               </tbody>
               <tbody th:unless="${ringkasan.adaSesiBerjalan}">
                 <tr>
-                  <td colspan="7" class="nb-empty">Belum ada sesi yang berjalan.</td>
+                  <td colspan="6" class="nb-empty">Belum ada sesi yang berjalan.</td>
                 </tr>
               </tbody>
             </table>

@@ -19,11 +19,15 @@
     }
   }
 
+  // Tema awal = TERANG (figma.figcraft adalah acuan visual 1:1).
+  // Preferensi sistem TIDAK dipakai: kalau OS pengguna dark, tampilan akan
+  // menyimpang dari desain acuan. Mode gelap hanya aktif bila pengguna
+  // memilihnya sendiri lewat tombol tema (disimpan di localStorage).
   function temaAwal() {
     var disimpan = null;
     try { disimpan = localStorage.getItem(KUNCI_TEMA); } catch (e) { /* abaikan */ }
     if (disimpan === "dark" || disimpan === "light") return disimpan;
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    return "light";
   }
 
   terapkanTema(temaAwal());

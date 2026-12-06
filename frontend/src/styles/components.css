@@ -56,6 +56,62 @@ body.sidebar-expanded {
   scrollbar-width: thin;
 }
 
+/* --- Sidebar hover = State=Expanded, MELAYANG di atas konten --------------
+   figma.figcraft: instance sidebar default State=Collapsed (72 px).
+   Saat kursor masuk, sidebar melebar ke 248 px dengan Spring/Default
+   (350 ms, cubic-bezier(.22, 1, .36, 1)) dan konten TIDAK bergeser karena
+   grid tetap 72 px — sidebar keluar dari alur sebagai overlay.
+   Label menu muncul setelah lebar melewati ~60 % (opacity 0 -> 1). */
+@media (hover: hover) and (pointer: fine) and (min-width: 993px) {
+  .nb-sidebar {
+    width: var(--nb-sidebar-collapsed);
+    transition:
+      width 350ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 350ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nb-sidebar:hover,
+  .nb-sidebar:focus-within {
+    position: fixed;
+    left: var(--nb-space-24);
+    top: var(--nb-space-24);
+    width: var(--nb-sidebar-expanded);
+    z-index: 1030;
+    box-shadow: var(--nb-shadow-modal);
+  }
+
+  .nb-sidebar:hover .nb-brand-copy,
+  .nb-sidebar:focus-within .nb-brand-copy,
+  .nb-sidebar:hover .nb-sidebar__section,
+  .nb-sidebar:focus-within .nb-sidebar__section,
+  .nb-sidebar:hover .nb-nav__label,
+  .nb-sidebar:focus-within .nb-nav__label,
+  .nb-sidebar:hover .nb-nav__count,
+  .nb-sidebar:focus-within .nb-nav__count {
+    display: revert;
+    animation: nb-label-muncul 200ms ease-out both;
+  }
+
+  .nb-sidebar:hover .nb-nav__link,
+  .nb-sidebar:focus-within .nb-nav__link {
+    width: auto;
+    justify-content: flex-start;
+    padding: 0 var(--nb-space-12);
+  }
+}
+
+@keyframes nb-label-muncul {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Saat ekspansi DIKUNCI lewat tombol, sidebar kembali ke alur grid (sticky)
+   supaya konten ikut bergeser seperti State=Expanded yang permanen. */
+body.sidebar-expanded .nb-sidebar {
+  position: sticky;
+  width: auto;
+}
+
 .nb-sidebar__brand {
   display: flex;
   align-items: center;
@@ -492,12 +548,36 @@ body.sidebar-expanded .nb-sidebar__brand {
 }
 
 .nb-table td {
-  /* figma Row: tinggi 52 (54 saat ada badge), padding 0 14 */
+  /* figma Row/BKG-*: tinggi 52 (54 saat ada badge), padding 0 14, teks 1 baris */
   height: 52px;
   padding: 0 14px;
   border-bottom: 1px solid var(--nb-glass-border);
   color: var(--nb-text-hi);
   vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* Baris yang memuat badge (Bawa Pulang) memakai tinggi 54 seperti desain. */
+.nb-table tbody tr.nb-baris--badge > td { height: 54px; }
+
+/* Teks berwarna khusus di tabel (node Id pada Table/SesiBerjalan). */
+.nb-table td.nb-id {
+  font-family: var(--nb-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--nb-id);
+}
+
+/* Sel member dengan badge jenis sewa (MemCol: 38px, gap 3, align center). */
+.nb-sel { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+
+/* Tombol aksi baris tabel: BtnCheckOut 96x32, radius 10, label 12/600. */
+.nb-btn--aksi {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 /* Kolom ID memakai warna tautan pada desain (#0284C7) */
