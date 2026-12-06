@@ -154,7 +154,7 @@
 
     var kartu = document.querySelectorAll(".nb-booth[data-status]");
     var baris = document.querySelectorAll(".nb-table tbody tr[data-status]");
-    var tabStatus = document.querySelectorAll("[data-bilik-status]");
+    var tabStatus = document.querySelectorAll("[data-tab-unit], [data-bilik-status]");
     var filterTipe = document.querySelector("[data-filter-tipe]");
     if (!kartu.length && !baris.length) return;
 
@@ -178,7 +178,7 @@
       tabStatus[s].addEventListener("click", function () {
         for (var t = 0; t < tabStatus.length; t++) tabStatus[t].classList.remove("is-active");
         this.classList.add("is-active");
-        statusAktif = this.getAttribute("data-bilik-status");
+        statusAktif = this.getAttribute("data-tab-unit") || this.getAttribute("data-bilik-status");
         terapkan();
       });
     }
