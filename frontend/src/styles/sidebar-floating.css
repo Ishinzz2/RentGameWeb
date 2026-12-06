@@ -1,0 +1,306 @@
+/* ============================================================================
+   SIDEBAR MELAYANG (floating glass) — turunan acuan figma.figcraft
+   ----------------------------------------------------------------------------
+   Geometri acuan yang diukur dari figma.figcraft:
+     - `DS/06 Floating Glass Sidebar` -> Section/AdminSidebars (640x1232)
+     - `Admin/Dashboard/Sidebar-Expanded` -> Sidebar/Admin-Expanded
+       248x976 @ (24,24), radius 36, fill #FFFFFFC7, backgroundBlur 24,
+       dropShadow 0/8/24 + innerShadow 0/1/1, border #CBD5E199
+     - Sidebar/Admin-Collapsed 72x976 (rail ikon)
+     - Konten mulai x=296 (expanded) dan x=120 (collapsed) = 24 + lebar + 24
+
+   Nilai di bawah adalah keputusan sistem (bukan salinan 1:1): jarak 24 px,
+   radius 36 px, dan easing spring 320 ms dipakai supaya perpindahan state
+   terasa mulus. Dimuat SETELAH layout-v2.css di layer(components).
+   ========================================================================== */
+
+:root {
+  --nb-float-gap: 24px;
+  --nb-float-w: 248px;
+  --nb-float-rail: 72px;
+  --nb-float-r: 36px;
+  --nb-float-glass: rgba(255, 255, 255, 0.78);
+  --nb-float-glass-dark: rgba(17, 20, 44, 0.74);
+  /* Latar kaki sidebar: pekat supaya teks nav di atasnya tidak tembus isi gulir. */
+  --nb-float-foot-bg: rgba(255, 255, 255, 0.94);
+  --nb-float-foot-bg-dark: rgba(17, 20, 44, 0.94);
+  --nb-float-border: rgba(203, 213, 225, 0.65);
+  --nb-float-shadow: 0 8px 24px rgba(15, 23, 42, 0.10),
+                     0 2px 6px rgba(15, 23, 42, 0.04),
+                     inset 0 1px 1px rgba(255, 255, 255, 0.90);
+  --nb-float-shadow-dark: 0 12px 30px rgba(0, 0, 0, 0.45),
+                          0 2px 6px rgba(0, 0, 0, 0.30),
+                          inset 0 1px 1px rgba(255, 255, 255, 0.08);
+  --nb-float-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nb-float-dur: 320ms;
+
+  /* Offset konten: 24 (gap) + 248 (lebar) + 24 (gap) - 32 (gutter .nb-main) */
+  --nb-sidebar-w: 264px;
+}
+
+/* Rail diciutkan: 24 + 72 + 24 - 32 = 88 px offset konten. */
+body.sidebar-collapsed {
+  --nb-sidebar-w: 88px;
+}
+
+/* ------------------------------------------------------- kapsul melayang --- */
+body .nb-sidebar {
+  position: fixed;
+  inset: var(--nb-float-gap) auto auto var(--nb-float-gap);
+  top: var(--nb-float-gap);
+  left: var(--nb-float-gap);
+  width: var(--nb-float-w);
+  height: calc(100vh - (var(--nb-float-gap) * 2));
+  height: calc(100dvh - (var(--nb-float-gap) * 2));
+  padding: 20px 16px;
+  border-radius: var(--nb-float-r);
+  border: 1px solid var(--nb-float-border);
+  background-color: var(--nb-float-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: var(--nb-float-shadow);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  transform: translateZ(0);
+  will-change: width;
+  transition:
+    width var(--nb-float-dur) var(--nb-float-ease),
+    padding var(--nb-float-dur) var(--nb-float-ease),
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+  z-index: 1030;
+}
+
+body .nb-sidebar::-webkit-scrollbar { width: 0; height: 0; }
+
+/* Hover TIDAK melebarkan sidebar (mekanisme mockup sudah dibuang), tetapi
+   aturan hover lama di layout-v2 masih ada dan spesifisitasnya lebih tinggi —
+   karena itu dinetralkan di sini. */
+body .nb-sidebar:hover,
+body .nb-sidebar:focus-within {
+  position: fixed;
+  inset: var(--nb-float-gap) auto auto var(--nb-float-gap);
+  left: var(--nb-float-gap);
+  top: var(--nb-float-gap);
+  width: var(--nb-float-w);
+  box-shadow: var(--nb-float-shadow);
+  z-index: 1030;
+}
+
+body.sidebar-collapsed .nb-sidebar:hover,
+body.sidebar-collapsed .nb-sidebar:focus-within {
+  width: var(--nb-float-rail);
+}
+
+/* --------------------------------------------------------------- merek --- */
+body .nb-sidebar__brand {
+  padding: 2px 8px 16px;
+  gap: 12px;
+}
+
+body .nb-sidebar__section {
+  margin: 14px 0 6px;
+  padding: 0 10px;
+  transition: opacity 180ms ease;
+}
+
+/* --------------------------------------------------------- tautan navigasi --- */
+body .nb-nav { gap: 3px; }
+
+body .nb-nav__link {
+  position: relative;
+  min-height: 42px;
+  border-radius: 12px;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 200ms var(--nb-float-ease);
+}
+
+body .nb-nav__link:hover { transform: translateX(2px); }
+body.sidebar-collapsed .nb-nav__link:hover { transform: none; }
+
+/* Penanda aktif: bilah tipis di tepi kiri, bukan bayangan tebal. */
+body .nb-nav__link.is-active::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 3px;
+  height: 18px;
+  border-radius: 999px;
+  background-color: var(--nb-accent);
+  transform: translateY(-50%);
+}
+
+body .nb-nav__link.is-active { box-shadow: none; }
+
+body.sidebar-collapsed .nb-nav__link.is-active::before { left: 1px; }
+
+/* Label masuk dengan lembut saat sidebar dibuka kembali. */
+@keyframes nb-label-masuk {
+  from { opacity: 0; transform: translateX(-6px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+body:not(.sidebar-collapsed) .nb-nav__label,
+body:not(.sidebar-collapsed) .nb-brand-copy {
+  animation: nb-label-masuk 300ms var(--nb-float-ease) both;
+}
+
+/* Kaki sidebar (Cetak / Ganti Peran / Tema) harus SELALU terjangkau.
+   Sidebar adalah flex-column dengan overflow-y:auto; margin-top:auto saja tidak
+   cukup saat isi lebih tinggi dari viewport (audit 700px: footTerlihat=false).
+   Sticky + latar solid membuat kaki menempel di bawah saat konten digulir. */
+body .nb-sidebar__foot {
+  position: sticky;
+  bottom: -20px;              /* menutup padding bawah sidebar */
+  margin-top: auto;
+  padding: 12px 0 20px;
+  gap: 3px;
+  border-top: 1px solid var(--nb-float-border);
+  background-color: var(--nb-float-foot-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  z-index: 2;
+}
+
+html[data-theme="dark"] body .nb-sidebar__foot {
+  background-color: var(--nb-float-foot-bg-dark);
+  border-top-color: rgba(255, 255, 255, 0.10);
+}
+
+/* ------------------------------------------------------------ state rail --- */
+body.sidebar-collapsed .nb-sidebar {
+  width: var(--nb-float-rail);
+  padding: 20px 10px;
+}
+
+body.sidebar-collapsed .nb-nav__link {
+  min-height: 42px;
+  border-radius: 12px;
+}
+
+body.sidebar-collapsed .nb-monogram { margin-inline: auto; }
+
+/* -------------------------------------------------------------- topbar --- */
+/* Topbar ikut mengambang supaya bahasa visual halaman konsisten. */
+body .nb-topbar {
+  position: sticky;
+  top: var(--nb-float-gap);
+  z-index: 900;
+  margin: var(--nb-float-gap) 0 2px;
+  padding: 12px 18px;
+  border: 1px solid var(--nb-float-border);
+  border-radius: 20px;
+  background-color: var(--nb-float-glass);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: var(--nb-shadow-sm);
+  transition: box-shadow 200ms ease, background-color 200ms ease;
+}
+
+body .nb-main { padding-bottom: 72px; }
+
+/* -------------------------------------------------------------- gelap --- */
+html[data-theme="dark"] body .nb-sidebar,
+html[data-theme="dark"] body .nb-topbar {
+  background-color: var(--nb-float-glass-dark);
+  border-color: rgba(255, 255, 255, 0.10);
+  box-shadow: var(--nb-float-shadow-dark);
+}
+
+html[data-theme="dark"] body .nb-sidebar:hover,
+html[data-theme="dark"] body .nb-sidebar:focus-within {
+  box-shadow: var(--nb-float-shadow-dark);
+}
+
+/* ------------------------------------------------------------ responsif --- */
+@media (max-width: 992px) {
+  body .nb-sidebar {
+    inset: 12px auto auto 12px;
+    top: 12px;
+    left: 12px;
+    width: min(280px, calc(100vw - 56px));
+    height: calc(100dvh - 24px);
+    padding: 18px 14px;
+    border-radius: 28px;
+    transform: translateX(calc(-100% - 24px));
+    transition: transform 280ms var(--nb-float-ease);
+    box-shadow: var(--nb-shadow-md);
+    z-index: 1040;
+  }
+
+  body .nb-sidebar:hover,
+  body .nb-sidebar:focus-within {
+    inset: 12px auto auto 12px;
+    left: 12px;
+    top: 12px;
+    width: min(280px, calc(100vw - 56px));
+  }
+
+  body.sidebar-open .nb-sidebar,
+  body.sidebar-open .nb-sidebar:hover,
+  body.sidebar-open .nb-sidebar:focus-within {
+    transform: translateX(0);
+  }
+
+  body.sidebar-collapsed { --nb-sidebar-w: 0px; }
+
+  body .nb-topbar {
+    top: 8px;
+    margin: 8px 0 2px;
+    border-radius: 18px;
+    padding: 12px 14px;
+  }
+
+  /* Tirai gelap di belakang drawer; diklik untuk menutup (ditangani app.js). */
+  body.sidebar-open::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1035;
+    background-color: rgba(15, 23, 42, 0.42);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    animation: nb-scrim-masuk 240ms ease both;
+  }
+}
+
+@keyframes nb-scrim-masuk {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media (max-width: 640px) {
+  body .nb-sidebar { padding: 16px 12px; }
+  body .nb-topbar { padding: 10px 12px; }
+}
+
+/* ---------------------------------------------------------------- cetak --- */
+@media print {
+  body .nb-sidebar,
+  body .nb-topbar { display: none !important; }
+
+  body .nb-main,
+  body.nb-portal-member .nb-main {
+    margin-left: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+}
+
+/* ------------------------------------------------- reduced motion (akses) --- */
+@media (prefers-reduced-motion: reduce) {
+  body .nb-sidebar,
+  body .nb-topbar,
+  body .nb-nav__link,
+  body .nb-nav__label,
+  body .nb-brand-copy {
+    transition-duration: 0ms !important;
+    animation: none !important;
+  }
+  body .nb-nav__link:hover { transform: none; }
+  body .nb-sidebar::after { animation: none !important; }
+}

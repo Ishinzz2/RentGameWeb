@@ -287,6 +287,42 @@ Aturan yang mengikat lapisan ini:
   bukan violet→cyan mockup: ujung cyan membuat teks putih jatuh ke 2.77:1. Varian gelap
   memakai tinta `#0e1030` di atas `--nb-accent-hover` → `#9b86ff` (>= 5.2:1).
 
+#### Sidebar melayang (`frontend/src/styles/sidebar-floating.css`)
+
+Lapisan ketiga setelah `layout-v2.css`. Mengubah sidebar dari bilah menempel tepi menjadi
+**kapsul kaca melayang**; dimuat terakhir supaya menang atas aturan sidebar v2.
+
+Geometri acuan yang diukur dari `figma.figcraft`:
+`Admin/Dashboard/Sidebar-Expanded` → `Sidebar/Admin-Expanded` **248×976 @ (24,24)**, radius
+**36**, fill `#FFFFFFC7`, backgroundBlur 24, dropShadow `0/8/24`, innerShadow `0/1/1`,
+border `#CBD5E199`; varian `Sidebar/Admin-Collapsed` **72×976**; konten mulai **x=296**
+(expanded) dan **x=120** (collapsed) = 24 + lebar + 24.
+
+Aturan yang mengikat:
+
+- **Jangan menghidupkan kembali hover-expand.** Mekanisme mockup itu sudah dibuang: lebar
+  hanya berubah lewat `body.sidebar-collapsed` (tombol `data-aksi="sidebar"` + `localStorage`).
+  Aturan `:hover`/`:focus-within` di lapisan ini **wajib tetap ada** — fungsinya menetralkan
+  aturan hover lama di `layout-v2.css` yang spesifisitasnya lebih tinggi.
+- **Offset konten dihitung, bukan ditebak:** `--nb-sidebar-w: 264px` (24+248+24−32 gutter) dan
+  `--nb-sidebar-w: 88px` saat collapsed. Mengubah `--nb-float-gap`/`--nb-float-w` **wajib**
+  disertai penyesuaian kedua nilai ini, kalau tidak konten akan bertumpuk atau menyisakan celah.
+- **`backdrop-filter` kembali dipakai di lapisan ini** (kaca 0.78 alpha). Konsekuensinya
+  kontras **wajib diukur dengan komposit alpha seluruh ancestor**, bukan warna elemen; ambang
+  tetap >= 4.5:1. Jangan menaikkan alpha tanpa mengulang audit.
+- **Topbar ikut mengambang** (radius 20, glass 0.78, sticky `top: 24px`) supaya bahasa visual
+  konsisten. Topbar tetap `display: none` saat `@media print`.
+- **Kaki sidebar `position: sticky` + latar `--nb-float-foot-bg` (0.94).** Di viewport pendek
+  (mis. 700 px) daftar nav dapat di-scroll, tetapi Cetak / Ganti Peran / Tema harus selalu
+  terlihat. Jangan menghapus `sticky` atau latarnya — tanpa latar, teks nav menembus tombol.
+- **Mobile (`<= 992px`): drawer + tirai.** `body.sidebar-open` memunculkan sidebar
+  (`translateX(0)`) dan `body.sidebar-open::after` menjadi scrim `rgba(15,23,42,.42)` +
+  blur 3 px. Penutupan lewat klik di luar ditangani `app.js`; jangan menambah handler kedua.
+- **`prefers-reduced-motion` mematikan seluruh transisi/animasi lapisan ini** (termasuk
+  `nb-label-masuk` dan scrim), bukan hanya mempercepatnya.
+- **Halaman cetak tidak boleh terkena lapisan ini**: `@media print` menyembunyikan sidebar
+  dan topbar serta mengembalikan `margin/padding` `.nb-main` ke 0.
+
 ### 4.4 Bahasa dan Gaya Komunikasi
 
 - **Semua** dokumentasi, komentar kode, pesan UI, nama menu, dan pesan commit memakai **Bahasa Indonesia**.
