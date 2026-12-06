@@ -65,7 +65,8 @@
             <form th:if="${b.statusBooking == 'Menunggu'}" th:action="@{/member/booking/{id}/batal(id=${b.idBooking})}" method="post">
               <button type="submit" class="nb-btn nb-btn--ghost nb-btn--sm nb-btn--danger">Batalkan</button>
             </form>
-            <a class="nb-btn nb-btn--ghost nb-btn--sm" th:href="@{/member/booking(pilih=${b.idBooking})}">Rincian</a>
+            <a class="nb-btn nb-btn--ghost nb-btn--sm nb-rincian-desktop" th:href="@{/member/booking(pilih=${b.idBooking})}">Rincian</a>
+            <button type="button" class="nb-btn nb-btn--ghost nb-btn--sm nb-rincian-mobile" data-sheet-buka>Rincian</button>
           </footer>
         </article>
 
@@ -108,5 +109,42 @@
     </div>
   </main>
 </div>
+<div class="nb-scrim-sheet" data-sheet-tutup aria-hidden="true"></div>
+<aside class="nb-sheet" role="dialog" aria-modal="true" aria-labelledby="judul-sheet" th:if="${dipilih != null}">
+  <div class="nb-sheet__grabber" aria-hidden="true"><span class="nb-sheet__handle"></span></div>
+
+  <div class="nb-sheet__head">
+    <div>
+      <h2 id="judul-sheet">Detail Booking</h2>
+      <p class="nb-mono" th:text="${dipilih.idBooking}">BKG-000</p>
+    </div>
+    <button type="button" class="nb-sheet__tutup" data-sheet-tutup aria-label="Tutup detail">&times;</button>
+  </div>
+
+  <div class="nb-sheet__billing">
+    <h3>Rincian Tagihan (Read-Only)</h3>
+    <div class="nb-sheet__row"><span>Sewa dasar</span>
+      <strong th:text="${T(id.ac.rentgame.core.support.Format).rupiah(dipilih.durasiJam * dipilih.tarifPerJamSaatBooking)}">Rp 0</strong></div>
+    <div class="nb-sheet__row"><span>Stik tambahan</span>
+      <strong th:text="${T(id.ac.rentgame.core.support.Format).rupiah(dipilih.biayaStikTambahan)}">Rp 0</strong></div>
+    <div class="nb-sheet__row"><span>Perpanjangan</span>
+      <strong th:text="${dipilih.totalPerpanjanganTeks}">Rp 0</strong></div>
+    <div class="nb-sheet__row"><span>Denda overtime</span>
+      <strong th:text="${T(id.ac.rentgame.core.support.Format).rupiah(dipilih.dendaOvertime)}">Rp 0</strong></div>
+    <div class="nb-sheet__row nb-sheet__row--total"><span>Total tagihan</span>
+      <strong th:text="${dipilih.totalTagihanTeks}">Rp 0</strong></div>
+  </div>
+
+  <div class="nb-sheet__jaminan">
+    <span th:text="|Jenis sewa: ${dipilih.jenisSewa}|">Jenis sewa: Di Tempat</span>
+    <span class="nb-badge" th:classappend="${T(id.ac.rentgame.core.support.Konstanta).badgeBooking(dipilih.statusBooking)}"
+          th:text="${dipilih.statusBooking}">Menunggu</span>
+  </div>
+
+  <div class="nb-sheet__aksi">
+    <button type="button" class="nb-btn nb-btn--primary" data-sheet-tutup>Tutup</button>
+  </div>
+</aside>
+<div th:replace="~{fragments/mobilebar-member :: mobilebarMember('booking')}"></div>
 </body>
 </html>

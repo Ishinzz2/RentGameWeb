@@ -225,6 +225,22 @@ Di template, semua nilai turunan wajib **read-only** (teks, bukan input).
   `Sidebar/Admin-Interactive`. Cetak memakai `data-aksi="cetak"` (handler di `app.js`),
   ganti peran menuju `/masuk`. Jangan menghapus salah satunya.
 
+- **Portal Member punya lapisan mobile** (`Member/<halaman>/Mobile` 390x844) yang hanya
+  aktif di `max-width: 992px`: `.nb-mobilebar` (342x68 r36, fixed 24/24, 5 tab 44x44 r16,
+  tab aktif beranimasi `nb-pill-masuk` 350 ms), `.nb-scrollfade` (gradasi 128 px di tepi
+  bawah), dan `.nb-sheet` (`Overlay/BottomSheet-DetailBooking-Mobile` 390x600, radius atas
+  32, padding 14/24/28, gap 16, Spring 350 ms).
+- **Bottom sheet tertutup WAJIB `pointer-events: none` + `visibility: hidden`.** Saat
+  `prefers-reduced-motion`, sheet tidak memakai transform sehingga tetap menempati 600 px
+  bawah layar; tanpa dua properti itu seluruh klik konten tertelan (regresi nyata yang
+  pernah terjadi dan sudah diperbaiki).
+- **Tombol Rincian dipisah per breakpoint**: `.nb-rincian-desktop` (membuka drawer kanan)
+  dan `.nb-rincian-mobile` (`data-sheet-buka`). Jangan menyatukan keduanya — keduanya
+  memakai jalur interaksi berbeda.
+- **Kelas `.nb-*` yang ditulis di template wajib ada di `app.css`.** Sebelum commit,
+  periksa silang daftar kelas template dengan hasil `npm run build`; kelas mati berarti
+  kontrol terlihat aktif tetapi tidak berfungsi.
+
 ### 4.4 Bahasa dan Gaya Komunikasi
 
 - **Semua** dokumentasi, komentar kode, pesan UI, nama menu, dan pesan commit memakai **Bahasa Indonesia**.
@@ -436,4 +452,5 @@ jangan dibuat.
 | 2026-12-06 | Tambah CRUD data master (Member/Unit/Game): paket `dto/`, fragmen `flash`, halaman `*-form` + `hapus`, kontrak rute §5.6, butir DoD 7–8 (uji POST + penjaga hapus) |
 | 2026-12-06 | Tambah CRUD transaksi (booking → serah → terima kembali, jaminan, perpanjangan), lapisan animasi `animasi.css` 1:1 `prompt_animasi_figcraft`, toast menggantikan alert, kontrak rute transaksi + aturan urutan operasi Bawa Pulang |
 | 2026-12-06 | Tambah Portal Member M0-M5 (`PortalMemberController`, `PortalMemberService`, `FormMasuk`, fragmen `sidebar-member`, 6 template `member-*`): geometri 1:1 `Member/*/Desktop` (M0 560x683, topbar 68, konten mulai y=124), `body.nb-portal-member`, blok CSS `PORTAL MEMBER` (62 kelas), ID booking otomatis, kontrak rute `/member/**`, dan penegasan bahwa portal ini bukan autentikasi |
-| 2026-12-07 | Tambah halaman entry `/masuk` (`MasukController`, memakai ulang `Card/PilihPeran` 560x683), aksi sidebar `Action/Cetak` + `Action/GantiPeran`, tampilan `Admin/Unit/Grid-Bilik` (`data-bilik-view`, `.nb-booth*`, ViewToggle + filter tipe), halaman cetak A4 `/reports/{revenue,inventory}/cetak` (Letterhead 88, SummaryBox 123 / SummaryStrip 64, PrintFooter 87, Sign 70), state error `.nb-errorstate`, aturan booking hanya untuk unit `Tersedia`, serta kontrak rute & kelas CSS terkait |
+| 2026-12-07 | Tambah halaman entry `/masuk` (`MasukController`, memakai ulang `Card/PilihPeran` 560x683), aksi sidebar `Action/Cetak` + `Action/GantiPeran`, tampilan `Admin/Unit/Grid-Bilik` (`data-bilik-view`, `.nb-booth*`, ViewToggle + filter tipe), halaman cetak A4 `/reports/{revenue,inventory}/cetak` (Letterhead 88, SummaryBox 123 / SummaryStrip 64, PrintFooter 87, Sign 70), state error `.nb-errorstate`, aturan booking hanya untuk unit `Tersedia`, serta kontrak rute & kelas CSS terkait 
+| 2026-12-07 | Tambah lapisan mobile Portal Member (Bottom Bar 342x68 r36 + ScrollEdgeFade 128 + Bottom Sheet 390x600 r32 dengan Spring 350 ms), perbaiki bug sheet tertutup yang menelan klik (`pointer-events: none` + `visibility: hidden`), pisahkan tombol Rincian desktop/mobile, dan hidupkan handler JS toggle jaminan + chip +12/+24 jam |

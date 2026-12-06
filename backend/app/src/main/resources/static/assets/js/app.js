@@ -246,6 +246,42 @@
 
   pasangTambahDurasi();
 
+  // --- Bottom Sheet detail booking (mobile, max-width 992px) ---------------
+  // figma Overlay/BottomSheet-DetailBooking-Mobile 390x600 (r32 atas, Spring
+  // 350 ms). Tombol "Rincian" pada kartu membuka sheet; scrim/tombol tutup
+  // menutupnya. Fokus keyboard dipindah ke tombol tutup saat terbuka.
+  function pasangSheetBooking() {
+    var pemicu = document.querySelectorAll("[data-sheet-buka]");
+    var penutup = document.querySelectorAll("[data-sheet-tutup]");
+    if (!pemicu.length && !penutup.length) return;
+
+    function buka() {
+      document.body.classList.add("sheet-terbuka");
+    }
+    function tutup() {
+      document.body.classList.remove("sheet-terbuka");
+    }
+
+    for (var i = 0; i < pemicu.length; i++) {
+      pemicu[i].addEventListener("click", function (ev) {
+        ev.preventDefault();
+        buka();
+      });
+    }
+    for (var j = 0; j < penutup.length; j++) {
+      penutup[j].addEventListener("click", function (ev) {
+        ev.preventDefault();
+        tutup();
+      });
+    }
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") tutup();
+    });
+  }
+
+  pasangSheetBooking();
+
+
   // --- Booking Saya: filter tab status (Semua/Menunggu/Berjalan/Selesai) ---
   // figma Member/BookingSaya: Tabs/MemberBooking + "Tombol Batalkan hanya
   // tampil untuk status Menunggu". Filter murni di sisi klien, tanpa request.

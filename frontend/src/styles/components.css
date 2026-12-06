@@ -2313,3 +2313,280 @@ body.nb-portal-member .nb-topbar {
   .nb-paper__table thead th { background: #f4f7fc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .nb-paper__summary { background: #f4f7fc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ============================================================================
+   PORTAL MEMBER MOBILE — figma.figcraft Member/<halaman>/Mobile (390x844)
+   Sidebar/Member-MobileBar 342x68 @ (24,752) r36, 5 tab 44x44 r16,
+   ActivePill 44x44 r16; ScrollEdgeFade 390x128 @ y716;
+   Overlay/BottomSheet-DetailBooking-Mobile 390x600 r[32,32,0,0] p[14,24,28,24] g16.
+   Hanya aktif di <= 992 px; di layar lebar elemen ini disembunyikan.
+   ========================================================================== */
+
+.nb-mobilebar,
+.nb-sheet,
+.nb-scrim-sheet { display: none; }
+
+@media (max-width: 992px) {
+  /* Ruang bawah supaya konten tidak tertutup bottom bar (68 + 24 + 24). */
+  .nb-main--member { padding-bottom: 128px; }
+
+  /* --- Bottom Bar: Sidebar/Member-MobileBar 342x68 r36 --- */
+  .nb-mobilebar {
+    position: fixed;
+    left: 24px;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    height: 68px;
+    padding: 0 12px;
+    border-radius: 36px;                 /* figma cornerRadius 36 */
+    border: 1px solid var(--nb-glass-border);
+    background-color: var(--nb-glass-sidebar);   /* #FFFFFFC7 */
+    -webkit-backdrop-filter: blur(var(--nb-blur-sidebar));
+    backdrop-filter: blur(var(--nb-blur-sidebar));
+    box-shadow: var(--nb-shadow-sidebar);
+  }
+
+  .nb-mobilebar__tab {
+    position: relative;
+    width: 44px;                         /* figma Tab/*: 44x44 r16 */
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    color: var(--nb-text-mid);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--nb-motion-hover) ease,
+      color var(--nb-motion-hover) ease,
+      transform var(--nb-motion-press) ease;
+  }
+
+  .nb-mobilebar__tab:active { transform: scale(0.97); }   /* press 100 ms */
+  .nb-mobilebar__tab svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ActivePill 44x44 r16 #FFFFFFB8 — tab aktif mengikuti Spring slide */
+  .nb-mobilebar__tab.is-active {
+    background-color: var(--nb-glass-card);
+    color: var(--nb-text-hi);
+    box-shadow: var(--nb-shadow-card);
+    animation: nb-pill-masuk 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* ScrollEdgeFade 390x128 @ y716: gradien putih lembut di tepi bawah */
+  .nb-scrollfade {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1040;
+    height: 128px;
+    pointer-events: none;
+    background-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      color-mix(in srgb, var(--nb-bg-canvas) 95%, transparent) 100%
+    );
+  }
+
+  /* --- Bottom Sheet: 390x600, radius atas 32 --- */
+  .nb-scrim-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 1060;
+    display: none;
+    background-color: rgba(15, 23, 42, 0.30);
+  }
+
+  body.sheet-terbuka .nb-scrim-sheet { display: block; }
+
+  .nb-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1070;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;                           /* figma gap 16 */
+    min-height: 600px;                   /* figma Overlay/BottomSheet: 390x600 */
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 14px 24px 28px;             /* figma padding [14,24,28,24] */
+    border-radius: 32px 32px 0 0;        /* figma cornerRadius [32,32,0,0] */
+    border: 1px solid var(--nb-glass-border);
+    background-color: var(--nb-glass-modal);
+    -webkit-backdrop-filter: blur(var(--nb-blur-modal));
+    backdrop-filter: blur(var(--nb-blur-modal));
+    box-shadow: var(--nb-shadow-modal);
+    transform: translateY(100%);
+    /* Tertutup = benar-benar di luar layar DAN tidak menangkap klik. */
+    pointer-events: none;
+    visibility: hidden;
+    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);  /* Spring/Momentum */
+  }
+
+  body.sheet-terbuka .nb-sheet {
+    transform: translateY(0);
+    pointer-events: auto;
+    visibility: visible;
+  }
+
+  /* GrabberRow 342x14 dengan Handle 44x5 r999 */
+  .nb-sheet__grabber {
+    display: grid;
+    place-items: center;
+    height: 14px;
+  }
+  .nb-sheet__handle {
+    width: 44px;
+    height: 5px;
+    border-radius: 999px;
+    background-color: var(--nb-text-mid);
+    opacity: 0.45;
+  }
+
+  .nb-sheet__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+  }
+  .nb-sheet__head h2 {
+    margin: 0;
+    font-family: var(--nb-font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--nb-text-hi);
+  }
+
+  .nb-sheet__tutup {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    border: 1px solid var(--nb-glass-border);
+    background-color: var(--nb-glass-input);
+    color: var(--nb-text-mid);
+    cursor: pointer;
+  }
+
+  /* SheetBilling 342x221 r18 p16 g10 */
+  .nb-sheet__billing {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    border-radius: 18px;
+    border: 1px solid var(--nb-glass-border);
+    background-color: var(--nb-glass-card);
+  }
+  .nb-sheet__billing h3 {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--nb-text-mid);
+  }
+  .nb-sheet__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.8125rem;
+    color: var(--nb-text-mid);
+  }
+  .nb-sheet__row strong {
+    font-family: var(--nb-font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--nb-text-hi);
+  }
+  .nb-sheet__row--total {
+    padding-top: 10px;
+    border-top: 1px solid var(--nb-glass-border);
+    font-size: 0.875rem;
+    color: var(--nb-text-hi);
+  }
+  .nb-sheet__row--total strong { font-size: 1rem; }
+
+  /* SheetJaminan 342x60 r18 p14 */
+  .nb-sheet__jaminan {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 18px;
+    border: 1px solid var(--nb-glass-border);
+    background-color: var(--nb-glass-card);
+    font-size: 0.875rem;
+    color: var(--nb-text-hi);
+  }
+
+  .nb-sheet__aksi { display: flex; justify-content: center; }
+  .nb-sheet__aksi .nb-btn { min-height: 44px; border-radius: 14px; padding: 0 28px; }
+}
+
+/* --- State Loading: baris skeleton dengan shimmer 1200 ms ---------------- */
+.nb-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--nb-space-24);
+}
+
+.nb-loading__baris {
+  height: 18px;
+  border-radius: var(--nb-radius-sm);
+  background-color: var(--nb-glass-input);
+}
+
+.nb-loading__baris:nth-child(2) { width: 82%; }
+.nb-loading__baris:nth-child(3) { width: 64%; }
+.nb-loading__baris:nth-child(4) { width: 74%; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Dissolve 200 ms tanpa transform (prompt_animasi_figcraft Tahap D).
+     pointer-events WAJIB dimatikan saat tertutup: tanpa transform, sheet
+     tetap menempati 600 px bawah layar dan akan menelan klik konten. */
+  .nb-sheet {
+    transition: opacity 200ms ease;
+    transform: none;
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  body.sheet-terbuka .nb-sheet {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+  }
+  .nb-mobilebar__tab.is-active { animation: none; }
+}
+
+
+/* --- Tombol Rincian: desktop memakai drawer, mobile memakai bottom sheet -- */
+.nb-rincian-mobile { display: none; }
+
+@media (max-width: 992px) {
+  .nb-rincian-desktop { display: none; }
+  .nb-rincian-mobile  { display: inline-flex; }
+}
