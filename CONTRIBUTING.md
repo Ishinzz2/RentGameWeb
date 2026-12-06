@@ -270,6 +270,23 @@ Aturan yang mengikat lapisan ini:
 - **`components.css` tetap sumber komponen.** Lapisan v2 hanya boleh menimpa
   tampilan/geometri, bukan menambah komponen baru dengan nama `.nb-*` lain.
 
+- **Selector tema gelap WAJIB memakai `html[data-theme="dark"]`.** `app.js` memasang
+  `data-theme` pada elemen `<html>`, bukan `data-bs-theme` pada `<body>`. Selector
+  `body[data-bs-theme="dark"]` **tidak pernah cocok** (bug nyata: varian gelap monogram
+  mati total). Gunakan pola `html[data-theme="dark"] body .nb-*`.
+- **Blok `KOREKSI KONTRAS` adalah lapisan terakhir berkas.** Semua penimpaan kontras
+  (tombol primary gelap, `.text-danger/.text-success/.text-warning`, cakram gauge) ditulis
+  di sana supaya urutan cascade tidak bergantung pada posisi aturan asal. Jangan menambah
+  aturan kontras di tengah berkas.
+- **Utilitas warna Bootstrap ditimpa.** `.text-danger` bawaan (`#e11d48`) hanya 4.34:1 di
+  tema terang dan 3.85:1 di tema gelap. Petakan ke token: `#be123c` (terang),
+  `var(--nb-status-danger)` (gelap), dan setara untuk success/warning.
+- **`.nb-gauge::before` harus solid `--nb-surface-1`** tanpa `backdrop-filter`: cincin
+  conic-gradient di belakang label membuat kontras label tidak stabil (audit: 1.96:1).
+- **Monogram memakai gradien dua violet token** (`--nb-accent` → `--nb-accent-ink`),
+  bukan violet→cyan mockup: ujung cyan membuat teks putih jatuh ke 2.77:1. Varian gelap
+  memakai tinta `#0e1030` di atas `--nb-accent-hover` → `#9b86ff` (>= 5.2:1).
+
 ### 4.4 Bahasa dan Gaya Komunikasi
 
 - **Semua** dokumentasi, komentar kode, pesan UI, nama menu, dan pesan commit memakai **Bahasa Indonesia**.
