@@ -187,6 +187,65 @@
 
   pasangBilik();
 
+  // --- Jaminan: toggle jenis mengubah field wajib (tanpa reload) ----------
+  // figma Admin/Jaminan/Variant-Deposit & Variant-Identitas:
+  //   Deposit Tunai   -> nominalDeposit wajib (>=1), nomorIdentitas dikosongkan
+  //   KTP/SIM/KTM     -> nomorIdentitas wajib (<=30), nominalDeposit dikosongkan
+  // Animasi pergantian field mengikuti Motion/Fade 200 ms (lihat animasi.css).
+  function pasangToggleJaminan() {
+    var pilih = document.querySelector("[data-jaminan-jenis]");
+    if (!pilih) return;
+
+    var fieldIdentitas = document.querySelector('[data-jaminan-field="identitas"]');
+    var fieldDeposit = document.querySelector('[data-jaminan-field="deposit"]');
+    var inputIdentitas = document.querySelector("#nomorIdentitas");
+    var inputDeposit = document.querySelector("#nominalDeposit");
+
+    function terapkan() {
+      var deposit = pilih.value === "Deposit Tunai";
+
+      if (fieldIdentitas) fieldIdentitas.hidden = deposit;
+      if (fieldDeposit) fieldDeposit.hidden = !deposit;
+
+      if (inputIdentitas) {
+        inputIdentitas.required = !deposit;
+        if (deposit) inputIdentitas.value = "";
+      }
+      if (inputDeposit) {
+        inputDeposit.required = deposit;
+        if (!deposit) inputDeposit.value = "";
+      }
+    }
+
+    pilih.addEventListener("change", terapkan);
+    terapkan();
+  }
+
+  pasangToggleJaminan();
+
+  // --- Perpanjangan: tombol +12 / +24 jam menambah durasi ------------------
+  // figma Admin/Perpanjangan: chip cepat di samping input Tambahan Durasi.
+  function pasangTambahDurasi() {
+    var tombol = document.querySelectorAll("[data-tambah-durasi]");
+    if (!tombol.length) return;
+    var input = document.querySelector("#tambahanDurasi");
+    if (!input) return;
+
+    for (var i = 0; i < tombol.length; i++) {
+      tombol[i].addEventListener("click", function () {
+        var tambah = parseInt(this.getAttribute("data-tambah-durasi"), 10);
+        if (isNaN(tambah) || tambah <= 0) return;
+        var lama = parseInt(input.value, 10);
+        if (isNaN(lama) || lama < 0) lama = 0;
+        input.value = lama + tambah;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.focus();
+      });
+    }
+  }
+
+  pasangTambahDurasi();
+
   // --- Booking Saya: filter tab status (Semua/Menunggu/Berjalan/Selesai) ---
   // figma Member/BookingSaya: Tabs/MemberBooking + "Tombol Batalkan hanya
   // tampil untuk status Menunggu". Filter murni di sisi klien, tanpa request.
