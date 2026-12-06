@@ -42,13 +42,15 @@ mysql -u root -e "
   UNION ALL SELECT 'unit', COUNT(*) FROM db_rental_konsol_game.tb_unit_konsol
   UNION ALL SELECT 'game', COUNT(*) FROM db_rental_konsol_game.tb_katalog_game
   UNION ALL SELECT 'booking', COUNT(*) FROM db_rental_konsol_game.tb_booking_sesi
-  UNION ALL SELECT 'jaminan', COUNT(*) FROM db_rental_konsol_game.tb_jaminan_sela
+  UNION ALL SELECT 'jaminan', COUNT(*) FROM db_rental_konsol_game.tb_jaminan_sewa
   UNION ALL SELECT 'ext', COUNT(*) FROM db_rental_konsol_game.tb_perpanjangan_sewa;"
 ```
 
 Angka yang benar untuk Dataset v2: **5 / 8 / 5 / 5 / 3 / 1**.
-(Perhatikan: nama tabel di query atas adalah `tb_jaminan_sewa`, bukan `tb_jaminan_sela` —
-perbaiki bila disalin.)
+
+Catatan: seed memuat **1** baris `tb_perpanjangan_sewa` (`EXT-20260401`, Di Tempat).
+`EXT-20260406` dari DDL kanonik sengaja tidak di-seed karena bertabrakan dengan
+Dataset v2 (lihat `docs/SEED-NOTES.md`).
 
 ## 3. Build aset frontend
 
