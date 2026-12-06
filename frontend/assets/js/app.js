@@ -53,10 +53,17 @@
       if (window.matchMedia("(max-width: 992px)").matches) {
         document.body.classList.toggle("sidebar-open");
       } else {
-        document.body.classList.toggle("sidebar-expanded");
+        // v2: sidebar tetap dengan label; tombol menciutkan ke rail ikon.
+        document.body.classList.toggle("sidebar-collapsed");
         try {
-          localStorage.setItem("nb-sidebar-expanded", document.body.classList.contains("sidebar-expanded") ? "1" : "0");
+          localStorage.setItem("nb-sidebar-collapsed",
+            document.body.classList.contains("sidebar-collapsed") ? "1" : "0");
         } catch (e) { /* abaikan */ }
+      }
+      var tombolSb = document.querySelector("[data-aksi='sidebar']");
+      if (tombolSb) {
+        tombolSb.setAttribute("aria-expanded",
+          document.body.classList.contains("sidebar-collapsed") ? "false" : "true");
       }
       return;
     }
@@ -69,10 +76,10 @@
     }
   });
 
-  // Ingat keadaan sidebar pada layar besar
+  // Ingat keadaan sidebar pada layar besar (v2: default terbuka penuh)
   try {
-    if (localStorage.getItem("nb-sidebar-expanded") === "1" && window.matchMedia("(min-width: 993px)").matches) {
-      document.body.classList.add("sidebar-expanded");
+    if (localStorage.getItem("nb-sidebar-collapsed") === "1" && window.matchMedia("(min-width: 993px)").matches) {
+      document.body.classList.add("sidebar-collapsed");
     }
   } catch (e) { /* abaikan */ }
 

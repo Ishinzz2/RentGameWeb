@@ -17,12 +17,11 @@ body {
 
 .nb-shell {
   display: grid;
-  grid-template-columns: var(--nb-sidebar-w, var(--nb-sidebar-expanded)) minmax(0, 1fr);
-  gap: var(--nb-space-24);
-  padding: var(--nb-space-24);
+  grid-template-columns: var(--nb-sidebar-w) minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
   min-height: 100vh;
-  align-items: start;
-  transition: grid-template-columns var(--nb-motion-page) cubic-bezier(0.22, 1, 0.36, 1);
+  align-items: stretch;
 }
 
 /* figma.figcraft: instance sidebar default = State=Collapsed (lebar 72).
@@ -31,10 +30,11 @@ body.sidebar-expanded {
   --nb-sidebar-w: var(--nb-sidebar-expanded);
 }
 
-.nb-brand-copy,
-.nb-sidebar__section,
-.nb-nav__label,
-.nb-nav__count {
+/* Label sidebar tampil secara default; hanya disembunyikan saat rail diciutkan. */
+body.sidebar-collapsed .nb-brand-copy,
+body.sidebar-collapsed .nb-sidebar__section,
+body.sidebar-collapsed .nb-nav__label,
+body.sidebar-collapsed .nb-nav__count {
   display: none;
 }
 

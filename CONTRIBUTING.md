@@ -173,10 +173,12 @@ Di template, semua nilai turunan wajib **read-only** (teks, bukan input).
 - Font di-self-host di `frontend/assets/fonts/`, bukan Google Fonts CDN.
 - Animasi hanya pada `transform`/`opacity`; hormati `prefers-reduced-motion`.
 - Setiap material kaca wajib punya fallback (`@supports not (backdrop-filter)` + `prefers-reduced-transparency`).
-- **Model sidebar mengikuti `figma.figcraft`:** keadaan default = `State=Collapsed` (lebar **72 px**,
-  item nav **40×40** radius 14, jarak antar item **10 px**, label tersembunyi). Keadaan
-  `State=Expanded` (248 px, label tampil) hanya aktif lewat `body.sidebar-expanded`.
-  Jangan menukar default ini tanpa memperbarui `docs/DESIGN-TOKENS.md`.
+- **Model sidebar v2 (berlaku, menggantikan model mockup):** sidebar adalah panel tetap
+  **264 px** dengan label & judul kelompok SELALU tampil; tidak ada hover-expand. Tombol
+  `data-aksi="sidebar"` menciutkan ke rail **76 px** (`body.sidebar-collapsed`, hanya ikon)
+  dan keadaannya diingat di `localStorage`. Alasan: hover-expand pada mockup membuat menu
+  sulit ditebak dan label hilang saat kursor keluar. `figma.figcraft` tetap acuan rasa
+  visual, bukan target 1:1.
 - **`frontend/src/styles/animasi.css` adalah satu-satunya tempat aturan gerak.** Nilainya
   diambil dari `prompt_animasi_figcraft_rental_konsol.md`: press 100 ms (scale .97),
   hover 150 ms, page 320 ms, spring 350 ms `cubic-bezier(.22,1,.36,1)`, toast masuk 300 ms
@@ -240,6 +242,33 @@ Di template, semua nilai turunan wajib **read-only** (teks, bukan input).
 - **Kelas `.nb-*` yang ditulis di template wajib ada di `app.css`.** Sebelum commit,
   periksa silang daftar kelas template dengan hasil `npm run build`; kelas mati berarti
   kontrol terlihat aktif tetapi tidak berfungsi.
+
+#### Lapisan tampilan v2 (`frontend/src/styles/layout-v2.css`)
+
+`figma.figcraft` adalah **mockup**: dipakai sebagai acuan rasa visual (palet, Outfit +
+Instrument Sans + JetBrains Mono, aksen violet/cyan), **bukan** target piksel 1:1.
+Aturan yang mengikat lapisan ini:
+
+- **Dimuat setelah `components.css` di layer(components)** sehingga menimpa layout mockup
+  tanpa menghapus komponen yang masih dipakai. Jangan memindahkannya ke layer lain.
+- **Skala & ritme sistem:** gutter 32 px, jarak blok 20/16 px, radius panel 16 / kartu 16 /
+  kontrol 10–12. Semua elemen interaktif minimal **38 px** tinggi (target sentuh).
+- **Kontras wajib >= 4.5:1 (WCAG AA) untuk teks normal.** Angka ini diverifikasi dengan
+  komposit alpha seluruh ancestor, bukan warna elemen itu sendiri. Token yang sudah
+  disetel: `--nb-text-muted: #5b6b82`, `--nb-status-{success,info,warning,danger}` versi
+  lebih gelap, `--nb-id: #0369a1`.
+- **Badge status memakai pasangan tinta/latar solid** (`--nb-badge-*-ink` di atas
+  `--nb-badge-*-bg`), bukan `color-mix` transparan: latar transparan membuat kontras
+  bergantung pada isi di belakangnya dan pernah jatuh ke 3.1:1.
+- **Mesh blob hanya tekstur** (`opacity: 0.3`). Jangan menaikkannya: pada 0.55 teks muted
+  turun ke 3.85:1.
+- **Tabel adalah komponen kerja utama:** header sticky, tinggi baris 52 px, padding 8/12,
+  `overflow: auto` dengan scrollbar tipis. Jangan menghapus `caption` (aksesibilitas).
+- **Halaman cetak (`revenue-cetak.html`, `inventory-cetak.html`) tidak boleh terkena
+  aturan v2** — keduanya memakai `.nb-cetak-page`/`.nb-paper` dan dikecualikan dari
+  latar mesh serta sidebar.
+- **`components.css` tetap sumber komponen.** Lapisan v2 hanya boleh menimpa
+  tampilan/geometri, bukan menambah komponen baru dengan nama `.nb-*` lain.
 
 ### 4.4 Bahasa dan Gaya Komunikasi
 
@@ -458,3 +487,4 @@ jangan dibuat.
 | 2026-12-07 | Tambah halaman entry `/masuk` (`MasukController`, memakai ulang `Card/PilihPeran` 560x683), aksi sidebar `Action/Cetak` + `Action/GantiPeran`, tampilan `Admin/Unit/Grid-Bilik` (`data-bilik-view`, `.nb-booth*`, ViewToggle + filter tipe), halaman cetak A4 `/reports/{revenue,inventory}/cetak` (Letterhead 88, SummaryBox 123 / SummaryStrip 64, PrintFooter 87, Sign 70), state error `.nb-errorstate`, aturan booking hanya untuk unit `Tersedia`, serta kontrak rute & kelas CSS terkait 
 | 2026-12-07 | Tambah lapisan mobile Portal Member (Bottom Bar 342x68 r36 + ScrollEdgeFade 128 + Bottom Sheet 390x600 r32 dengan Spring 350 ms), perbaiki bug sheet tertutup yang menelan klik (`pointer-events: none` + `visibility: hidden`), pisahkan tombol Rincian desktop/mobile, dan hidupkan handler JS toggle jaminan + chip +12/+24 jam |
 | 2026-12-07 | Samakan aturan unit `Tersedia` pada dropdown form (Admin & Member) dan filter status Grid Bilik (`data-tab-unit`); perbaiki handler JS yang membaca atribut berbeda dari template |
+| 2026-12-07 | **Perombakan tampilan v2**: `figma.figcraft` turun status menjadi acuan rasa visual (bukan target 1:1). Tambah `layout-v2.css` (sidebar tetap 264 px + rail 76 px, topbar sticky, panel/kartu bersistem, tabel sticky-header), token permukaan & kontras baru, badge tinta/latar solid, dan audit kontras 0 pelanggaran AA di semua halaman termasuk mode gelap |

@@ -18,6 +18,7 @@
 @import "./tokens.css" layer(components);
 @import "./glass.css" layer(components);
 @import "./components.css" layer(components);
+@import "./layout-v2.css" layer(components);
 @import "./animasi.css" layer(components);
 
 @import "tailwindcss/utilities.css" layer(utilities);
