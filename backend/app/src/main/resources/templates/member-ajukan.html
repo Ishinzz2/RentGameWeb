@@ -53,10 +53,10 @@
                       th:classappend="${#fields.hasErrors('idUnit')} ? 'is-invalid'">
                 <option value="">— pilih unit —</option>
                 <option th:each="u : ${pilihanUnit}" th:value="${u.idUnit}"
-                        th:text="|${u.idUnit} · ${u.nomorBilik} (${u.tipeBilik}) — ${T(id.ac.rentgame.core.support.Format).rupiah(u.tarifPerJam)}/jam|"
-                        th:disabled="${u.statusUnit == 'Maintenance'}">PS5-01</option>
+                        th:text="|${u.idUnit} · ${u.nomorBilik} (${u.tipeBilik}) — ${T(id.ac.rentgame.core.support.Format).rupiah(u.tarifPerJam)}/jam${u.statusUnit != 'Tersedia' ? ' (' + u.statusUnit + ')' : ''}|"
+                        th:disabled="${u.statusUnit != 'Tersedia'}">PS5-01</option>
               </select>
-              <p class="nb-field__hint">Unit berstatus Maintenance tidak dapat dipilih.</p>
+              <p class="nb-field__hint">Hanya unit berstatus Tersedia yang dapat dipilih; unit Dipakai dan Maintenance dinonaktifkan.</p>
               <p class="nb-field__err" th:if="${#fields.hasErrors('idUnit')}" th:errors="*{idUnit}"></p>
             </div>
 

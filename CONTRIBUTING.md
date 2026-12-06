@@ -399,6 +399,9 @@ Aturan khusus alur Bawa Pulang (mencerminkan trigger MySQL, jangan dilonggarkan)
 - **Booking baru hanya untuk unit `Tersedia`.** Unit `Maintenance` dan unit yang sedang
   `Dipakai` sesi lain ditolak dengan pesan validasi (mencerminkan frame
   `Admin/Booking/State-Konflik`), bukan error 500 dan bukan diam-diam lolos.
+- **Dropdown unit di form (Admin `/bookings/baru` maupun Member `/member/ajukan`) hanya
+  boleh menawarkan unit `Tersedia`.** Server tetap menjadi penjaga terakhir; menonaktifkan
+  opsi di template saja tidak cukup bila aturan service dilonggarkan.
 
 ---
 
@@ -454,3 +457,4 @@ jangan dibuat.
 | 2026-12-06 | Tambah Portal Member M0-M5 (`PortalMemberController`, `PortalMemberService`, `FormMasuk`, fragmen `sidebar-member`, 6 template `member-*`): geometri 1:1 `Member/*/Desktop` (M0 560x683, topbar 68, konten mulai y=124), `body.nb-portal-member`, blok CSS `PORTAL MEMBER` (62 kelas), ID booking otomatis, kontrak rute `/member/**`, dan penegasan bahwa portal ini bukan autentikasi |
 | 2026-12-07 | Tambah halaman entry `/masuk` (`MasukController`, memakai ulang `Card/PilihPeran` 560x683), aksi sidebar `Action/Cetak` + `Action/GantiPeran`, tampilan `Admin/Unit/Grid-Bilik` (`data-bilik-view`, `.nb-booth*`, ViewToggle + filter tipe), halaman cetak A4 `/reports/{revenue,inventory}/cetak` (Letterhead 88, SummaryBox 123 / SummaryStrip 64, PrintFooter 87, Sign 70), state error `.nb-errorstate`, aturan booking hanya untuk unit `Tersedia`, serta kontrak rute & kelas CSS terkait 
 | 2026-12-07 | Tambah lapisan mobile Portal Member (Bottom Bar 342x68 r36 + ScrollEdgeFade 128 + Bottom Sheet 390x600 r32 dengan Spring 350 ms), perbaiki bug sheet tertutup yang menelan klik (`pointer-events: none` + `visibility: hidden`), pisahkan tombol Rincian desktop/mobile, dan hidupkan handler JS toggle jaminan + chip +12/+24 jam |
+| 2026-12-07 | Samakan aturan unit `Tersedia` pada dropdown form (Admin & Member) dan filter status Grid Bilik (`data-tab-unit`); perbaiki handler JS yang membaca atribut berbeda dari template |
