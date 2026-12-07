@@ -74,7 +74,9 @@ RentGameWeb/
 ├─ database/
 │  ├─ 01-schema.sql             DDL kanonik + 3 trigger (SUMBER KEBENARAN SKEMA)
 │  └─ 02-seed.sql               seed Dataset v2 + catatan kelengkapan
-├─ docs/                        DESIGN-TOKENS, SCHEMA-NOTES, SEED-NOTES, ARCHITECTURE, RUNBOOK
+├─ docs/                        INDEX (peta baca agent), STATE-OF-BUILD, ROUTES-AND-UI,
+│                              CODEBASE-MAP, ARCHITECTURE, DESIGN-TOKENS, RUNBOOK,
+│                              SCHEMA-NOTES, SEED-NOTES
 ├─ figma JAVA/                  spesifikasi asli (READ-ONLY, jangan diubah)
 ├─ figma.figcraft               file desain tema terang (tidak di-commit)
 └─ hasil warna-warni figma.fig  file desain tema gelap (tidak di-commit)
@@ -594,8 +596,9 @@ Aturan yang mengikat:
 
 Baca bagian ini sebelum mengubah apa pun.
 
-1. **Baca dulu, tulis kemudian.** Sebelum mengubah file, baca isinya. Jangan menebak
-   nama method, nama kolom, atau id elemen.
+1. **Baca dulu, tulis kemudian.** Mulai dari `docs/INDEX.md` (peta baca + perkiraan
+   token) dan `docs/STATE-OF-BUILD.md` (kondisi terverifikasi). Sebelum mengubah file,
+   baca isinya. Jangan menebak nama method, nama kolom, atau id elemen.
 2. **Jangan menambah library baru** tanpa persetujuan. Stack sudah dikunci:
    Spring Boot 4.2.0, Bootstrap 5.3.9 (Sass), Tailwind 4.3.5, MySQL 9.4.
 3. **Jangan mengubah `ddl-auto`.** Skema dikelola `database/*.sql`.
@@ -610,6 +613,12 @@ Baca bagian ini sebelum mengubah apa pun.
 8. **Verifikasi dengan bukti nyata** (output build, status HTTP, isi HTML/DB), bukan
    asumsi. Laporkan blocker apa adanya.
 9. **Bahasa Indonesia** untuk seluruh dokumentasi dan komentar yang ditulis.
+10. **Dokumentasi ikut berubah bersama kode.** Jika perilaku, rute, token, skema, atau
+    angka data berubah, perbarui `docs/STATE-OF-BUILD.md` / `docs/ROUTES-AND-UI.md`
+    pada commit yang sama. Angka di dokumen **wajib** bisa direproduksi dengan perintah
+    di §9 dokumen tersebut; bila berbeda, perintah yang menang.
+11. **Jangan percaya angka dokumen tanpa ukur ulang.** Tiga klaim pernah usang
+    (rute cetak, jumlah test, rekap VIP). Ukur dulu, baru tulis.
 
 ---
 
@@ -647,3 +656,4 @@ jangan dibuat.
 | 2026-12-07 | **Sistem kontrol kanonik** (`controls.css`): aturan `.nb-btn`/`.nb-pill-group`/`.nb-viewtoggle`/`.nb-seg`/`.nb-icon-btn`/baris aksi dicabut dari `components.css` + `layout-v2.css` (dua pemilik -> satu pemilik), token `--nb-ctl-*`, tangga ikon 14/16/18/20/30 dengan satu stroke 1.7, baris aksi `row-reverse` (aksi utama di kanan), dan normalisasi urutan DOM 2 template Member |
 | 2026-12-07 | **Sidebar melayang ber-hover**: default rail 72 px, hover/fokus melebarkan kapsul ke 248 px melayang (Spring 320 ms) tanpa reflow konten; tombol topbar menjadi *pin* (`body.sidebar-pinned` → konten 264 px, `localStorage`). Kepemilikan aturan sidebar disatukan ke `sidebar-floating.css` (aturan sidebar di `components.css`/`layout-v2.css` dihapus), `app.js` ditulis ulang ES2015+, dan gate kualitas baru ESLint + Stylelint (`npm run verify`) |
 | 2026-12-07 | **Pengujian otomatis + CI**: 9 test MockMvc untuk seluruh controller `app` (43 test, `standaloneSetup` + `LocalValidatorFactoryBean`, tanpa database) melengkapi 19 test `core`; `.github/workflows/ci.yml` menjalankan `mvn verify` dan `npm run verify` pada push `main`/`feat/**` dan pull request. Seksi 5.7 mencatat aturan `-am`, `setViewResolvers`, dan assertion `global` error |
+| 2026-12-08 | **Dokumentasi untuk AI agent**: tambah `README.md` dan 4 dokumen baru (`docs/INDEX.md` peta baca + perkiraan token, `docs/CODEBASE-MAP.md` peta berkas/peran, `docs/ROUTES-AND-UI.md` kontrak rute+model+`data-*`+fakta UI terukur, `docs/STATE-OF-BUILD.md` snapshot angka terverifikasi). Koreksi klaim usang: RUNBOOK (9→14 rute, 19→62 test, rute cetak terpisah), SCHEMA-NOTES (path `core/support/Perhitungan.java`), SEED-NOTES (rekap VIP `135.000`→`160.000`), ARCHITECTURE (tabel lapisan tampilan v2), DESIGN-TOKENS (+token permukaan/badge/skala kontrol) |

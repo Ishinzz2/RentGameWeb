@@ -87,8 +87,15 @@ Aturan yang dicerminkan:
 ### 3.3 Nilai turunan tidak boleh disimpan
 
 `jadwalSelesaiAwal`, `batasKembaliEfektif`, `totalTagihanSesi`, `sisaMenit` dihitung
-di `core/service/Perhitungan.java` dan hanya ada sebagai field `@Transient`.
+di `core/support/Perhitungan.java` dan hanya ada sebagai field `@Transient`
+(7 field `@Transient` pada `BookingSesi`).
 Menambahkannya sebagai kolom berarti melanggar aturan ERD v2.
+
+### 3.4 Rujukan silang
+
+- Peta 6 tabel + 3 trigger + jumlah seed: [`STATE-OF-BUILD.md`](STATE-OF-BUILD.md) §4.
+- Nilai terukur yang bergantung pada skema: [`STATE-OF-BUILD.md`](STATE-OF-BUILD.md) §5.
+- Alasan modular & `open-in-view: false`: [`ARCHITECTURE.md`](ARCHITECTURE.md) §4.
 
 ---
 

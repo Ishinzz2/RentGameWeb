@@ -104,13 +104,25 @@ Diukur dari MySQL dan dari HTML yang dirender `/`, `/bookings`, `/reports/revenu
 | Rekap Bawa Pulang | **4** sesi · **96** jam · **Rp 1.048.000** |
 | **Total pendapatan sesi** | **11** sesi · **113** jam · **Rp 1.390.000** |
 | Rekap Reguler | 9 sesi · 108 jam · Rp 1.230.000 |
-| Rekap VIP | 2 sesi · 5 jam · Rp 135.000 |
+| Rekap VIP | 2 sesi · 5 jam · Rp 160.000 |
 | Perpanjangan tercatat | `EXT-20260401` = Rp 25.000 |
+
+> **Koreksi 2026-12-08:** angka pada tabel ini diambil dari HTML `/reports/revenue`
+> yang benar-benar dirender (otoritas `LaporanService`), bukan dari query SQL manual.
+> Query manual tanpa `totalPerpanjangan` menghasilkan selisih tepat Rp 25.000 —
+> itu sebabnya `Di Tempat` pernah tertulis Rp 317.000 dan VIP Rp 135.000.
 
 Catatan penting: total pendapatan **Rp 1.390.000** berasal dari 11 sesi yang ada di
 database (booking `Batal` tidak dihitung). Angka mockup `Rp 3.820.000` mengasumsikan
 42 sesi historis yang tidak pernah disediakan datanya — angka itu **tidak** dikarang
 ke dalam seed.
+
+---
+
+## 4b. Rujukan silang
+
+Snapshot lengkap angka build (termasuk 62 test dan status CI):
+[`STATE-OF-BUILD.md`](STATE-OF-BUILD.md) §4–5.
 
 ---
 
