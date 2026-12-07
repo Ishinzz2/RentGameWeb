@@ -42,7 +42,8 @@ untuk interaksi ringan (tema, sidebar, hitung mundur).
 RentGameWeb/
 ├─ backend/                     ← Maven multi-module (parent + 2 modul)
 │  ├─ pom.xml                   POM induk (packaging: pom, modules: core, app)
-│  ├─ mvnw / mvnw.cmd           Maven Wrapper (portabel, tanpa install Maven)
+│  ├─ mvnw / mvnw.cmd           Maven Wrapper — RUSAK di repo ini, jangan dipakai
+│  │                            (gagal mengunduh distribusi; pakai Maven lokal/CI)
 │  ├─ core/                     MODUL DOMAIN — tidak tahu HTTP/Thymeleaf
 │  │  └─ src/main/java/id/ac/rentgame/core/
 │  │     ├─ domain/             6 entity JPA = 6 tabel kanonik
@@ -394,15 +395,17 @@ Aturan yang mengikat:
 ### 5.1 Menyiapkan environment
 
 ```bash
-# Backend (butuh JDK 25; Maven tidak perlu di-install, wrapper sudah ada)
+# Backend (butuh JDK 25 dan Maven 3.9+; ./mvnw TIDAK dipakai — wrapper rusak)
 cd backend
-./mvnw -DskipTests package
+mvn -B -DskipTests package
 
-# Frontend (butuh Node 20+ dan npm)
+# Frontend (butuh Node 20+, ideal 22 seperti CI, dan npm)
 cd frontend
-npm install
+npm ci                 # memakai package-lock.json, bukan npm install
 npm run build          # Sass → Tailwind → sinkron ke backend static
 ```
+
+Daftar komponen + versi terukur ada di [`README.md` §2](README.md) (README ada di root repo).
 
 ### 5.2 Menjalankan aplikasi
 
@@ -411,9 +414,9 @@ npm run build          # Sass → Tailwind → sinkron ke backend static
 mysql -u root < database/01-schema.sql
 mysql -u root < database/02-seed.sql
 
-# 2) Jalankan
+# 2) Jalankan (pakai Maven lokal; ./mvnw rusak di repo ini)
 cd backend
-./mvnw -pl app -am spring-boot:run
+mvn -B -pl app -am spring-boot:run
 # atau: java -jar app/target/rentgame-app-0.0.1-SNAPSHOT.jar
 ```
 
@@ -455,7 +458,7 @@ docs: perbarui CONTRIBUTING dengan aturan layer CSS
 
 Perubahan dianggap selesai hanya jika **semua** terpenuhi:
 
-1. `cd backend && ./mvnw -q -DskipTests package` → BUILD SUCCESS.
+1. `cd backend && mvn -B -q -DskipTests package` → BUILD SUCCESS (`./mvnw` tidak dipakai).
 2. `cd frontend && npm run build` → sukses tanpa error (warning `@charset` dari Bootstrap diabaikan).
 3. Aplikasi dijalankan dan halaman terkait dibuka → HTTP 200 dan data tampil benar.
 4. Tidak ada hex langsung di template; tidak ada perubahan manual di `static/assets/`.
@@ -657,3 +660,4 @@ jangan dibuat.
 | 2026-12-07 | **Sidebar melayang ber-hover**: default rail 72 px, hover/fokus melebarkan kapsul ke 248 px melayang (Spring 320 ms) tanpa reflow konten; tombol topbar menjadi *pin* (`body.sidebar-pinned` → konten 264 px, `localStorage`). Kepemilikan aturan sidebar disatukan ke `sidebar-floating.css` (aturan sidebar di `components.css`/`layout-v2.css` dihapus), `app.js` ditulis ulang ES2015+, dan gate kualitas baru ESLint + Stylelint (`npm run verify`) |
 | 2026-12-07 | **Pengujian otomatis + CI**: 9 test MockMvc untuk seluruh controller `app` (43 test, `standaloneSetup` + `LocalValidatorFactoryBean`, tanpa database) melengkapi 19 test `core`; `.github/workflows/ci.yml` menjalankan `mvn verify` dan `npm run verify` pada push `main`/`feat/**` dan pull request. Seksi 5.7 mencatat aturan `-am`, `setViewResolvers`, dan assertion `global` error |
 | 2026-12-08 | **Dokumentasi untuk AI agent**: tambah `README.md` dan 4 dokumen baru (`docs/INDEX.md` peta baca + perkiraan token, `docs/CODEBASE-MAP.md` peta berkas/peran, `docs/ROUTES-AND-UI.md` kontrak rute+model+`data-*`+fakta UI terukur, `docs/STATE-OF-BUILD.md` snapshot angka terverifikasi). Koreksi klaim usang: RUNBOOK (9→14 rute, 19→62 test, rute cetak terpisah), SCHEMA-NOTES (path `core/support/Perhitungan.java`), SEED-NOTES (rekap VIP `135.000`→`160.000`), ARCHITECTURE (tabel lapisan tampilan v2), DESIGN-TOKENS (+token permukaan/badge/skala kontrol) |
+| 2026-12-08 | **Prasyarat instalasi di README**: tambah §2 `README.md` (227 baris, 11.083 B) berisi tabel komponen wajib + versi terukur dari mesin ini (JDK Temurin 25.0.5.1+2, Maven 3.10.2 lokal di `.tools/`, Node 26.14.0/CI 22, npm 11.21.3, MySQL 9.4.0 Laragon :3306, Git 2.56.1), daftar 7 dependensi frontend dari `package-lock.json`, daftar eksplisit yang TIDAK perlu dipasang (Docker/Testcontainers, Gradle, unduh font CDN), dan §2.4 cek cepat 5 perintah. Sekaligus perbaiki inkonsistensi nyata: script `package.json` `fonts` dihapus (menunjuk `scripts/fetch-fonts.mjs` yang tidak ada, `MODULE_NOT_FOUND`), `./mvnw` di §5.1/§5.2/§5.5 dan pohon struktur diganti `mvn` + catatan wrapper rusak, `npm install` -> `npm ci` |

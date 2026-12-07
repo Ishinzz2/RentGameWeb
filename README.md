@@ -17,7 +17,7 @@ dibangun dari sumber Sass/Tailwind di `frontend/` lalu disalin ke resource stati
 | Bahasa / runtime | Java 25 (Temurin 25.0.5.1) |
 | Framework | Spring Boot 4.2.0 (Spring MVC + Thymeleaf + Spring Data JPA) |
 | Basis data | MySQL 9.4.0 (Laragon), port 3306, DB `db_rental_konsol_game` |
-| Build backend | Maven 3.10.2 (lokal di `.tools/`; `mvnw` tidak dipakai) |
+| Build backend | Maven 3.10.2 (lokal di `.tools/`; `mvnw` tidak dipakai — lihat §2.1) |
 | Gaya | Bootstrap 5.3.9 (Sass) + Tailwind CSS 4.3.5 + token `--nb-*` |
 | JS | vanilla ES2015+, satu berkas `frontend/assets/js/app.js` (350 baris) |
 | Lint | ESLint 9.39.5 + Stylelint 16.26.1 |
@@ -35,7 +35,62 @@ Ukuran kode (diukur, bukan perkiraan):
 
 ---
 
-## 2. Menjalankan (jalur yang sudah terbukti di mesin ini)
+## 2. Komponen yang wajib dipasang developer
+
+Semua versi di bawah **dibaca langsung dari mesin pengembangan ini** (2026-12-08), bukan
+dari dokumentasi vendor. Kolom *Wajib untuk* memisahkan kebutuhan menjalankan aplikasi
+dari kebutuhan memenuhi gerbang kualitas.
+
+### 2.1 Runtime, build, dan basis data (pasang manual)
+
+| Komponen | Versi terukur | Wajib untuk | Catatan pemasangan |
+|---|---|---|---|
+| **JDK 25** | Temurin `25.0.5.1+2` (`JAVA_HOME=D:\Apps\Program Lang\jdk-25.0.5.1+2`) | build + run backend | `backend/pom.xml` menetapkan `<java.version>25</java.version>`. JDK 21 **tidak cukup** — kompilasi gagal. `JAVA_HOME` harus menunjuk direktori JDK (bukan `jre`). |
+| **Maven 3.10.2** | Apache Maven `3.10.2` (`D:\Tugas\RentGameWeb\.tools\apache-maven-3.10.2`) | build backend | **`backend/mvnw` tidak bisa dipakai** di repo ini (wrapper gagal mengunduh distribusi). Pasang Maven 3.9+ sendiri, lalu pastikan `mvn -v`. Folder `.tools/` di-`.gitignore` — tidak ikut repo, harus dibuat/dipasang per mesin. |
+| **Node.js** | `v26.14.0` di mesin ini · CI memakai `22` | build aset `frontend/` | Minimal Node 20 (Sass modern API + Tailwind 4). Target aman = **Node 22**, karena itu yang dipakai CI. |
+| **npm** | `11.21.3` | memasang dependensi frontend | Ikut Node. `frontend/package-lock.json` di-commit → pakai `npm ci` agar pohon dependensi identik dengan CI. |
+| **MySQL Server** | `9.4.0` (Laragon, port `3306`) | basis data | Nama DB `db_rental_konsol_game`, user `root` tanpa sandi (lihat `backend/app/src/main/resources/application.yml`). Untuk kredensial lain: buat `application-local.yml` yang sudah di-`.gitignore`. |
+| **Git** | `2.56.1.windows.1` | clone, commit, push | Repo tanpa submodule. |
+
+Tidak ada komponen di luar daftar ini yang dibutuhkan untuk build bersih.
+
+### 2.2 Dependensi frontend (dipasang otomatis, jangan manual)
+
+Semua diambil dari `frontend/package-lock.json` oleh `npm ci`. Jangan `npm install <paket>`
+tanpa memperbarui lock, atau CI `npm ci` akan gagal.
+
+| Paket | Versi di `package.json` | Peran |
+|---|---|---|
+| `bootstrap` | `5.3.9` | grid + komponen dasar, dikompilasi ulang lewat Sass (`build:scss`) |
+| `sass` | `1.108.2` | kompilasi `src/styles/bootstrap.scss` → `.build/bs-custom.css` |
+| `tailwindcss`, `@tailwindcss/cli` | `4.3.5` | `build:css` → `.build/main.css` (minified) |
+| `eslint`, `@eslint/js` | `^9.39.5` | `npm run lint:js` |
+| `stylelint`, `stylelint-config-standard` | `^16.26.1`, `^36.0.1` | `npm run lint:css` |
+
+### 2.3 Yang TIDAK perlu dipasang
+
+- **Docker / Testcontainers** — test memakai `standaloneSetup` + Mockito, tanpa database.
+- **Gradle / Ant** — proyek Maven murni (`backend/pom.xml` parent + 2 modul).
+- **Google Fonts atau koneksi internet untuk font** — 3 keluarga font (Outfit, Instrument
+  Sans, JetBrains Mono) sudah di-self-host sebagai `.woff2` di `frontend/assets/fonts/` dan
+  **di-commit** (6 berkas, ±107 KB). Tidak ada langkah unduh font.
+- **Payment gateway, WhatsApp/OTP, layanan pengiriman** — memang tidak dibangun (§8).
+
+### 2.4 Cek cepat setelah semua terpasang
+
+```bash
+java -version      # harus 25.x
+mvn -v             # harus 3.10.x  (mvnw TIDAK dipakai)
+node -v            # >= 20, ideal 22
+npm -v
+mysql --version    # 9.x
+```
+
+Kalau kelima perintah itu menjawab, langkah di §3 dijamin bisa diikuti apa adanya.
+
+---
+
+## 3. Menjalankan (jalur yang sudah terbukti di mesin ini)
 
 ```bash
 # 0) dari root workdir
@@ -46,7 +101,7 @@ mysql -u root --default-character-set=utf8mb4 < database/01-schema.sql
 mysql -u root --default-character-set=utf8mb4 < database/02-seed.sql
 
 # 2) aset gaya (wajib setelah mengubah CSS/JS)
-cd frontend && npm install --no-audit --no-fund && npm run build && cd ..
+cd frontend && npm ci && npm run build && cd ..
 
 # 3) backend
 cd backend && mvn -B -DskipTests package && cd ..
@@ -67,7 +122,7 @@ cd ../backend && mvn -B -pl app -am test   # 19 test core + 43 test app
 
 ---
 
-## 3. Struktur repositori
+## 4. Struktur repositori
 
 ```
 RentGameWeb/
@@ -87,7 +142,7 @@ Aturan kepemilikan folder (ringkas): `backend/app/src/main/resources/static/**` 
 
 ---
 
-## 4. Peta halaman (14 rute, semua `200`)
+## 5. Peta halaman (14 rute, semua `200`)
 
 | Rute | Halaman | Template |
 |---|---|---|
@@ -112,7 +167,7 @@ Kontrak rute lengkap (termasuk POST) ada di [`CONTRIBUTING.md` §5.6](CONTRIBUTI
 
 ---
 
-## 5. Aturan bisnis yang mengikat
+## 6. Aturan bisnis yang mengikat
 
 1. **Nilai turunan tidak pernah disimpan.** `jadwalSelesaiAwal`, `batasKembaliEfektif`,
    `totalTagihanSesi`, `sisaMenit` dihitung di `core/support/Perhitungan.java` dan
@@ -128,7 +183,7 @@ Kontrak rute lengkap (termasuk POST) ada di [`CONTRIBUTING.md` §5.6](CONTRIBUTI
 
 ---
 
-## 6. Dokumentasi
+## 7. Dokumentasi
 
 | Dokumen | Isi |
 |---|---|
@@ -145,7 +200,7 @@ Kontrak rute lengkap (termasuk POST) ada di [`CONTRIBUTING.md` §5.6](CONTRIBUTI
 
 ---
 
-## 7. Yang sengaja TIDAK dibangun
+## 8. Yang sengaja TIDAK dibangun
 
 Mengikuti `figma JAVA/prompt_sewa_bawa_pulang_figcraft.md` §0.2 dan Sub-PRD §3:
 
@@ -158,7 +213,7 @@ Mengikuti `figma JAVA/prompt_sewa_bawa_pulang_figcraft.md` §0.2 dan Sub-PRD §3
 
 ---
 
-## 8. Status & batasan yang jujur
+## 9. Status & batasan yang jujur
 
 - **Test** mencakup controller (`standaloneSetup` + Mockito) dan utilitas murni.
   Belum ada test yang menyentuh MySQL nyata (kandidat: Testcontainers).

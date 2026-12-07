@@ -8,7 +8,6 @@
     "build:scss": "sass --no-source-map --style=expanded --load-path=node_modules src/styles/bootstrap.scss .build/bs-custom.css",
     "build:css": "tailwindcss -i src/styles/main.css -o .build/main.css --minify",
     "build": "npm run build:scss && npm run build:css && node scripts/sync.mjs",
-    "fonts": "node scripts/fetch-fonts.mjs",
     "lint:js": "eslint .",
     "lint:css": "stylelint \"src/styles/**/*.css\"",
     "lint": "npm run lint:js && npm run lint:css",
