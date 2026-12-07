@@ -87,28 +87,38 @@ PID=$(netstat -ano | grep ":8080" | grep LISTENING | head -1 | awk '{print $NF}'
 powershell -NoProfile -Command "Stop-Process -Id $PID -Force"
 ```
 
-## 5. Jalankan unit test
+## 5. Jalankan test
 
 ```bash
 cd backend
 export PATH="/d/Tugas/RentGameWeb/.tools/apache-maven-3.10.2/bin:$PATH"
-mvn -B -pl core test
+mvn -B -pl app -am test
 ```
 
-Harapan: `Tests run: 19, Failures: 0, Errors: 0` pada tiga kelas
-(`PerhitunganTest`, `FormatTest`, `KonstantaTest`).
+Harapan: **`Tests run: 62, Failures: 0, Errors: 0`** — 19 test `core`
+(`FormatTest` 7, `KonstantaTest` 4, `PerhitunganTest` 8) + 43 test `app`
+(9 kelas `*ControllerTest` via `MockMvcBuilders.standaloneSetup` + Mockito).
 
-## 6. Verifikasi 9 rute (bukti HTTP)
+`-am` **wajib**: tanpa itu modul `core` tidak dibangun dan `app` gagal kompilasi
+(`package id.ac.rentgame.core.dto does not exist`).
+
+## 6. Verifikasi 14 rute halaman (bukti HTTP)
 
 ```bash
 D="C:/Users/Izhin/AppData/Local/hermes/cache/scratch"
-for p in / /members /units /games /bookings /jaminan /extend /reports/revenue /reports/inventory; do
-  printf "%-22s " "$p"
-  curl -sS -o /dev/null -w "http=%{http_code}\n" --max-time 30 "http://localhost:8080$p"
+for p in / /members /units /games /bookings /bookings/baru /jaminan /extend \
+         /reports/revenue /reports/inventory /reports/revenue/cetak \
+         /reports/inventory/cetak /masuk /member; do
+  printf "%-30s " "$p"
+  curl -sS -H "Accept: text/html" -o /dev/null -w "http=%{http_code}\n" --max-time 30 "http://localhost:8080$p"
 done
 ```
 
 Semua harus `http=200`.
+
+**Rute yang TIDAK ada:** `/booking-form` dan `/booking-terima` → `404`. Form booking
+adalah `/bookings/baru`; form check-out adalah `/bookings/{id}/terima`. Pernah menjadi
+sumber audit palsu — jangan diulang.
 
 Bukti angka (harus cocok dengan Dataset v2):
 
@@ -132,6 +142,14 @@ grep -oE '<div class="nb-kpi__value">[^<]+' "$D/dash.html"
 
 ## 8. Cetak laporan
 
-Halaman `/reports/revenue` dan `/reports/inventory` sudah memakai `@media print`
-di `components.css` (sidebar, tombol, mesh disembunyikan; permukaan kaca jadi putih).
-Gunakan `Ctrl+P` dari peramban — tidak ada rute cetak terpisah.
+Ada **dua jalur**:
+
+1. **Rute cetak terpisah (dipakai tombol "Cetak Laporan"):**
+   `/reports/revenue/cetak` dan `/reports/inventory/cetak`. Halaman ini tanpa sidebar
+   dan topbar; `.nb-paper` terukur 794×1123 px (A4 @96dpi, padding 48 px) di layar dan
+   `210mm × 297mm` padding `12mm` saat `@media print`.
+2. `Ctrl+P` dari halaman laporan biasa: `@media print` di `components.css` +
+   `sidebar-floating.css` menyembunyikan chrome (sidebar, topbar, mesh, tombol) dan
+   memutihkan permukaan kaca.
+
+Keduanya sah; tombol di UI mengarah ke jalur (1).

@@ -91,15 +91,31 @@ Tidak ada kolom database untuk nilai-nilai ini. Di UI semuanya teks read-only.
 Trigger adalah otoritas terakhir. `ddl-auto: none` wajib: kalau Hibernate diminta
 membuat skema, trigger dan CHECK constraint hilang.
 
-## 7. Pemisahan tanggung jawab tampilan
+## 7. Pemisahan tanggung jawab tampilan (4 lapis CSS)
 
-| Berkas | Peran |
-|---|---|
-| `frontend/src/styles/tokens.css` | Satu-satunya sumber nilai warna/radius/motion |
-| `frontend/src/styles/glass.css` | Material kaca + fallback (`@supports`, `prefers-*`) |
-| `frontend/src/styles/components.css` | Sidebar, badge, tabel, KPI, gauge, aturan cetak |
-| `frontend/src/styles/main.css` | Kontrak urutan `@layer` (`theme → base → bootstrap → components → utilities`) |
-| `backend/.../templates/**` | Hanya struktur + kelas; tidak ada hex dan tidak ada CSS inline baru |
+Ada **empat lapis** CSS, masing-masing dengan satu pemilik tanggung jawab. Dua lapis
+terakhir ditambahkan saat perombakan v2 dan penggantian mekanisme sidebar.
+
+| Berkas | Baris | Peran (pemilik tunggal) |
+|---|---|---|
+| `main.css` | 51 | Entry: kontrak urutan `@layer` + `@theme` + `@source` |
+| `tokens.css` | 267 | Semua token `--nb-*`: warna, permukaan, border, badge, skala kontrol, motion |
+| `glass.css` | 114 | Material kaca + fallback (`@supports`, `prefers-reduced-transparency`) |
+| `components.css` | 1.962 | Badge, tabel, panel, kartu, drawer, cetak A4 — **tanpa** aturan sidebar/tombol |
+| `layout-v2.css` | 894 | Permukaan v2, KPI, tabel, kerangka halaman, koreksi kontras tema gelap |
+| `sidebar-floating.css` | 438 | **Pemilik tunggal** `.nb-sidebar` / `.nb-nav` / `.nb-brand-copy` / `.nb-main` |
+| `controls.css` | 442 | **Pemilik tunggal** geometri `.nb-btn` / chip / segmented / `.nb-icon-btn` + skala ikon |
+| `animasi.css` | 316 | Keyframes + `prefers-reduced-motion` |
+| `fonts.css` | 29 | `@font-face` lokal (Outfit, Instrument Sans, JetBrains Mono) |
+| `bootstrap.scss` | 68 | Bootstrap dari Sass, dikompilasi ke `.build/bs-custom.css` |
+
+Urutan `@import` di `main.css` **adalah kontrak**, bukan preferensi: `tokens → glass →
+components → layout-v2 → sidebar-floating → controls → animasi`. Memindahkan salah
+satunya membuat aturan lama menimpa aturan baru (regresi nyata: hover-expand sidebar
+pernah mati diam-diam karena tiga berkas sama-sama mendefinisikan `.nb-sidebar`).
+
+Template Thymeleaf hanya berisi struktur + kelas; tidak ada hex dan tidak ada CSS
+inline baru.
 
 ## 8. Yang sengaja TIDAK dibangun
 

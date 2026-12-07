@@ -119,3 +119,107 @@ Semua transisi dimatikan oleh `prefers-reduced-motion: reduce`
 - `utilities` — Tailwind, menang atas keduanya
 
 Bukti pengukuran urutan ini ada di `docs/ARCHITECTURE.md` §4.
+
+---
+
+## 7. Token permukaan & border v2 (`layout-v2.css`)
+
+Lapisan v2 mengganti permukaan kaca transparan dengan permukaan solid supaya teks
+memiliki latar yang pasti. Nilai di bawah diambil langsung dari `tokens.css`.
+
+| Token | Terang | Gelap |
+|---|---|---|
+| `--nb-surface-0` (latar halaman) | `#f4f6fb` | `#0b0e21` |
+| `--nb-surface-1` (panel/kartu) | `#ffffff` | `#11142c` |
+| `--nb-surface-2` (isi tenang) | `#f7f9fc` | `#171b38` |
+| `--nb-border` | `#e4e9f2` | `#262b4a` |
+| `--nb-border-strong` | `#cfd7e6` | `#333a63` |
+| `--nb-text-muted` | `#5b6b82` | `#a8b3d0` |
+| `--nb-id` (teks ID monospace) | `#0369a1` | `#7dd3fc` |
+
+### Aksen
+
+| Token | Terang | Gelap |
+|---|---|---|
+| `--nb-accent` | `#6c4bff` | `#7c5cff` |
+| `--nb-accent-hover` | `#5b3aef` | `#8d71ff` |
+| `--nb-accent-soft` | `#eeebff` | `rgba(124,92,255,0.18)` |
+| `--nb-accent-ink` | `#4a2fd0` | `#cbc2ff` |
+
+Catatan kontras (diukur, bukan diasumsikan):
+
+- Tombol primary tema gelap memakai `#6d4df0` (**5.29:1** dengan teks putih), bukan
+  `--nb-accent` `#7c5cff` yang hanya **4.35:1**.
+- Monogram "NB" memakai gradien `--nb-accent` → `--nb-accent-ink`
+  (**5.14:1** dan **8.05:1**), bukan violet→cyan mockup yang jatuh ke **2.77:1**.
+- `.text-danger` dipetakan ke `#be123c` di tema terang (**6.29:1**); `#e11d48` bawaan
+  Bootstrap hanya **4.34:1**.
+
+### Badge status (pasangan tinta/latar solid)
+
+Latar transparan membuat kontras bergantung pada isi di belakangnya (pernah jatuh ke
+**3.1:1**). Karena itu badge memakai pasangan eksplisit:
+
+| Status | `-ink` | `-bg` | `-bd` | Kontras |
+|---|---|---|---|---|
+| success | `#065f46` | `#d1fae5` | `#a7f3d0` | **6.78:1** |
+| info | `#1e40af` | `#dbeafe` | `#bfdbfe` | **7.15:1** |
+| warning | `#92400e` | `#fef3c7` | `#fde68a` | **6.37:1** |
+| danger | `#9f1239` | `#ffe4e6` | `#fecdd3` | **6.68:1** |
+
+---
+
+## 8. Skala kontrol kanonik (`controls.css`)
+
+`controls.css` adalah **pemilik tunggal** geometri tombol, chip, segmented, view toggle,
+dan ikon. Semua nilai lewat token `--nb-ctl-*`; jangan menulis px langsung.
+
+| Token | Nilai | Dipakai |
+|---|---|---|
+| `--nb-ctl-h-sm` / `-md` / `-lg` | `32px` / `40px` / `44px` | tinggi kontrol |
+| `--nb-ctl-r-sm` / `-md` / `-lg` | `8px` / `10px` / `12px` | radius kontrol |
+| `--nb-ctl-px-sm` / `-md` / `-lg` | `12px` / `16px` / `20px` | padding horizontal |
+| `--nb-ctl-fs-sm` / `-md` / `-lg` | `0.78rem` / `0.85rem` / `0.9rem` | ukuran font |
+| `--nb-ctl-gap` | `8px` | jarak ikon→label tombol & kartu peran |
+| `--nb-ctl-gap-nav` | `12px` | jarak ikon→label nav sidebar |
+| `--nb-ctl-gap-chip` | `8px` | chip/segmented/toggle |
+| `--nb-ctl-stroke` | `1.7` | `stroke-width` seluruh ikon (viewBox 24) |
+| `--nb-ctl-h-group` | `36px` | tinggi grup kontrol |
+
+Tangga ukuran ikon: **14** tombol `sm`/chip · **16** tombol `md` ·
+**18** nav + `.nb-icon-btn` + kartu peran · **20** tab mobile/KPI ·
+**30** ilustrasi state error.
+
+### Baris aksi
+
+`flex-direction: row-reverse` + `justify-content: flex-start`. DOM tetap "aksi utama
+dulu" (urutan baca/fokus alami), tetapi aksi utama tampil **paling kanan**. Memakai
+`row` + `flex-end` menaruh aksi utama di kiri — cacat ini pernah lolos dan terukur.
+
+### Shadow
+
+| Token | Nilai (terang) |
+|---|---|
+| `--nb-shadow-xs` | `0 1px 2px rgba(15,23,42,0.06)` |
+| `--nb-shadow-sm` | `0 1px 3px rgba(15,23,42,0.08), 0 1px 2px rgba(15,23,42,0.04)` |
+| `--nb-shadow-md` | `0 4px 16px rgba(15,23,42,0.10)` |
+
+---
+
+## 9. Lapisan CSS dan kepemilikannya
+
+| Berkas | Baris | Peran | Boleh menambah komponen baru? |
+|---|---|---|---|
+| `main.css` | 51 | Entry `@layer` + `@theme` + `@source` | tidak |
+| `tokens.css` | 267 | Semua token `--nb-*` | ya (token saja) |
+| `glass.css` | 114 | Material kaca + fallback `@supports` | tidak |
+| `components.css` | 1.962 | Badge, tabel, panel, kartu, drawer, cetak A4 | ya |
+| `layout-v2.css` | 894 | Permukaan v2, KPI, tabel, kerangka | tidak (hanya menimpa) |
+| `sidebar-floating.css` | 438 | **Pemilik tunggal** `.nb-sidebar`/`.nb-nav`/`.nb-main` | tidak |
+| `controls.css` | 442 | **Pemilik tunggal** geometri kontrol & ikon | tidak |
+| `animasi.css` | 316 | Keyframes + `prefers-reduced-motion` | tidak |
+
+Urutan `@import` di `main.css` adalah kontrak: `theme → base → bootstrap →
+components → utilities`. `sidebar-floating.css` dan `controls.css` dimuat **setelah**
+`layout-v2.css` agar menang tanpa `!important`.
+
