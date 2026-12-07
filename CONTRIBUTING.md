@@ -543,6 +543,53 @@ Aturan khusus alur Bawa Pulang (mencerminkan trigger MySQL, jangan dilonggarkan)
 
 ---
 
+### 5.7 Pengujian Otomatis dan CI
+
+Dua lapis verifikasi, keduanya wajib lulus sebelum pekerjaan dianggap selesai.
+
+### Uji unit & slice (JUnit 5 + MockMvc)
+
+| Modul | Cakupan | Jumlah |
+|---|---|---|
+| `core` | `Format`, `Konstanta`, `Perhitungan` (murni, tanpa Spring) | 19 test |
+| `app` | 9 controller lewat `MockMvcBuilders.standaloneSetup` + Mockito | 43 test |
+
+Aturan yang mengikat:
+
+- **Test `app` tidak menyentuh database.** Semua service di-mock; tidak ada `@SpringBootTest`
+  yang menyalakan DataSource. Test yang butuh DB nyata **harus** memakai service container
+  (Testcontainers) dan tidak boleh dijalankan di job CI saat ini.
+- **`MockMvcBuilders.standaloneSetup(...)` wajib dipasangi `setViewResolvers()`.** Tanpa
+  resolver, view name seperti `revenue` dianggap URL dan Spring melempar
+  `Circular view path [revenue]`. Jangan menghapus baris itu saat menulis test baru.
+- **Validator dipasang eksplisit** (`LocalValidatorFactoryBean` + `afterPropertiesSet()`)
+  pada controller yang memakai `@Valid`, supaya anotasi pada DTO benar-benar dijalankan.
+- **Assertion mengikuti perilaku nyata controller.** Contoh: penolakan aturan bisnis memakai
+  `hasil.reject("global", pesan)` → periksa `model().attributeHasErrors("form")`, **bukan**
+  `attributeHasFieldErrors("form", "idJaminan")`.
+- Perintah: `mvn -B -pl app -am test` dari `backend/`. Flag `-am` **wajib** — tanpa itu modul
+  `core` tidak ikut dibangun dan kompilasi gagal.
+
+### Pipeline CI (`.github/workflows/ci.yml`)
+
+Dua job paralel, keduanya di `ubuntu-latest`:
+
+| Job | Perintah | Cakupan |
+|---|---|---|
+| `backend` | `mvn -B --no-transfer-progress verify` | kompilasi + 62 test JUnit |
+| `frontend` | `npm ci` → `npm run verify` | ESLint + Stylelint + build aset |
+
+Aturan yang mengikat:
+
+- **CI memakai Maven dari `setup-java`, bukan `./mvnw`.** Wrapper di repo ini rusak (tidak
+  bisa mengunduh distribusi 3.10.2); memperbaikinya terpisah dari pipeline.
+- **`npm ci` (bukan `npm install`)** supaya `package-lock.json` adalah sumber kebenaran versi.
+- **Artefak hasil build tidak di-commit ulang oleh CI** — job hanya membuktikan
+  `npm run build` selesai tanpa error.
+- Trigger: push ke `main` dan `feat/**`, pull request ke `main`.
+
+---
+
 ## 6. Bagian Khusus untuk AI Agent
 
 Baca bagian ini sebelum mengubah apa pun.
@@ -599,3 +646,4 @@ jangan dibuat.
 | 2026-12-07 | **Perombakan tampilan v2**: `figma.figcraft` turun status menjadi acuan rasa visual (bukan target 1:1). Tambah `layout-v2.css` (sidebar tetap 264 px + rail 76 px, topbar sticky, panel/kartu bersistem, tabel sticky-header), token permukaan & kontras baru, badge tinta/latar solid, dan audit kontras 0 pelanggaran AA di semua halaman termasuk mode gelap |
 | 2026-12-07 | **Sistem kontrol kanonik** (`controls.css`): aturan `.nb-btn`/`.nb-pill-group`/`.nb-viewtoggle`/`.nb-seg`/`.nb-icon-btn`/baris aksi dicabut dari `components.css` + `layout-v2.css` (dua pemilik -> satu pemilik), token `--nb-ctl-*`, tangga ikon 14/16/18/20/30 dengan satu stroke 1.7, baris aksi `row-reverse` (aksi utama di kanan), dan normalisasi urutan DOM 2 template Member |
 | 2026-12-07 | **Sidebar melayang ber-hover**: default rail 72 px, hover/fokus melebarkan kapsul ke 248 px melayang (Spring 320 ms) tanpa reflow konten; tombol topbar menjadi *pin* (`body.sidebar-pinned` → konten 264 px, `localStorage`). Kepemilikan aturan sidebar disatukan ke `sidebar-floating.css` (aturan sidebar di `components.css`/`layout-v2.css` dihapus), `app.js` ditulis ulang ES2015+, dan gate kualitas baru ESLint + Stylelint (`npm run verify`) |
+| 2026-12-07 | **Pengujian otomatis + CI**: 9 test MockMvc untuk seluruh controller `app` (43 test, `standaloneSetup` + `LocalValidatorFactoryBean`, tanpa database) melengkapi 19 test `core`; `.github/workflows/ci.yml` menjalankan `mvn verify` dan `npm run verify` pada push `main`/`feat/**` dan pull request. Seksi 5.7 mencatat aturan `-am`, `setViewResolvers`, dan assertion `global` error |
