@@ -1,0 +1,442 @@
+/* ============================================================================
+   SISTEM KONTROL KANONIK — pemilik tunggal geometri tombol, chip, dan ikon
+   ----------------------------------------------------------------------------
+   Alasan berkas ini ada: audit terukur 2026-12-07 atas 550 tombol (30 kombinasi
+   halaman x viewport) menemukan `.nb-btn` punya DUA pemilik (16 rule di
+   components.css + 14 rule di layout-v2.css) sehingga hasil render campur:
+     tinggi 32/34/40/44 px, radius 8/9/10/12/14, padding 0 12 / 0 16 / 0 20,
+     font 12.48/12.8/13.6, ikon 16/18/36, stroke 1.0/1.6/1.7/1.8.
+   Aturan kontrol dicabut dari kedua berkas itu; berkas ini satu-satunya pemilik.
+   Jangan menambah aturan .nb-btn/.nb-pill-group/.nb-viewtoggle/.nb-seg/
+   .nb-icon-btn/.nb-form-aksi di berkas lain — cascade akan bertabrakan lagi.
+
+   SKALA (token di tokens.css, jangan hardcode angka baru):
+     --nb-ctl-h-sm 32  --nb-ctl-h-md 40  --nb-ctl-h-lg 44
+     --nb-ctl-r-sm  8  --nb-ctl-r-md 10  --nb-ctl-r-lg 12
+     --nb-ctl-px-sm 12 --nb-ctl-px-md 16 --nb-ctl-px-lg 20
+     --nb-ctl-gap 8 (ikon->label tombol) --nb-ctl-gap-nav 12 --nb-ctl-gap-chip 8
+
+   UKURAN IKON (satu stroke 1.7 untuk seluruh UI; 24x24 viewBox):
+     14 px -> tombol sm       16 px -> tombol md       18 px -> nav & icon-btn
+     20 px -> tab mobile      30 px -> ilustrasi state error
+   ========================================================================== */
+
+/* -------------------------------------------------------------------- dasar --- */
+body .nb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nb-ctl-gap);
+  min-height: var(--nb-ctl-h-md);
+  padding: 0 var(--nb-ctl-px-md);
+  border: 1px solid var(--nb-border-strong);
+  border-radius: var(--nb-ctl-r-md);
+  background-color: var(--nb-surface-1);
+  color: var(--nb-text-hi);
+  font-family: var(--nb-font-body);
+  font-size: var(--nb-ctl-fs-md);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--nb-shadow-xs);
+  transition: background-color 140ms ease, border-color 140ms ease,
+              box-shadow 140ms ease, transform 90ms ease;
+}
+
+body .nb-btn:hover { background-color: var(--nb-surface-2); box-shadow: var(--nb-shadow-sm); }
+body .nb-btn:active { transform: scale(0.98); }
+
+body .nb-btn:disabled,
+body .nb-btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+body .nb-btn:focus-visible {
+  outline: 2px solid var(--nb-accent);
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------- varian --- */
+body .nb-btn--primary {
+  border-color: transparent;
+  background-color: var(--nb-accent);
+  background-image: none;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(76, 47, 208, 0.28);
+}
+body .nb-btn--primary:hover {
+  background-color: var(--nb-accent-hover);
+  box-shadow: 0 4px 14px rgba(76, 47, 208, 0.28);
+}
+
+body .nb-btn--ghost {
+  border-color: var(--nb-border);
+  background-color: transparent;
+  color: var(--nb-text-mid);
+  box-shadow: none;
+}
+body .nb-btn--ghost:hover {
+  border-color: var(--nb-border-strong);
+  background-color: var(--nb-surface-2);
+  color: var(--nb-text-hi);
+}
+
+body .nb-btn--danger {
+  border-color: transparent;
+  background-color: var(--nb-status-danger);
+  background-image: none;
+  color: #ffffff;
+}
+body .nb-btn--danger:hover { filter: brightness(0.94); }
+
+body .nb-btn--danger-solid {
+  border-color: transparent;
+  background-color: var(--nb-status-danger);
+  color: #ffffff;
+}
+body .nb-btn--danger-solid:hover { filter: brightness(0.94); }
+
+/* --------------------------------------------------------------------- ukuran --- */
+body .nb-btn--sm {
+  min-height: var(--nb-ctl-h-sm);
+  padding: 0 var(--nb-ctl-px-sm);
+  border-radius: var(--nb-ctl-r-sm);
+  font-size: var(--nb-ctl-fs-sm);
+}
+body .nb-btn--sm svg { width: 14px; height: 14px; }
+
+/* Aksi baris tabel = alias sm supaya markup lama tetap sah. */
+body .nb-btn--aksi {
+  min-height: var(--nb-ctl-h-sm);
+  padding: 0 var(--nb-ctl-px-sm);
+  border-radius: var(--nb-ctl-r-sm);
+  font-size: var(--nb-ctl-fs-sm);
+}
+body .nb-btn--aksi svg { width: 14px; height: 14px; }
+
+body .nb-btn--lg {
+  min-height: var(--nb-ctl-h-lg);
+  padding: 0 var(--nb-ctl-px-lg);
+  border-radius: var(--nb-ctl-r-lg);
+  font-size: var(--nb-ctl-fs-lg);
+}
+
+/* ----------------------------------------------------------------------- ikon --- */
+body .nb-btn svg {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Tombol ikon: tinggi sama dengan skala md supaya sejajar dengan .nb-btn di baris. */
+body .nb-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--nb-ctl-h-md);
+  height: var(--nb-ctl-h-md);
+  padding: 0;
+  border: 1px solid var(--nb-border);
+  border-radius: var(--nb-ctl-r-md);
+  background-color: var(--nb-surface-1);
+  color: var(--nb-text-mid);
+  cursor: pointer;
+  box-shadow: var(--nb-shadow-xs);
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+body .nb-icon-btn:hover {
+  border-color: var(--nb-border-strong);
+  background-color: var(--nb-surface-2);
+  color: var(--nb-text-hi);
+}
+body .nb-icon-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ------------------------------------------------------- chip / segmented --- */
+/* Satu geometri untuk SEMUA kelompok pilihan: tinggi 32, radius 8, padding 0 12.
+   Sebelumnya .nb-pill-group memakai padding 6/12 tanpa tinggi tetap sehingga
+   chip membengkak 33 -> 51 px di layar 390 px (audit). Tinggi tetap menghapus
+   ketergantungan pada line-height dan ukuran font per viewport. */
+body .nb-pill-group,
+body .nb-viewtoggle,
+body .nb-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--nb-border);
+  border-radius: calc(var(--nb-ctl-r-sm) + 2px);
+  background-color: var(--nb-surface-2);
+}
+
+body .nb-pill-group > *,
+body .nb-viewtoggle > button,
+body .nb-seg > button,
+body .nb-seg > label,
+body .nb-seg > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--nb-ctl-h-sm);
+  height: var(--nb-ctl-h-sm);
+  margin: 0;
+  padding: 0 var(--nb-ctl-px-sm);
+  border: 1px solid transparent;
+  border-radius: var(--nb-ctl-r-sm);
+  background: transparent;
+  color: var(--nb-text-muted);
+  font-family: var(--nb-font-body);
+  font-size: var(--nb-ctl-fs-sm);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+body .nb-pill-group > *:hover,
+body .nb-viewtoggle > button:hover,
+body .nb-seg > button:hover,
+body .nb-seg > label:hover,
+body .nb-seg > a:hover { color: var(--nb-text-hi); }
+
+body .nb-pill-group > *.is-active,
+body .nb-viewtoggle > button.is-active,
+body .nb-seg > button.is-active,
+body .nb-seg > label.is-active,
+body .nb-seg > a.is-active {
+  border-color: var(--nb-border);
+  background-color: var(--nb-surface-1);
+  color: var(--nb-text-hi);
+  box-shadow: var(--nb-shadow-xs);
+}
+
+body .nb-viewtoggle svg,
+body .nb-seg svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Radio asli di dalam segmented tetap ada untuk aksesibilitas, hanya tak tampak. */
+body .nb-seg input[type="radio"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------ baris aksi ---
+   Konvensi tunggal: SATU baris aksi, rata kanan, aksi utama di ujung kanan.
+   DOM tetap "utama dulu" (urutan baca/fokus alami), urutan visual dibalik lewat
+   row-reverse supaya aksi utama berada di kanan seperti pola form standar.
+   Jarak 8 px seragam; pembungkus boleh wrap tanpa mengubah urutan. */
+body .nb-form-aksi,
+body .nb-formstack__footer {
+  display: flex;
+  /* row-reverse + flex-start = DOM "utama dulu" tetapi aksi utama tampil
+     PALING KANAN. Dengan row/flex-end, anak pertama (primary) justru tampil
+     paling kiri -- itu cacat yang terukur oleh audit penempatan. */
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: var(--nb-ctl-gap);
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--nb-border);
+}
+
+body .nb-formstack__footer { margin-top: 0; }
+
+/* Baris aksi tanpa garis (mis. di dalam panel yang sudah bergaris). */
+body .nb-form-aksi[style*="border:0"],
+body .nb-form-aksi--polos {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  justify-content: center;
+}
+
+/* Toolbar halaman (cetak): kembali di kiri, aksi utama di kanan. */
+body .nb-cetak__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nb-ctl-gap);
+  width: 100%;
+  max-width: 794px;
+  margin: 0 auto 16px;
+}
+
+/* Aksi di kepala panel: teks kiri, tombol kanan, sejajar tengah. */
+body .nb-panel__head-aksi {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nb-ctl-gap);
+}
+
+/* Sel aksi tabel: semua tombol rata kanan, gap seragam. */
+body .nb-table th.nb-aksi { text-align: right; white-space: nowrap; }
+body .nb-table td.nb-aksi { text-align: right; white-space: nowrap; }
+
+body .nb-aksi__group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--nb-ctl-gap);
+}
+
+body .nb-booth__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--nb-ctl-gap);
+}
+
+/* Kartu sesi & unit: aksi didorong ke dasar kartu agar sejajar antar kartu. */
+body .nb-sesi__aksi { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+body .nb-unitt__aksi { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+
+/* Kaki kartu booking: aksi rata kanan, garis pemisah. */
+body .nb-bookingcard__bot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--nb-ctl-gap);
+  padding-top: 10px;
+  border-top: 1px solid var(--nb-border);
+}
+body .nb-bookingcard__bot form { margin: 0; display: inline-flex; }
+
+/* Bottom sheet: satu aksi utama, terpusat, ukuran lg. */
+body .nb-sheet__aksi { display: flex; justify-content: center; gap: var(--nb-ctl-gap); }
+body .nb-sheet__aksi .nb-btn--lg { padding: 0 28px; }
+
+/* Lebar saja. Tinggi/radius datang dari .nb-btn--lg di markup supaya ukuran
+   selalu dinyatakan oleh kelas skala, bukan rule modul (audit: 2 tombol 44 px
+   tidak terklasifikasi). */
+body .nb-masuk__masuk { width: 100%; }
+
+/* ---------------------------------------------------- ikon di luar tombol ---
+   Satu ketebalan garis untuk seluruh UI (1.7). Sebelumnya ada 1.0 / 1.6 / 1.7 /
+   1.8 sehingga ikon 18 px di sidebar terlihat lebih tebal daripada ikon 18 px di
+   kartu peran. Aturan ini menyamakan semuanya tanpa menyentuh ukurannya. */
+body .nb-mobilebar__tab svg,
+body .nb-errorstate__icon svg,
+body .nb-kpi__icon svg,
+body .nb-peran__ikon svg {
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Ukuran ikon di luar tombol — hanya 4 nilai sah, sama dengan skala tombol. */
+body .nb-peran__ikon svg { width: 18px; height: 18px; }   /* kartu peran */
+body .nb-kpi__icon svg   { width: 18px; height: 18px; }   /* kartu KPI */
+body .nb-mobilebar__tab svg { width: 20px; height: 20px; } /* tab bawah mobile */
+body .nb-errorstate__icon svg { width: 30px; height: 30px; } /* ilustrasi state */
+
+/* --------------------------------------------------------- gerak minimal --- */
+@media (prefers-reduced-motion: reduce) {
+  body .nb-btn,
+  body .nb-icon-btn,
+  body .nb-pill-group > *,
+  body .nb-viewtoggle > button,
+  body .nb-seg > button,
+  body .nb-seg > label,
+  body .nb-seg > a {
+    transition-duration: 0ms !important;
+  }
+  body .nb-btn:active { transform: none; }
+}
+
+/* ----------------------------------------------------------------- cetak --- */
+@media print {
+  body .nb-cetak__bar { display: none !important; }
+}
+
+
+/* ------------------------------------------------------- skala ikon global ---
+   Satu stroke untuk seluruh UI (1.7 pada viewBox 24) dan tangga ukuran tetap:
+     14 tombol sm / chip      16 tombol md      18 nav + icon-btn + peran
+     20 tab mobile + KPI      30 ilustrasi error
+   Aturan .svg di komponen lain dicabut supaya tidak ada dua pemilik. */
+body .nb-btn--sm svg,
+body .nb-btn--aksi svg,
+body .nb-pill-group svg,
+body .nb-viewtoggle svg,
+body .nb-seg svg { width: 14px; height: 14px; stroke-width: 1.7; }
+
+body .nb-btn svg,
+body .nb-icon-btn svg { stroke-width: 1.7; }
+
+body .nb-nav__icon svg,
+body .nb-peran__ikon svg,
+body .nb-btn--lg svg { width: 18px; height: 18px; stroke-width: var(--nb-ctl-stroke); }
+
+body .nb-mobilebar__tab svg,
+body .nb-kpi__icon svg { width: 20px; height: 20px; stroke-width: 1.7; }
+
+body .nb-errorstate__icon svg { width: 30px; height: 30px; stroke-width: 1.7; }
+
+body .nb-btn svg,
+body .nb-icon-btn svg,
+body .nb-nav__icon svg,
+body .nb-peran__ikon svg,
+body .nb-pill-group svg,
+body .nb-viewtoggle svg,
+body .nb-seg svg,
+body .nb-mobilebar__tab svg,
+body .nb-kpi__icon svg,
+body .nb-errorstate__icon svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Jarak ikon -> label: SATU nilai per jenis kontrol, tidak boleh ada dua rule
+   yang menyebut selector sama (audit menemukan `.nb-viewtoggle > button` muncul
+   di dua grup 8px dan 6px — yang terakhir menang, hasilnya tidak deterministik).
+     tombol (.nb-btn)          : 8px
+     nav (.nb-nav__link)       : 12px
+     chip/segmented/toggle     : 6px  (ikon kecil 14px, label rapat)
+     kartu peran               : 8px
+   Ubah di sini saja; jangan menambah rule gap untuk selector yang sama. */
+body .nb-btn,
+body .nb-peran__kartu { gap: var(--nb-ctl-gap); }
+
+body .nb-nav__link { gap: var(--nb-ctl-gap-nav); }
+
+body .nb-pill-group > *,
+body .nb-viewtoggle > button,
+body .nb-seg > button,
+body .nb-seg > label,
+body .nb-seg > a { gap: 6px; }

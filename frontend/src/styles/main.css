@@ -21,6 +21,8 @@
 @import "./layout-v2.css" layer(components);
 /* Sidebar & topbar melayang: dimuat setelah layout-v2 agar menimpanya. */
 @import "./sidebar-floating.css" layer(components);
+/* Sistem kontrol kanonik: pemilik tunggal geometri tombol/chip/ikon. */
+@import "./controls.css" layer(components);
 @import "./animasi.css" layer(components);
 
 @import "tailwindcss/utilities.css" layer(utilities);

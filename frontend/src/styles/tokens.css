@@ -107,6 +107,36 @@
   --nb-radius-card: 24px;
   --nb-radius-panel: 28px;
   --nb-radius-sidebar: 36px;
+
+  /* ------------------------------------------------------------------------
+     SKALA KONTROL (tombol, chip, ikon) — dipakai controls.css.
+     Hanya tiga tinggi & tiga radius yang sah. Angka lain = cacat konsistensi.
+     ---------------------------------------------------------------------- */
+  --nb-ctl-h-sm: 32px;
+  --nb-ctl-h-md: 40px;
+  --nb-ctl-h-lg: 44px;
+  --nb-ctl-r-sm: 8px;
+  --nb-ctl-r-md: 10px;
+  --nb-ctl-r-lg: 12px;
+  --nb-ctl-px-sm: 12px;
+  --nb-ctl-px-md: 16px;
+  --nb-ctl-px-lg: 20px;
+  --nb-ctl-fs-sm: 0.78rem;
+  --nb-ctl-fs-md: 0.85rem;
+  --nb-ctl-fs-lg: 0.9rem;
+  --nb-ctl-gap: 8px;          /* jarak ikon -> label pada kontrol aksi */
+  --nb-ctl-gap-nav: 12px;     /* jarak ikon -> label pada navigasi sidebar */
+  --nb-ctl-gap-chip: 8px;
+  --nb-ctl-h-group: 36px;          /* item di dalam grup (segmented / view toggle) */
+  --nb-ctl-icon: 16px;             /* ikon di dalam tombol berlabel */
+  --nb-ctl-icon-lone: 20px;        /* ikon di dalam tombol ikon-saja */
+  --nb-ctl-icon-nav: 18px;         /* ikon navigasi */
+  --nb-ctl-stroke: 1.7;            /* stroke seragam untuk seluruh ikon UI */     /* jarak ikon -> label di dalam chip/toggle */
+  --nb-icon-sm: 16px;
+  --nb-icon-md: 18px;
+  --nb-icon-lg: 20px;
+  --nb-icon-xl: 32px;
+  --nb-icon-stroke: 1.7;
   --nb-radius-pill: 999px;
 
   /* --- Sidebar (variable sidebar/*) ------------------------------------- */
