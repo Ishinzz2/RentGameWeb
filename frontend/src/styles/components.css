@@ -6,6 +6,10 @@
    ========================================================================== */
 
 /* --- Kerangka halaman ----------------------------------------------------- */
+/* Aturan .nb-shell/.nb-sidebar/.nb-nav/.nb-monogram SENGAJA tidak ada di sini.
+   Pemilik tunggal geometri sidebar = sidebar-floating.css; pemilik permukaan &
+   tabel/KPI = layout-v2.css. Dua pemilik membuat cascade saling menimpa dan
+   hover-expand pernah mati diam-diam (audit 2026-12-07). Lihat CONTRIBUTING.md. */
 body {
   min-height: 100vh;
   color: var(--nb-text-hi);
@@ -14,326 +18,6 @@ body {
   line-height: 1.5;
   overflow-x: hidden;
 }
-
-.nb-shell {
-  display: grid;
-  grid-template-columns: var(--nb-sidebar-w) minmax(0, 1fr);
-  gap: 0;
-  padding: 0;
-  min-height: 100vh;
-  align-items: stretch;
-}
-
-/* figma.figcraft: instance sidebar default = State=Collapsed (lebar 72).
-   Label & brand-copy hanya tampil saat body.sidebar-expanded (State=Expanded). */
-body.sidebar-expanded {
-  --nb-sidebar-w: var(--nb-sidebar-expanded);
-}
-
-/* Label sidebar tampil secara default; hanya disembunyikan saat rail diciutkan. */
-body.sidebar-collapsed .nb-brand-copy,
-body.sidebar-collapsed .nb-sidebar__section,
-body.sidebar-collapsed .nb-nav__label,
-body.sidebar-collapsed .nb-nav__count {
-  display: none;
-}
-
-/* Jarak antar kelompok menu tetap terasa walau label kelompok disembunyikan
-   (figma: 50px dalam satu kelompok, 62-64px antar kelompok). */
-.nb-sidebar__section + .nb-nav { margin-top: 12px; }
-
-/* --- Sidebar kapsul melayang --------------------------------------------- */
-.nb-sidebar {
-  position: sticky;
-  top: var(--nb-space-24);
-  height: calc(100vh - (var(--nb-space-24) * 2));
-  display: flex;
-  flex-direction: column;
-  gap: var(--nb-space-8);
-  padding: 20px 16px;                 /* figma: brand y=20, nav x=16 */
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: thin;
-}
-
-/* --- Sidebar hover = State=Expanded, MELAYANG di atas konten --------------
-   figma.figcraft: instance sidebar default State=Collapsed (72 px).
-   Saat kursor masuk, sidebar melebar ke 248 px dengan Spring/Default
-   (350 ms, cubic-bezier(.22, 1, .36, 1)) dan konten TIDAK bergeser karena
-   grid tetap 72 px — sidebar keluar dari alur sebagai overlay.
-   Label menu muncul setelah lebar melewati ~60 % (opacity 0 -> 1). */
-@media (hover: hover) and (pointer: fine) and (min-width: 993px) {
-  .nb-sidebar {
-    width: var(--nb-sidebar-collapsed);
-    transition:
-      width 350ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 350ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .nb-sidebar:hover,
-  .nb-sidebar:focus-within {
-    position: fixed;
-    left: var(--nb-space-24);
-    top: var(--nb-space-24);
-    width: var(--nb-sidebar-expanded);
-    z-index: 1030;
-    box-shadow: var(--nb-shadow-modal);
-  }
-
-  .nb-sidebar:hover .nb-brand-copy,
-  .nb-sidebar:focus-within .nb-brand-copy,
-  .nb-sidebar:hover .nb-sidebar__section,
-  .nb-sidebar:focus-within .nb-sidebar__section,
-  .nb-sidebar:hover .nb-nav__label,
-  .nb-sidebar:focus-within .nb-nav__label,
-  .nb-sidebar:hover .nb-nav__count,
-  .nb-sidebar:focus-within .nb-nav__count {
-    display: revert;
-    animation: nb-label-muncul 200ms ease-out both;
-  }
-
-  .nb-sidebar:hover .nb-nav__link,
-  .nb-sidebar:focus-within .nb-nav__link {
-    width: auto;
-    justify-content: flex-start;
-    padding: 0 var(--nb-space-12);
-  }
-}
-
-@keyframes nb-label-muncul {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-/* Saat ekspansi DIKUNCI lewat tombol, sidebar kembali ke alur grid (sticky)
-   supaya konten ikut bergeser seperti State=Expanded yang permanen. */
-body.sidebar-expanded .nb-sidebar {
-  position: sticky;
-  width: auto;
-}
-
-.nb-sidebar__brand {
-  display: flex;
-  align-items: center;
-  gap: var(--nb-space-12);
-  padding: var(--nb-space-8) var(--nb-space-8) var(--nb-space-16);
-  min-height: 48px;
-}
-
-.nb-monogram {
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--nb-radius-sm);
-  font-family: var(--nb-font-display);
-  font-weight: 700;
-  font-size: 0.95rem;
-  letter-spacing: -0.02em;
-  color: var(--nb-text-inverse);
-  background-image: linear-gradient(135deg, var(--nb-glow-violet), var(--nb-glow-cyan));
-  box-shadow: var(--nb-shadow-glow);
-}
-
-.nb-brand-copy {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-  min-width: 0;
-}
-
-.nb-brand-copy strong {
-  font-family: var(--nb-font-display);
-  font-weight: 600;
-  font-size: 0.95rem;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-
-.nb-brand-copy span {
-  font-size: 0.6875rem;
-  color: var(--nb-text-mid);
-  white-space: nowrap;
-}
-
-.nb-sidebar__section {
-  font-family: var(--nb-font-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--nb-text-mid);
-  padding: var(--nb-space-12) var(--nb-space-12) var(--nb-space-4);
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.nb-nav {
-  /* figma.figcraft: Nav item 40x40 r14, jarak antar item 10px */
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.nb-nav__link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--nb-space-12);
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 14px;
-  color: var(--nb-text-mid);
-  text-decoration: none;
-  font-size: 0.875rem;
-  font-weight: 500;
-  white-space: nowrap;
-  border: 1px solid transparent;
-  transition: background-color var(--nb-motion-hover) ease,
-              color var(--nb-motion-hover) ease,
-              transform var(--nb-motion-press) ease;
-}
-
-.nb-nav__link:hover {
-  background-color: var(--nb-hover-pill);
-  color: var(--nb-text-hi);
-}
-
-.nb-nav__link:active {
-  transform: scale(0.97);
-}
-
-.nb-nav__link.is-active {
-  background-color: var(--nb-active-pill);
-  border-color: var(--nb-glass-border);
-  color: var(--nb-text-hi);
-  box-shadow: var(--nb-shadow-glow);
-}
-
-.nb-nav__icon {
-  flex: 0 0 20px;
-  width: 20px;
-  height: 20px;
-  display: grid;
-  place-items: center;
-  color: currentColor;
-}
-
-.nb-nav__icon svg {
-  width: 18px;
-  height: 18px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.nb-nav__label {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.nb-nav__count {
-  font-family: var(--nb-font-mono);
-  font-size: 0.6875rem;
-  padding: 0.05rem 0.4rem;
-  border-radius: var(--nb-radius-pill);
-  background-color: var(--nb-status-warning);
-  color: var(--nb-text-inverse);
-}
-
-.nb-sidebar__foot {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding-top: var(--nb-space-12);
-  border-top: 1px solid var(--nb-glass-border);
-}
-
-/* State=Expanded: label tampil, item melebar, brand rata kiri */
-body.sidebar-expanded .nb-brand-copy,
-body.sidebar-expanded .nb-sidebar__section,
-body.sidebar-expanded .nb-nav__label,
-body.sidebar-expanded .nb-nav__count {
-  display: revert;
-}
-
-body.sidebar-expanded .nb-nav__link {
-  width: auto;
-  justify-content: flex-start;
-  padding: 0 var(--nb-space-12);
-}
-
-body.sidebar-expanded .nb-sidebar__brand {
-  justify-content: flex-start;
-  padding-inline: 0;
-}
-
-/* --- Topbar --------------------------------------------------------------- */
-.nb-main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--nb-space-24);
-  min-width: 0;
-  padding-bottom: var(--nb-space-48);
-}
-
-.nb-topbar {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--nb-space-16);
-  flex-wrap: wrap;
-}
-
-.nb-topbar__title h1 {
-  /* figma.figcraft Title: Outfit 600 32/38, tracking -2% */
-  font-family: var(--nb-font-display);
-  font-size: 2rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 38px;
-  margin: 0 0 var(--nb-space-4);
-  color: var(--nb-text-hi);
-}
-
-.nb-topbar__title p {
-  /* figma.figcraft Subtitle: Instrument Sans 400 14/20 */
-  margin: 0;
-  font-size: 0.875rem;
-  line-height: 20px;
-  color: var(--nb-text-mid);
-}
-
-.nb-topbar__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--nb-space-8);
-}
-
-.nb-icon-btn {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--nb-radius-sm);
-  border: 1px solid var(--nb-glass-border);
-  background-color: var(--nb-glass-input);
-  color: var(--nb-text-mid);
-  cursor: pointer;
-  transition: background-color var(--nb-motion-hover) ease, color var(--nb-motion-hover) ease;
-}
-
-.nb-icon-btn:hover { color: var(--nb-text-hi); background-color: var(--nb-glass-card); }
-.nb-icon-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.7; }
 
 /* --- Tombol --------------------------------------------------------------- */
 .nb-btn {
@@ -730,37 +414,10 @@ textarea:focus-visible,
 }
 
 /* --- Responsif ------------------------------------------------------------ */
+/* Sidebar/topbar responsif dimiliki sidebar-floating.css. Blok duplikat lama
+   dihapus: dua pemilik aturan membuat mekanisme rail+hover mati diam-diam. */
 @media (max-width: 1200px) {
   .nb-dash-grid { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 992px) {
-  .nb-shell {
-    grid-template-columns: minmax(0, 1fr);
-    padding: var(--nb-space-16);
-    gap: var(--nb-space-16);
-  }
-
-  .nb-sidebar {
-    position: fixed;
-    z-index: 1040;
-    top: var(--nb-space-16);
-    left: var(--nb-space-16);
-    bottom: var(--nb-space-16);
-    height: auto;
-    width: min(280px, calc(100vw - 32px));
-    transform: translateX(calc(-100% - 32px));
-    transition: transform var(--nb-motion-page) cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  body.sidebar-open .nb-sidebar { transform: translateX(0); }
-
-  /* Drawer mobile selalu menampilkan label (State=Expanded) */
-  .nb-brand-copy,
-  .nb-sidebar__section,
-  .nb-nav__label,
-  .nb-nav__count { display: revert; }
-  .nb-nav__link { width: auto; justify-content: flex-start; padding: 0 var(--nb-space-12); }
 }
 
 /* --- Preferensi gerak minimal -------------------------------------------- */
@@ -1773,19 +1430,6 @@ body.nb-portal-member .nb-topbar {
   display: contents;
 }
 
-/* --- Cetak: bersihkan chrome -------------------------------------------- */
-@media print {
-  .nb-sidebar, .nb-topbar__actions, .nb-mesh-bg, .nb-btn { display: none !important; }
-  .nb-shell { grid-template-columns: minmax(0, 1fr); padding: 0; }
-  .glass-card, .glass-panel, .glass-sidebar, .glass-modal {
-    background-color: #fff !important;
-    backdrop-filter: none !important;
-    box-shadow: none !important;
-    border-color: #cbd5e1 !important;
-  }
-  body { color: #0f172a; }
-}
-
 /* ============================================================================
    A3 UNIT KONSOL — figma.figcraft Admin/Unit/*
    FilterBar/Units 1296x52 @ (120,112): LeftFilters 758x50 (StatusTabs 479x50,
@@ -1795,18 +1439,7 @@ body.nb-portal-member .nb-topbar {
    ========================================================================== */
 
 /* Divider di kaki sidebar (figma NavBottom: Divider 40x1) */
-.nb-sidebar__divider {
-  display: block;
-  height: 1px;
-  margin: 8px 0 4px;
-  background-image: linear-gradient(
-    to right,
-    transparent,
-    var(--nb-glass-border-strong) 22%,
-    var(--nb-glass-border-strong) 78%,
-    transparent
-  );
-}
+/* .nb-sidebar__divider tidak lagi dipakai: kaki sidebar v2 dipisah border-top. */
 
 /* FilterBar: kartu kaca tipis 1296x52 */
 .nb-filterbar {
@@ -2299,6 +1932,9 @@ body.nb-portal-member .nb-topbar {
 @media print {
   @page { size: A4; margin: 0; }
   html, body { background: #fff !important; }
+  /* Chrome halaman: mesh, aksi topbar, dan sidebar tidak ikut tercetak.
+     Sidebar/topbar juga disembunyikan sidebar-floating.css (pemilik tunggal). */
+  .nb-mesh-bg, .nb-topbar__actions { display: none !important; }
   .nb-cetak__bar { display: none !important; }
   .nb-paper {
     width: 210mm;

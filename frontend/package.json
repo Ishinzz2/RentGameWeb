@@ -8,12 +8,20 @@
     "build:scss": "sass --no-source-map --style=expanded --load-path=node_modules src/styles/bootstrap.scss .build/bs-custom.css",
     "build:css": "tailwindcss -i src/styles/main.css -o .build/main.css --minify",
     "build": "npm run build:scss && npm run build:css && node scripts/sync.mjs",
-    "fonts": "node scripts/fetch-fonts.mjs"
+    "fonts": "node scripts/fetch-fonts.mjs",
+    "lint:js": "eslint .",
+    "lint:css": "stylelint \"src/styles/**/*.css\"",
+    "lint": "npm run lint:js && npm run lint:css",
+    "verify": "npm run lint && npm run build"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@tailwindcss/cli": "4.3.5",
     "bootstrap": "5.3.9",
+    "eslint": "^9.39.5",
     "sass": "1.108.2",
+    "stylelint": "^16.26.1",
+    "stylelint-config-standard": "^36.0.1",
     "tailwindcss": "4.3.5"
   }
 }
