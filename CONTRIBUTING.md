@@ -344,6 +344,41 @@ untuk menangkap **bug nyata** (`no-undef`, `no-unused-vars`, `eqeqeq`, `no-var`,
 dengan alasan tertulis di `eslint.config.js` / `stylelint.config.js`. Perubahan pada
 `frontend/` **wajib** lulus `npm run verify` sebelum commit.
 
+#### Sistem kontrol kanonik (`frontend/src/styles/controls.css`)
+
+Audit terukur (550+ tombol dan 388+ ikon di 30 kombinasi halaman x viewport) menemukan
+`.nb-btn` punya **dua pemilik** — 16 rule di `components.css` dan 14 rule di
+`layout-v2.css` — sehingga hasil render campur: tinggi 32/34/40/44 px, radius
+8/9/10/12/14, padding `0 12`/`0 16`/`0 20`, ikon 16/18/36, stroke 1.0/1.6/1.7/1.8.
+Seluruh aturan kontrol dicabut dari kedua berkas itu; **`controls.css` adalah pemilik
+tunggal**.
+
+Aturan yang mengikat:
+
+- **Tangga ukuran tetap, tanpa nilai di luar daftar.** Tinggi `sm 32 / md 40 / lg 44`;
+  radius `sm 8 / md 10 / lg 12`; padding horizontal `sm 12 / md 16 / lg 20`; font
+  `sm 0.78rem / md 0.85rem / lg 0.9rem`. Semua lewat token `--nb-ctl-*` di
+  `tokens.css`. Jangan menulis angka px langsung di aturan kontrol.
+- **Satu stroke untuk seluruh UI: `1.7` pada viewBox `24`.** Tangga ikon: `14` tombol
+  sm/chip, `16` tombol md, `18` nav + `.nb-icon-btn` + kartu peran, `20` tab mobile +
+  KPI, `30` ilustrasi state error. Ikon di luar daftar ini = regresi.
+- **Jarak ikon -> label hanya dua nilai:** `8px` untuk tombol/kartu peran, `12px` untuk
+  nav, `6px` untuk chip/segmented/toggle. Satu selector **tidak boleh** muncul di dua
+  grup `gap` berbeda — dulu itu terjadi dan pemenangnya ditentukan urutan berkas.
+- **Baris aksi memakai `flex-direction: row-reverse` + `justify-content: flex-start`.**
+  DOM tetap "aksi utama dulu" (urutan baca/fokus alami), tetapi aksi utama tampil
+  **paling kanan**. Memakai `row` + `flex-end` menaruh aksi utama di kiri — cacat ini
+  pernah lolos dan terukur oleh audit penempatan.
+- **Varian alias dipertahankan** (`.nb-btn--aksi` = alias `sm`) supaya markup lama tetap
+  sah, tetapi nilainya **wajib** merujuk token yang sama, bukan angka baru.
+- **`.nb-btn--lg` wajib dipakai eksplisit** untuk tombol besar (mis. Btn/Masuk). Jangan
+  membuat kelas modul (`.nb-masuk__masuk`) menetapkan tinggi sendiri — dulu kelas itu
+  menetapkan 48 px di satu berkas dan 44 px di berkas lain.
+- **Verifikasi wajib terukur, bukan visual:** sebelum commit, ukur `getComputedStyle`
+  untuk `height`, `border-radius`, `padding`, `font-size`, ukuran `svg`, dan `stroke-width`
+  pada halaman yang berubah di **dua** viewport (1440 dan 390). Target: nol varian dengan
+  lebih dari satu geometri.
+
 ### 4.4 Bahasa dan Gaya Komunikasi
 
 - **Semua** dokumentasi, komentar kode, pesan UI, nama menu, dan pesan commit memakai **Bahasa Indonesia**.
@@ -508,6 +543,53 @@ Aturan khusus alur Bawa Pulang (mencerminkan trigger MySQL, jangan dilonggarkan)
 
 ---
 
+### 5.7 Pengujian Otomatis dan CI
+
+Dua lapis verifikasi, keduanya wajib lulus sebelum pekerjaan dianggap selesai.
+
+### Uji unit & slice (JUnit 5 + MockMvc)
+
+| Modul | Cakupan | Jumlah |
+|---|---|---|
+| `core` | `Format`, `Konstanta`, `Perhitungan` (murni, tanpa Spring) | 19 test |
+| `app` | 9 controller lewat `MockMvcBuilders.standaloneSetup` + Mockito | 43 test |
+
+Aturan yang mengikat:
+
+- **Test `app` tidak menyentuh database.** Semua service di-mock; tidak ada `@SpringBootTest`
+  yang menyalakan DataSource. Test yang butuh DB nyata **harus** memakai service container
+  (Testcontainers) dan tidak boleh dijalankan di job CI saat ini.
+- **`MockMvcBuilders.standaloneSetup(...)` wajib dipasangi `setViewResolvers()`.** Tanpa
+  resolver, view name seperti `revenue` dianggap URL dan Spring melempar
+  `Circular view path [revenue]`. Jangan menghapus baris itu saat menulis test baru.
+- **Validator dipasang eksplisit** (`LocalValidatorFactoryBean` + `afterPropertiesSet()`)
+  pada controller yang memakai `@Valid`, supaya anotasi pada DTO benar-benar dijalankan.
+- **Assertion mengikuti perilaku nyata controller.** Contoh: penolakan aturan bisnis memakai
+  `hasil.reject("global", pesan)` → periksa `model().attributeHasErrors("form")`, **bukan**
+  `attributeHasFieldErrors("form", "idJaminan")`.
+- Perintah: `mvn -B -pl app -am test` dari `backend/`. Flag `-am` **wajib** — tanpa itu modul
+  `core` tidak ikut dibangun dan kompilasi gagal.
+
+### Pipeline CI (`.github/workflows/ci.yml`)
+
+Dua job paralel, keduanya di `ubuntu-latest`:
+
+| Job | Perintah | Cakupan |
+|---|---|---|
+| `backend` | `mvn -B --no-transfer-progress verify` | kompilasi + 62 test JUnit |
+| `frontend` | `npm ci` → `npm run verify` | ESLint + Stylelint + build aset |
+
+Aturan yang mengikat:
+
+- **CI memakai Maven dari `setup-java`, bukan `./mvnw`.** Wrapper di repo ini rusak (tidak
+  bisa mengunduh distribusi 3.10.2); memperbaikinya terpisah dari pipeline.
+- **`npm ci` (bukan `npm install`)** supaya `package-lock.json` adalah sumber kebenaran versi.
+- **Artefak hasil build tidak di-commit ulang oleh CI** — job hanya membuktikan
+  `npm run build` selesai tanpa error.
+- Trigger: push ke `main` dan `feat/**`, pull request ke `main`.
+
+---
+
 ## 6. Bagian Khusus untuk AI Agent
 
 Baca bagian ini sebelum mengubah apa pun.
@@ -562,4 +644,6 @@ jangan dibuat.
 | 2026-12-07 | Tambah lapisan mobile Portal Member (Bottom Bar 342x68 r36 + ScrollEdgeFade 128 + Bottom Sheet 390x600 r32 dengan Spring 350 ms), perbaiki bug sheet tertutup yang menelan klik (`pointer-events: none` + `visibility: hidden`), pisahkan tombol Rincian desktop/mobile, dan hidupkan handler JS toggle jaminan + chip +12/+24 jam |
 | 2026-12-07 | Samakan aturan unit `Tersedia` pada dropdown form (Admin & Member) dan filter status Grid Bilik (`data-tab-unit`); perbaiki handler JS yang membaca atribut berbeda dari template |
 | 2026-12-07 | **Perombakan tampilan v2**: `figma.figcraft` turun status menjadi acuan rasa visual (bukan target 1:1). Tambah `layout-v2.css` (sidebar tetap 264 px + rail 76 px, topbar sticky, panel/kartu bersistem, tabel sticky-header), token permukaan & kontras baru, badge tinta/latar solid, dan audit kontras 0 pelanggaran AA di semua halaman termasuk mode gelap |
+| 2026-12-07 | **Sistem kontrol kanonik** (`controls.css`): aturan `.nb-btn`/`.nb-pill-group`/`.nb-viewtoggle`/`.nb-seg`/`.nb-icon-btn`/baris aksi dicabut dari `components.css` + `layout-v2.css` (dua pemilik -> satu pemilik), token `--nb-ctl-*`, tangga ikon 14/16/18/20/30 dengan satu stroke 1.7, baris aksi `row-reverse` (aksi utama di kanan), dan normalisasi urutan DOM 2 template Member |
 | 2026-12-07 | **Sidebar melayang ber-hover**: default rail 72 px, hover/fokus melebarkan kapsul ke 248 px melayang (Spring 320 ms) tanpa reflow konten; tombol topbar menjadi *pin* (`body.sidebar-pinned` → konten 264 px, `localStorage`). Kepemilikan aturan sidebar disatukan ke `sidebar-floating.css` (aturan sidebar di `components.css`/`layout-v2.css` dihapus), `app.js` ditulis ulang ES2015+, dan gate kualitas baru ESLint + Stylelint (`npm run verify`) |
+| 2026-12-07 | **Pengujian otomatis + CI**: 9 test MockMvc untuk seluruh controller `app` (43 test, `standaloneSetup` + `LocalValidatorFactoryBean`, tanpa database) melengkapi 19 test `core`; `.github/workflows/ci.yml` menjalankan `mvn verify` dan `npm run verify` pada push `main`/`feat/**` dan pull request. Seksi 5.7 mencatat aturan `-am`, `setViewResolvers`, dan assertion `global` error |

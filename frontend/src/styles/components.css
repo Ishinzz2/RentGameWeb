@@ -1,15 +1,18 @@
 /* ============================================================================
-   Komponen Neon Booth — sidebar kapsul, topbar, badge status, tabel, KPI
-   File ini dimuat di layer(components): Bootstrap tetap utuh, utilitas
-   Tailwind (layer utilities) tetap menang. Tidak ada hex langsung — semua
-   memakai token dari tokens.css.
-   ========================================================================== */
+   Komponen Neon Booth — badge, tabel, panel, kartu, drawer, cetak A4
+   ----------------------------------------------------------------------------
+   Dimuat di layer(components): Bootstrap tetap utuh, utilitas Tailwind
+   (layer utilities) tetap menang. Tidak ada hex langsung — semua memakai
+   token dari tokens.css.
 
-/* --- Kerangka halaman ----------------------------------------------------- */
-/* Aturan .nb-shell/.nb-sidebar/.nb-nav/.nb-monogram SENGAJA tidak ada di sini.
-   Pemilik tunggal geometri sidebar = sidebar-floating.css; pemilik permukaan &
-   tabel/KPI = layout-v2.css. Dua pemilik membuat cascade saling menimpa dan
-   hover-expand pernah mati diam-diam (audit 2026-12-07). Lihat CONTRIBUTING.md. */
+   KEPEMILIKAN (audit 2026-12-07):
+     - geometri tombol/chip/ikon -> controls.css (pemilik tunggal)
+     - geometri sidebar/topbar   -> sidebar-floating.css (pemilik tunggal)
+     - permukaan panel/tabel/KPI -> layout-v2.css
+   Jangan menambah aturan .nb-btn/.nb-pill-group/.nb-viewtoggle/.nb-seg/
+   .nb-icon-btn/.nb-form-aksi di berkas ini: dua pemilik membuat cascade
+   saling menimpa dan hover-expand pernah mati diam-diam.
+   ========================================================================== */
 body {
   min-height: 100vh;
   color: var(--nb-text-hi);
@@ -18,53 +21,6 @@ body {
   line-height: 1.5;
   overflow-x: hidden;
 }
-
-/* --- Tombol --------------------------------------------------------------- */
-.nb-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--nb-space-8);
-  padding: 0.55rem 1rem;
-  border-radius: var(--nb-radius-button);
-  border: 1px solid var(--nb-glass-border);
-  background-color: var(--nb-glass-card);
-  color: var(--nb-text-hi);
-  font-family: var(--nb-font-body);
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.2;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform var(--nb-motion-press) ease, box-shadow var(--nb-motion-hover) ease,
-              background-color var(--nb-motion-hover) ease;
-}
-
-.nb-btn:hover { box-shadow: var(--nb-shadow-card); }
-.nb-btn:active { transform: scale(0.97); }
-
-.nb-btn--primary {
-  /* figma.figcraft Button/Buat Booking: solid #6C4BFF, r14, tinggi 44 */
-  border-color: transparent;
-  color: var(--nb-text-inverse);
-  background-image: none;
-  background-color: var(--nb-glow-violet);
-  min-height: 44px;
-  padding-inline: 20px;              /* figma Button: padding 0 20, gap 8 */
-  border-radius: 14px;
-  box-shadow: var(--nb-shadow-glow);
-}
-
-.nb-btn--ghost { background-color: transparent; }
-
-.nb-btn:disabled,
-.nb-btn[aria-disabled="true"] {
-  opacity: 0.45;
-  cursor: not-allowed;
-  box-shadow: none;
-}
-
-.nb-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; }
 
 /* --- Badge status (pill kaca + titik warna) ------------------------------- */
 .nb-badge {
@@ -257,15 +213,6 @@ body {
 /* Sel member dengan badge jenis sewa (MemCol: 38px, gap 3, align center). */
 .nb-sel { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
 
-/* Tombol aksi baris tabel: BtnCheckOut 96x32, radius 10, label 12/600. */
-.nb-btn--aksi {
-  min-height: 32px;
-  padding: 0 12px;
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
 /* Kolom ID memakai warna tautan pada desain (#0284C7) */
 .nb-table tbody td:first-child.nb-mono { color: var(--nb-id); }
 
@@ -397,10 +344,6 @@ body {
 .nb-spread { display: flex; align-items: center; justify-content: space-between; gap: var(--nb-space-12); }
 .nb-hr { height: 1px; background-color: var(--nb-glass-border); border: 0; margin: 0; }
 
-.nb-pill-group { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--nb-radius-pill); border: 1px solid var(--nb-glass-border); background-color: var(--nb-glass-input); }
-.nb-pill-group > * { border: 1px solid transparent; background: transparent; color: var(--nb-text-mid); border-radius: var(--nb-radius-pill); padding: 0.3rem 0.7rem; font-size: 0.75rem; font-weight: 600; text-decoration: none; cursor: pointer; }
-.nb-pill-group > *.is-active { background-color: var(--nb-glass-card); color: var(--nb-text-hi); border-color: var(--nb-glass-border); }
-
 /* --- Fokus keyboard yang selalu terlihat --------------------------------- */
 a:focus-visible,
 button:focus-visible,
@@ -509,35 +452,6 @@ textarea:focus-visible,
   color: var(--nb-status-danger);
 }
 
-.nb-form-aksi {
-  display: flex;
-  align-items: center;
-  gap: var(--nb-space-8);
-  flex-wrap: wrap;
-  margin-top: var(--nb-space-24);
-  padding-top: var(--nb-space-16);
-  border-top: 1px solid var(--nb-glass-border);
-}
-
-/* --- Tabel: kolom aksi + rincian konfirmasi hapus ------------------------ */
-.nb-table td.nb-aksi,
-.nb-table th.nb-aksi { text-align: right; white-space: nowrap; }
-
-.nb-aksi__group { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
-
-.nb-btn--sm {
-  /* figma Button/Check-Out: r12, tinggi 34, padding 0 12, label 12/15 600 */
-  padding: 0 12px;
-  min-height: 34px;
-  font-family: var(--nb-font-body);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 15px;
-  border-radius: 12px;
-}
-.nb-btn--danger { border-color: transparent; color: var(--nb-text-inverse); background-color: var(--nb-status-danger); }
-.nb-btn--danger:hover { box-shadow: 0 2px 12px rgba(225, 29, 72, 0.25); }
-
 .nb-rincian {
   display: grid;
   grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
@@ -552,19 +466,7 @@ textarea:focus-visible,
 .nb-rincian__row {
   display: contents;
 }
-
-/* Tombol hapus permanen (figma Btn/Hapus: solid danger, r14, 44 px) */
-.nb-btn--danger-solid {
-  border-color: transparent;
-  background-color: var(--nb-status-danger);
-  color: var(--nb-text-inverse);
-}
-.nb-btn--danger-solid:hover {
-  box-shadow: 0 2px 12px rgba(225, 29, 72, 0.28);
-}
 .nb-rincian dd { margin: 0; color: var(--nb-text-hi); font-weight: 500; overflow-wrap: anywhere; }
-
-.nb-panel__head-aksi { display: flex; align-items: center; gap: var(--nb-space-8); }
 
 /* --- Ikon kecil di kepala kartu KPI (figma: Icon/gamepad 18x18) ---------- */
 .nb-kpi__icon {
@@ -751,13 +653,6 @@ textarea:focus-visible,
   color: var(--nb-text-mid);
 }
 
-.nb-masuk__masuk {
-  width: 100%;
-  min-height: 48px;                  /* figma Btn/Masuk: 496x48 r16 */
-  justify-content: center;
-  border-radius: var(--nb-radius-button);
-}
-
 .nb-masuk__catatan {
   margin: 0;
   padding: 9px 14px;                 /* figma HelperNote 496x36 (r12, border 1px) */
@@ -768,61 +663,6 @@ textarea:focus-visible,
   line-height: 16px;
   color: var(--nb-text-mid);
 }
-
-/* --- Segmented control (Jenis Sewa / Pilih Peran) ------------------------ */
-.nb-seg {
-  display: flex;
-  gap: 6px;                          /* figma Segmented/JenisSewa: p5 gap6 */
-  padding: 5px;
-  border-radius: var(--nb-radius-button);
-  border: 1px solid var(--nb-glass-border);
-  background-color: var(--nb-glass-input);
-}
-
-.nb-seg > a,
-.nb-seg > label,
-.nb-seg > button {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 38px;                  /* figma Seg/*: 38 */
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 0;
-  border-radius: var(--nb-radius-input);
-  background: transparent;
-  font-family: var(--nb-font-body);
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--nb-text-mid);
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background-color var(--nb-motion-hover) ease,
-    color var(--nb-motion-hover) ease;
-}
-
-.nb-seg > a:hover,
-.nb-seg > label:hover,
-.nb-seg > button:hover { color: var(--nb-text-hi); }
-
-.nb-seg > a.is-active,
-.nb-seg > label.is-active,
-.nb-seg > button.is-active {
-  background-color: var(--nb-glass-card);
-  color: var(--nb-text-hi);
-  box-shadow: var(--nb-shadow-card);
-}
-
-.nb-seg input[type="radio"] {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.nb-seg > label { position: relative; }
 
 /* --- Teks bantu kecil ---------------------------------------------------- */
 .nb-caption {
@@ -906,8 +746,6 @@ textarea:focus-visible,
   color: var(--nb-text-mid);
 }
 
-.nb-sesi__aksi { align-self: flex-start; }
-
 .nb-unitt__angka {
   display: flex;
   gap: var(--nb-space-24);
@@ -955,8 +793,6 @@ textarea:focus-visible,
   font-size: 0.75rem;
   color: var(--nb-text-mid);
 }
-
-.nb-unitt__aksi { align-self: stretch; justify-content: center; }
 
 /* Panel Booking Terakhir: r28 p26 gap18 (figma Panel/BookingTerakhir) */
 .nb-panel--booking { padding: 26px; gap: 18px; }
@@ -1117,16 +953,6 @@ textarea:focus-visible,
   min-width: 0;
 }
 
-.nb-formstack__footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--nb-space-12);
-  margin-top: var(--nb-space-24);
-  padding-top: var(--nb-space-16);
-  border-top: 1px solid var(--nb-glass-border);
-}
-
 .nb-jadwal {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1225,15 +1051,6 @@ textarea:focus-visible,
   box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.16), var(--nb-shadow-card);
 }
 
-.nb-bookingcard__top,
-.nb-bookingcard__mid,
-.nb-bookingcard__bot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--nb-space-12);
-}
-
 .nb-bookingcard__mid { align-items: flex-end; }
 
 .nb-bookingcard__unit {
@@ -1261,14 +1078,6 @@ textarea:focus-visible,
   font-size: 1rem;
   color: var(--nb-text-hi);
 }
-
-.nb-bookingcard__bot {
-  justify-content: space-between;
-  padding-top: var(--nb-space-12);
-  border-top: 1px solid var(--nb-glass-border);
-}
-
-.nb-bookingcard__bot form { margin: 0; }
 
 .nb-drawer { padding: 28px; }        /* figma Drawer/DetailBooking: p28 */
 
@@ -1341,14 +1150,7 @@ textarea:focus-visible,
    Hasil ukur computed style (1440x1024) vs node desain:
      Header/TopBar   : y=28, tinggi 68  -> .nb-main--member { padding-top: 4px }
      jarak header    : 124 - 96 = 28   -> .nb-topbar { margin-bottom: 4px } + gap 24
-     Card/SesiAktif  : 780x392   -> .nb-mgrid--beranda > * { min-height: 392px }
-     Panel/BookingTerakhir : 1296x456
-     Panel/FormAjukanBooking & Panel/FormProfil : 876
-     Panel/PratinjauReadOnly : 876
-     Drawer/DetailBooking : 888
-     Card/IdentitySummary : 416x876
-   Tinggi panel di desain bersifat TETAP (frame 1024), sehingga min-height di
-   bawah ini yang menyamakan proporsi; isi tetap mengalir dari atas.
+     Card/SesiAktif  : 780x392   -> .nb-mgrid--beranda > * { min-height: 392px } isi tetap mengalir dari atas.
    ========================================================================== */
 
 .nb-main--member { padding-top: 4px; }
@@ -1381,8 +1183,6 @@ textarea:focus-visible,
   width: 100%;
 }
 
-.nb-formstack__footer { margin-top: auto; }
-
 .nb-panel--pratinjau { display: flex; flex-direction: column; }
 .nb-panel--pratinjau > .nb-formstack {
   display: flex;
@@ -1399,14 +1199,11 @@ textarea:focus-visible,
 /* --- M5 Profil: Card/IdentitySummary 416x876 --------------------------- */
 .nb-identitas { min-height: 876px; }
 .nb-identitas > .nb-formstack { display: flex; flex-direction: column; gap: 18px; }
-.nb-identitas .nb-btn,
-.nb-identitas form { margin-top: auto; }
 
-/* ============================================================================
-   PORTAL MEMBER — offset kolom sesuai frame Member/* pada figma.figcraft
-   Header/TopBar 1296x68 @ (120,28); blok konten pertama @ (120,124).
-   Shell grid memberi padding 24, jadi main diberi padding-top 4 (24+4=28)
-   dan jarak antar-blok 28 px (28+68+28 = 124).
+/* ----------------------------------------------------------------------------
+   PORTAL MEMBER — offset mockup (M1..M5)
+   Blok konten pertama @ (120,124). Shell grid memberi padding 24, jadi main
+   diberi padding-top 4 (24+4=28) dan jarak antar-blok 28 px (28+68+28 = 124).
    ========================================================================== */
 body.nb-portal-member .nb-main {
   padding-top: 4px;
@@ -1470,54 +1267,6 @@ body.nb-portal-member .nb-topbar {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--nb-text-mid);
-}
-
-/* ViewToggle 203x44 (figma ViewToggle: p4 gap4 r14) */
-.nb-viewtoggle {
-  display: inline-flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: var(--nb-radius-input);
-  border: 1px solid var(--nb-glass-border);
-  background-color: var(--nb-table-head);
-}
-
-.nb-viewtoggle > button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 36px;                   /* figma Toggle/Grid & Toggle/Table: 36 */
-  padding: 0 14px 0 12px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  font-family: var(--nb-font-body);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--nb-text-mid);
-  cursor: pointer;
-  transition:
-    background-color var(--nb-motion-hover) ease,
-    color var(--nb-motion-hover) ease,
-    transform var(--nb-motion-press) ease;
-}
-
-.nb-viewtoggle > button:hover { color: var(--nb-text-hi); }
-.nb-viewtoggle > button:active { transform: scale(0.97); }
-.nb-viewtoggle > button.is-active {
-  background-color: var(--nb-glass-card);
-  color: var(--nb-text-hi);
-  box-shadow: var(--nb-shadow-card);
-}
-.nb-viewtoggle svg {
-  width: 16px;
-  height: 16px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* Grid/BoothCards 1296 = 4 x 306 + 3 x 24 */
@@ -1641,8 +1390,6 @@ body.nb-portal-member .nb-topbar {
   color: var(--nb-text-hi);
 }
 .nb-booth__rate-unit { font-size: 0.75rem; font-weight: 400; color: var(--nb-text-mid); }
-
-.nb-booth__actions { display: flex; align-items: center; gap: 6px; }
 
 /* Footer/Legend 1296x64 */
 .nb-legend {
@@ -1831,16 +1578,6 @@ body.nb-portal-member .nb-topbar {
   min-height: 100vh;
 }
 
-.nb-cetak__bar {
-  width: 794px;
-  max-width: 100%;
-  margin: 0 auto 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .nb-paper__mark {
   width: 44px;
   height: 44px;
@@ -1950,12 +1687,9 @@ body.nb-portal-member .nb-topbar {
   .nb-paper__summary { background: #f4f7fc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
-/* ============================================================================
-   PORTAL MEMBER MOBILE — figma.figcraft Member/<halaman>/Mobile (390x844)
-   Sidebar/Member-MobileBar 342x68 @ (24,752) r36, 5 tab 44x44 r16,
-   ActivePill 44x44 r16; ScrollEdgeFade 390x128 @ y716;
-   Overlay/BottomSheet-DetailBooking-Mobile 390x600 r[32,32,0,0] p[14,24,28,24] g16.
-   Hanya aktif di <= 992 px; di layar lebar elemen ini disembunyikan.
+/* ----------------------------------------------------------------------------
+   PORTAL MEMBER MOBILE (<= 992 px) — bottom bar, scroll fade, bottom sheet.
+   Di layar lebar seluruh elemen ini disembunyikan.
    ========================================================================== */
 
 .nb-mobilebar,
