@@ -1,17 +1,25 @@
 /* ============================================================================
-   SIDEBAR MELAYANG (floating glass) — turunan acuan figma.figcraft
+   SIDEBAR MELAYANG (floating glass) — PEMILIK TUNGGAL geometri sidebar
    ----------------------------------------------------------------------------
-   Geometri acuan yang diukur dari figma.figcraft:
-     - `DS/06 Floating Glass Sidebar` -> Section/AdminSidebars (640x1232)
-     - `Admin/Dashboard/Sidebar-Expanded` -> Sidebar/Admin-Expanded
+   Acuan rasa visual: figma.figcraft
+     - `DS/06 Floating Glass Sidebar` -> Sidebar/Admin-Expanded
        248x976 @ (24,24), radius 36, fill #FFFFFFC7, backgroundBlur 24,
        dropShadow 0/8/24 + innerShadow 0/1/1, border #CBD5E199
      - Sidebar/Admin-Collapsed 72x976 (rail ikon)
-     - Konten mulai x=296 (expanded) dan x=120 (collapsed) = 24 + lebar + 24
+     - Konten mulai x=296 (terbuka) dan x=120 (rail) = 24 + lebar + 24
 
-   Nilai di bawah adalah keputusan sistem (bukan salinan 1:1): jarak 24 px,
-   radius 36 px, dan easing spring 320 ms dipakai supaya perpindahan state
-   terasa mulus. Dimuat SETELAH layout-v2.css di layer(components).
+   MEKANISME (keputusan sistem, bukan salinan 1:1)
+     - Desktop: keadaan dasar = RAIL 72 px. Kursor masuk ke area sidebar atau
+       fokus keyboard -> kapsul melebar ke 248 px MELAYANG di atas konten.
+       Konten TIDAK bergeser (--nb-sidebar-w tetap 88 px), jadi tidak ada
+       reflow maupun kedip saat hover.
+     - Tombol topbar "pin" menahan kapsul terbuka (body.sidebar-pinned) dan
+       menggeser konten ke 264 px. Preferensi disimpan di localStorage.
+     - Mobile (<= 992 px): drawer + scrim, dikendalikan body.sidebar-open.
+
+   ATURAN KEPEMILIKAN: berkas ini satu-satunya pemilik aturan sidebar. Jangan
+   menaruh .nb-sidebar/.nb-nav/.nb-brand-copy di layout-v2.css — dua pemilik
+   membuat cascade saling menimpa dan hover-expand pernah mati diam-diam.
    ========================================================================== */
 
 :root {
@@ -21,7 +29,7 @@
   --nb-float-r: 36px;
   --nb-float-glass: rgba(255, 255, 255, 0.78);
   --nb-float-glass-dark: rgba(17, 20, 44, 0.74);
-  /* Latar kaki sidebar: pekat supaya teks nav di atasnya tidak tembus isi gulir. */
+  /* Latar kaki sidebar: pekat supaya nav di atasnya tidak tembus isi gulir. */
   --nb-float-foot-bg: rgba(255, 255, 255, 0.94);
   --nb-float-foot-bg-dark: rgba(17, 20, 44, 0.94);
   --nb-float-border: rgba(203, 213, 225, 0.65);
@@ -34,31 +42,32 @@
   --nb-float-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --nb-float-dur: 320ms;
 
-  /* Offset konten: 24 (gap) + 248 (lebar) + 24 (gap) - 32 (gutter .nb-main) */
-  --nb-sidebar-w: 264px;
-}
-
-/* Rail diciutkan: 24 + 72 + 24 - 32 = 88 px offset konten. */
-body.sidebar-collapsed {
+  /* Offset konten keadaan dasar (rail): 24 (gap) + 72 (rail) + 24 (gap)
+     - 32 (gutter .nb-main) = 88 px. */
   --nb-sidebar-w: 88px;
 }
+
+/* Konten digeser hanya saat sidebar DIPIN, bukan saat hover. */
+body.sidebar-pinned { --nb-sidebar-w: 264px; }
 
 /* ------------------------------------------------------- kapsul melayang --- */
 body .nb-sidebar {
   position: fixed;
-  inset: var(--nb-float-gap) auto auto var(--nb-float-gap);
   top: var(--nb-float-gap);
   left: var(--nb-float-gap);
-  width: var(--nb-float-w);
+  width: var(--nb-float-rail);
   height: calc(100vh - (var(--nb-float-gap) * 2));
   height: calc(100dvh - (var(--nb-float-gap) * 2));
-  padding: 20px 16px;
+  padding: 20px 10px;
   border-radius: var(--nb-float-r);
   border: 1px solid var(--nb-float-border);
   background-color: var(--nb-float-glass);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
   backdrop-filter: blur(24px) saturate(150%);
   box-shadow: var(--nb-float-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: none;
@@ -67,65 +76,119 @@ body .nb-sidebar {
   transition:
     width var(--nb-float-dur) var(--nb-float-ease),
     padding var(--nb-float-dur) var(--nb-float-ease),
-    background-color 200ms ease,
-    box-shadow 200ms ease;
+    box-shadow 200ms ease,
+    background-color 200ms ease;
   z-index: 1030;
 }
 
 body .nb-sidebar::-webkit-scrollbar { width: 0; height: 0; }
 
-/* Hover TIDAK melebarkan sidebar (mekanisme mockup sudah dibuang), tetapi
-   aturan hover lama di layout-v2 masih ada dan spesifisitasnya lebih tinggi —
-   karena itu dinetralkan di sini. */
-body .nb-sidebar:hover,
-body .nb-sidebar:focus-within {
-  position: fixed;
-  inset: var(--nb-float-gap) auto auto var(--nb-float-gap);
-  left: var(--nb-float-gap);
-  top: var(--nb-float-gap);
-  width: var(--nb-float-w);
-  box-shadow: var(--nb-float-shadow);
-  z-index: 1030;
-}
-
-body.sidebar-collapsed .nb-sidebar:hover,
-body.sidebar-collapsed .nb-sidebar:focus-within {
-  width: var(--nb-float-rail);
-}
-
-/* --------------------------------------------------------------- merek --- */
+/* ------------------------------------------------- merek & kelompok menu --- */
 body .nb-sidebar__brand {
-  padding: 2px 8px 16px;
+  display: flex;
+  align-items: center;
   gap: 12px;
+  min-height: 48px;
+  min-width: 0;
+  justify-content: center;
+  padding: 6px 0 16px;
+}
+
+body .nb-brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+body .nb-brand-copy strong {
+  font-family: var(--nb-font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body .nb-brand-copy span {
+  font-size: 0.72rem;
+  line-height: 1.25;
+  color: var(--nb-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 body .nb-sidebar__section {
+  display: block;
   margin: 14px 0 6px;
   padding: 0 10px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--nb-text-muted);
   transition: opacity 180ms ease;
 }
 
 /* --------------------------------------------------------- tautan navigasi --- */
-body .nb-nav { gap: 3px; }
+body .nb-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body .nb-sidebar__section + .nb-nav { margin-top: 0; }
 
 body .nb-nav__link {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
   min-height: 42px;
+  padding: 0;
+  border: 0;
   border-radius: 12px;
+  background: transparent;
+  color: var(--nb-text-mid);
+  font-family: var(--nb-font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
   transition:
-    background-color 160ms ease,
-    color 160ms ease,
+    background-color 150ms ease,
+    color 150ms ease,
     transform 200ms var(--nb-float-ease);
 }
 
-body .nb-nav__link:hover { transform: translateX(2px); }
-body.sidebar-collapsed .nb-nav__link:hover { transform: none; }
+body .nb-nav__link:hover {
+  background-color: var(--nb-surface-2);
+  color: var(--nb-text-hi);
+}
 
-/* Penanda aktif: bilah tipis di tepi kiri, bukan bayangan tebal. */
+body .nb-nav__link.is-active {
+  background-color: var(--nb-accent-soft);
+  color: var(--nb-accent-ink);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+/* Penanda aktif: bilah tipis di tepi kiri, bukan blok warna penuh. */
 body .nb-nav__link.is-active::before {
   content: "";
   position: absolute;
-  left: 2px;
+  left: 1px;
   top: 50%;
   width: 3px;
   height: 18px;
@@ -134,31 +197,43 @@ body .nb-nav__link.is-active::before {
   transform: translateY(-50%);
 }
 
-body .nb-nav__link.is-active { box-shadow: none; }
-
-body.sidebar-collapsed .nb-nav__link.is-active::before { left: 1px; }
-
-/* Label masuk dengan lembut saat sidebar dibuka kembali. */
-@keyframes nb-label-masuk {
-  from { opacity: 0; transform: translateX(-6px); }
-  to   { opacity: 1; transform: translateX(0); }
+body .nb-nav__icon {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
 }
 
-body:not(.sidebar-collapsed) .nb-nav__label,
-body:not(.sidebar-collapsed) .nb-brand-copy {
-  animation: nb-label-masuk 300ms var(--nb-float-ease) both;
+body .nb-nav__icon svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body .nb-nav__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Kaki sidebar (Cetak / Ganti Peran / Tema) harus SELALU terjangkau.
    Sidebar adalah flex-column dengan overflow-y:auto; margin-top:auto saja tidak
    cukup saat isi lebih tinggi dari viewport (audit 700px: footTerlihat=false).
-   Sticky + latar solid membuat kaki menempel di bawah saat konten digulir. */
+   Sticky + latar pekat membuat kaki menempel di bawah saat konten digulir. */
 body .nb-sidebar__foot {
   position: sticky;
   bottom: -20px;              /* menutup padding bawah sidebar */
   margin-top: auto;
-  padding: 12px 0 20px;
+  display: flex;
+  flex-direction: column;
   gap: 3px;
+  padding: 12px 0 20px;
   border-top: 1px solid var(--nb-float-border);
   background-color: var(--nb-float-foot-bg);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
@@ -166,25 +241,83 @@ body .nb-sidebar__foot {
   z-index: 2;
 }
 
+body .nb-sidebar__divider { display: none; }
+
 html[data-theme="dark"] body .nb-sidebar__foot {
   background-color: var(--nb-float-foot-bg-dark);
   border-top-color: rgba(255, 255, 255, 0.10);
 }
 
-/* ------------------------------------------------------------ state rail --- */
-body.sidebar-collapsed .nb-sidebar {
-  width: var(--nb-float-rail);
-  padding: 20px 10px;
+/* Label masuk dengan lembut saat kapsul melebar. */
+@keyframes nb-label-masuk {
+  from { opacity: 0; transform: translateX(-6px); }
+  to   { opacity: 1; transform: translateX(0); }
 }
 
-body.sidebar-collapsed .nb-nav__link {
-  min-height: 42px;
-  border-radius: 12px;
+/* ============================ DESKTOP: RAIL + HOVER ========================= */
+@media (min-width: 993px) {
+
+  /* --- keadaan dasar: RAIL (ikon saja) --- */
+  body .nb-sidebar .nb-brand-copy,
+  body .nb-sidebar .nb-sidebar__section,
+  body .nb-sidebar .nb-nav__label { display: none; }
+
+  /* --- TERBUKA: dipin ATAU hover/fokus. Melayang di atas konten (z naik),
+         lebar konten tidak berubah sehingga tidak ada reflow. --- */
+  body.sidebar-pinned .nb-sidebar,
+  body .nb-sidebar:hover,
+  body .nb-sidebar:focus-within {
+    width: var(--nb-float-w);
+    padding: 20px 16px;
+    z-index: 1045;               /* di atas topbar (900) & konten */
+    box-shadow: var(--nb-float-shadow);
+  }
+
+  body.sidebar-pinned .nb-sidebar .nb-brand-copy,
+  body.sidebar-pinned .nb-sidebar .nb-sidebar__section,
+  body.sidebar-pinned .nb-sidebar .nb-nav__label,
+  body .nb-sidebar:hover .nb-brand-copy,
+  body .nb-sidebar:hover .nb-sidebar__section,
+  body .nb-sidebar:hover .nb-nav__label,
+  body .nb-sidebar:focus-within .nb-brand-copy,
+  body .nb-sidebar:focus-within .nb-sidebar__section,
+  body .nb-sidebar:focus-within .nb-nav__label {
+    display: revert;
+    animation: nb-label-masuk 300ms var(--nb-float-ease) both;
+  }
+
+  body.sidebar-pinned .nb-sidebar .nb-sidebar__brand,
+  body .nb-sidebar:hover .nb-sidebar__brand,
+  body .nb-sidebar:focus-within .nb-sidebar__brand {
+    justify-content: flex-start;
+    padding: 2px 8px 16px;
+  }
+
+  body.sidebar-pinned .nb-sidebar .nb-nav__link,
+  body .nb-sidebar:hover .nb-nav__link,
+  body .nb-sidebar:focus-within .nb-nav__link {
+    justify-content: flex-start;
+    padding: 0 10px;
+  }
+
+  body.sidebar-pinned .nb-sidebar .nb-monogram,
+  body .nb-sidebar:hover .nb-monogram,
+  body .nb-sidebar:focus-within .nb-monogram { margin-inline: 0; }
+
+  /* Saat rail: ikon terpusat. */
+  body .nb-sidebar .nb-monogram { margin-inline: auto; }
+
+  body .nb-nav__link:hover { transform: translateX(2px); }
+  body .nb-sidebar:not(:hover):not(:focus-within) .nb-nav__link:hover { transform: none; }
+
+  html[data-theme="dark"] body.sidebar-pinned .nb-sidebar,
+  html[data-theme="dark"] body .nb-sidebar:hover,
+  html[data-theme="dark"] body .nb-sidebar:focus-within {
+    box-shadow: var(--nb-float-shadow-dark);
+  }
 }
 
-body.sidebar-collapsed .nb-monogram { margin-inline: auto; }
-
-/* -------------------------------------------------------------- topbar --- */
+/* ------------------------------------------------------------------ topbar --- */
 /* Topbar ikut mengambang supaya bahasa visual halaman konsisten. */
 body .nb-topbar {
   position: sticky;
@@ -211,15 +344,11 @@ html[data-theme="dark"] body .nb-topbar {
   box-shadow: var(--nb-float-shadow-dark);
 }
 
-html[data-theme="dark"] body .nb-sidebar:hover,
-html[data-theme="dark"] body .nb-sidebar:focus-within {
-  box-shadow: var(--nb-float-shadow-dark);
-}
-
 /* ------------------------------------------------------------ responsif --- */
 @media (max-width: 992px) {
+  body { --nb-sidebar-w: 0px; }
+
   body .nb-sidebar {
-    inset: 12px auto auto 12px;
     top: 12px;
     left: 12px;
     width: min(280px, calc(100vw - 56px));
@@ -232,21 +361,24 @@ html[data-theme="dark"] body .nb-sidebar:focus-within {
     z-index: 1040;
   }
 
-  body .nb-sidebar:hover,
-  body .nb-sidebar:focus-within {
-    inset: 12px auto auto 12px;
-    left: 12px;
-    top: 12px;
-    width: min(280px, calc(100vw - 56px));
+  /* Drawer mobile selalu menampilkan label, tidak ikut mekanisme hover. */
+  body .nb-sidebar .nb-brand-copy,
+  body .nb-sidebar .nb-sidebar__section,
+  body .nb-sidebar .nb-nav__label { display: revert; }
+
+  body .nb-sidebar .nb-sidebar__brand {
+    justify-content: flex-start;
+    padding: 2px 8px 16px;
   }
 
-  body.sidebar-open .nb-sidebar,
-  body.sidebar-open .nb-sidebar:hover,
-  body.sidebar-open .nb-sidebar:focus-within {
-    transform: translateX(0);
+  body .nb-sidebar .nb-nav__link {
+    justify-content: flex-start;
+    padding: 0 10px;
   }
 
-  body.sidebar-collapsed { --nb-sidebar-w: 0px; }
+  body .nb-sidebar .nb-monogram { margin-inline: 0; }
+
+  body.sidebar-open .nb-sidebar { transform: translateX(0); }
 
   body .nb-topbar {
     top: 8px;
@@ -302,5 +434,5 @@ html[data-theme="dark"] body .nb-sidebar:focus-within {
     animation: none !important;
   }
   body .nb-nav__link:hover { transform: none; }
-  body .nb-sidebar::after { animation: none !important; }
+  body.sidebar-open::after { animation: none !important; }
 }

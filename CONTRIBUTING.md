@@ -289,39 +289,60 @@ Aturan yang mengikat lapisan ini:
 
 #### Sidebar melayang (`frontend/src/styles/sidebar-floating.css`)
 
-Lapisan ketiga setelah `layout-v2.css`. Mengubah sidebar dari bilah menempel tepi menjadi
-**kapsul kaca melayang**; dimuat terakhir supaya menang atas aturan sidebar v2.
+Lapisan ketiga setelah `layout-v2.css`; **satu-satunya pemilik** aturan
+`.nb-sidebar` / `.nb-nav` / `.nb-brand-copy` / `.nb-monogram` / `.nb-main`. Aturan sidebar di
+`components.css` dan `layout-v2.css` sudah dihapus — dua pemilik pernah membuat
+hover-expand mati diam-diam karena cascade saling menimpa.
 
-Geometri acuan yang diukur dari `figma.figcraft`:
-`Admin/Dashboard/Sidebar-Expanded` → `Sidebar/Admin-Expanded` **248×976 @ (24,24)**, radius
-**36**, fill `#FFFFFFC7`, backgroundBlur 24, dropShadow `0/8/24`, innerShadow `0/1/1`,
-border `#CBD5E199`; varian `Sidebar/Admin-Collapsed` **72×976**; konten mulai **x=296**
-(expanded) dan **x=120** (collapsed) = 24 + lebar + 24.
+Mekanisme yang berlaku (keputusan sistem, bukan salinan mockup):
 
-Aturan yang mengikat:
-
-- **Jangan menghidupkan kembali hover-expand.** Mekanisme mockup itu sudah dibuang: lebar
-  hanya berubah lewat `body.sidebar-collapsed` (tombol `data-aksi="sidebar"` + `localStorage`).
-  Aturan `:hover`/`:focus-within` di lapisan ini **wajib tetap ada** — fungsinya menetralkan
-  aturan hover lama di `layout-v2.css` yang spesifisitasnya lebih tinggi.
-- **Offset konten dihitung, bukan ditebak:** `--nb-sidebar-w: 264px` (24+248+24−32 gutter) dan
-  `--nb-sidebar-w: 88px` saat collapsed. Mengubah `--nb-float-gap`/`--nb-float-w` **wajib**
-  disertai penyesuaian kedua nilai ini, kalau tidak konten akan bertumpuk atau menyisakan celah.
-- **`backdrop-filter` kembali dipakai di lapisan ini** (kaca 0.78 alpha). Konsekuensinya
-  kontras **wajib diukur dengan komposit alpha seluruh ancestor**, bukan warna elemen; ambang
-  tetap >= 4.5:1. Jangan menaikkan alpha tanpa mengulang audit.
-- **Topbar ikut mengambang** (radius 20, glass 0.78, sticky `top: 24px`) supaya bahasa visual
-  konsisten. Topbar tetap `display: none` saat `@media print`.
-- **Kaki sidebar `position: sticky` + latar `--nb-float-foot-bg` (0.94).** Di viewport pendek
-  (mis. 700 px) daftar nav dapat di-scroll, tetapi Cetak / Ganti Peran / Tema harus selalu
-  terlihat. Jangan menghapus `sticky` atau latarnya — tanpa latar, teks nav menembus tombol.
-- **Mobile (`<= 992px`): drawer + tirai.** `body.sidebar-open` memunculkan sidebar
-  (`translateX(0)`) dan `body.sidebar-open::after` menjadi scrim `rgba(15,23,42,.42)` +
-  blur 3 px. Penutupan lewat klik di luar ditangani `app.js`; jangan menambah handler kedua.
+- **Desktop (`>= 993px`) keadaan dasar = RAIL 72 px.** Kursor masuk area sidebar atau fokus
+  keyboard (`:hover` / `:focus-within`) langsung melebarkan kapsul ke **248 px** secara
+  melayang (`position: fixed`, `z-index` 1030 → 1045) dengan Spring `320 ms
+  cubic-bezier(.22,1,.36,1)`. Kursor keluar → kembali ke rail.
+- **Konten TIDAK bergeser saat hover.** `--nb-sidebar-w` tetap **88 px** (24 + 72 + 24 − 32
+  gutter) di keadaan rail, sehingga kapsul 248 px mengambang di atas konten tanpa reflow.
+  Ini alasan hover-expand tidak lagi terasa "kedip" seperti versi mockup.
+- **Tombol topbar `data-aksi="sidebar"` = PIN, bukan collapse.** Saat dipin,
+  `body.sidebar-pinned` menahan kapsul 248 px **dan** menggeser konten ke **264 px**
+  (24 + 248 + 24 − 32). Preferensi disimpan di `localStorage["nb-sidebar-pinned"]` dan
+  dipulihkan hanya pada layar `>= 993px`.
+- **Mobile (`<= 992px`) = drawer + tirai.** `body.sidebar-open` memunculkan sidebar
+  (`translateX(0)`, `--nb-sidebar-w: 0`) dan `body.sidebar-open::after` menjadi scrim
+  `rgba(15,23,42,.42)` + blur 3 px. Klik di luar menutup; handler-nya **hanya** di `app.js`
+  (delegasi klik global) — jangan menambah handler kedua.
+- **Label, judul kelompok, dan merek memakai `display: revert` + `animation: nb-label-masuk`
+  saat kapsul terbuka.** Jangan diganti `display: none`/`block` pada selector terbuka:
+  transisi label butuh keadaan `revert` agar tetap bisa dianimasikan.
+- **Kaki sidebar `position: sticky` + latar `--nb-float-foot-bg` (0.94).** Pada viewport
+  pendek (mis. 700 px) daftar nav boleh di-scroll, tetapi Cetak / Ganti Peran / Tema harus
+  selalu terlihat. Menghapus `sticky` atau latarnya membuat tombol tertutup isi gulir.
+- **Offset dihitung, bukan ditebak:** mengubah `--nb-float-gap` / `--nb-float-w` /
+  `--nb-float-rail` **wajib** disertai penyesuaian `--nb-sidebar-w` (88 rail / 264 pinned),
+  kalau tidak konten bertumpuk atau menyisakan celah.
+- **`backdrop-filter` dipakai kembali di lapisan ini** (kaca alpha 0.78). Kontras **wajib**
+  diukur dengan komposit alpha seluruh ancestor, ambang tetap >= 4.5:1.
+- **Topbar ikut mengambang** (radius 20, glass 0.78, sticky `top: 24px`) agar bahasa visual
+  konsisten, dan tetap `display: none` saat `@media print`.
 - **`prefers-reduced-motion` mematikan seluruh transisi/animasi lapisan ini** (termasuk
-  `nb-label-masuk` dan scrim), bukan hanya mempercepatnya.
+  `nb-label-masuk` dan scrim), bukan sekadar mempercepatnya.
 - **Halaman cetak tidak boleh terkena lapisan ini**: `@media print` menyembunyikan sidebar
   dan topbar serta mengembalikan `margin/padding` `.nb-main` ke 0.
+
+Kontrak JS (`frontend/assets/js/app.js`) yang mengikat lapisan ini: atribut `data-aksi`
+(`tema`/`cetak`/`sidebar`) plus `data-batas`, `data-cari`, `data-bilik-toggle`,
+`data-tab-unit`, `data-filter-tipe`, `data-jaminan-jenis`, `data-jaminan-field`,
+`data-tambah-durasi`, `data-sheet-buka`/`data-sheet-tutup`, `data-tab-booking`,
+`data-toast`/`data-toast-tutup`. Kelas CSS **bukan** kontrak JS.
+
+#### Gate kualitas frontend (ESLint + Stylelint)
+
+`frontend/package.json` menyediakan `npm run lint:js`, `npm run lint:css`, `npm run lint`
+(keduanya), dan `npm run verify` (`lint` + `build`). Aturan yang diaktifkan sengaja dipilih
+untuk menangkap **bug nyata** (`no-undef`, `no-unused-vars`, `eqeqeq`, `no-var`,
+`prefer-const`, properti CSS tak dikenal, unit tak dikenal) — aturan kosmetik dimatikan
+dengan alasan tertulis di `eslint.config.js` / `stylelint.config.js`. Perubahan pada
+`frontend/` **wajib** lulus `npm run verify` sebelum commit.
 
 ### 4.4 Bahasa dan Gaya Komunikasi
 
@@ -541,3 +562,4 @@ jangan dibuat.
 | 2026-12-07 | Tambah lapisan mobile Portal Member (Bottom Bar 342x68 r36 + ScrollEdgeFade 128 + Bottom Sheet 390x600 r32 dengan Spring 350 ms), perbaiki bug sheet tertutup yang menelan klik (`pointer-events: none` + `visibility: hidden`), pisahkan tombol Rincian desktop/mobile, dan hidupkan handler JS toggle jaminan + chip +12/+24 jam |
 | 2026-12-07 | Samakan aturan unit `Tersedia` pada dropdown form (Admin & Member) dan filter status Grid Bilik (`data-tab-unit`); perbaiki handler JS yang membaca atribut berbeda dari template |
 | 2026-12-07 | **Perombakan tampilan v2**: `figma.figcraft` turun status menjadi acuan rasa visual (bukan target 1:1). Tambah `layout-v2.css` (sidebar tetap 264 px + rail 76 px, topbar sticky, panel/kartu bersistem, tabel sticky-header), token permukaan & kontras baru, badge tinta/latar solid, dan audit kontras 0 pelanggaran AA di semua halaman termasuk mode gelap |
+| 2026-12-07 | **Sidebar melayang ber-hover**: default rail 72 px, hover/fokus melebarkan kapsul ke 248 px melayang (Spring 320 ms) tanpa reflow konten; tombol topbar menjadi *pin* (`body.sidebar-pinned` → konten 264 px, `localStorage`). Kepemilikan aturan sidebar disatukan ke `sidebar-floating.css` (aturan sidebar di `components.css`/`layout-v2.css` dihapus), `app.js` ditulis ulang ES2015+, dan gate kualitas baru ESLint + Stylelint (`npm run verify`) |
