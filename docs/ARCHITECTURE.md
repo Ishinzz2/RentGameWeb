@@ -102,8 +102,8 @@ terakhir ditambahkan saat perombakan v2 dan penggantian mekanisme sidebar.
 | `tokens.css` | 267 | Semua token `--nb-*`: warna, permukaan, border, badge, skala kontrol, motion |
 | `glass.css` | 114 | Material kaca + fallback (`@supports`, `prefers-reduced-transparency`) |
 | `components.css` | 1.962 | Badge, tabel, panel, kartu, drawer, cetak A4 — **tanpa** aturan sidebar/tombol |
-| `layout-v2.css` | 1.055 | Permukaan v2, KPI, tabel, kerangka halaman, panel detail transaksi, filter |
-| `sidebar-floating.css` | 314 | **Pemilik tunggal** `.nb-sidebar` / `.nb-nav` / `.nb-brand-copy` / `.nb-main` (statis 264 px) |
+| `layout-v2.css` | 1.074 | Permukaan v2, KPI, tabel, kerangka halaman, panel detail transaksi, filter |
+| `sidebar-floating.css` | 317 | **Pemilik tunggal** `.nb-sidebar` / `.nb-nav` / `.nb-brand-copy` / `.nb-main` (statis 248 px, konten 276 px) |
 | `controls.css` | 484 | **Pemilik tunggal** geometri `.nb-btn` / chip (+ varian VIP emas) / segmented / `.nb-icon-btn` |
 | `animasi.css` | 316 | Keyframes + `prefers-reduced-motion` |
 | `fonts.css` | 29 | `@font-face` lokal (Outfit, Instrument Sans, JetBrains Mono) |
