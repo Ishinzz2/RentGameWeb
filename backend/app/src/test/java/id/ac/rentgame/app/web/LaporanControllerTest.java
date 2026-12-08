@@ -11,6 +11,7 @@ import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -42,7 +43,7 @@ class LaporanControllerTest {
     @BeforeEach
     void siapkan() {
         service = mock(LaporanService.class);
-        when(service.pendapatan()).thenReturn(new RingkasanPendapatan());
+        when(service.pendapatan(org.mockito.ArgumentMatchers.any())).thenReturn(new RingkasanPendapatan());
         when(service.inventaris()).thenReturn(List.of());
         when(service.game()).thenReturn(List.of());
 

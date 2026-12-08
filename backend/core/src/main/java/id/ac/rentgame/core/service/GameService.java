@@ -10,14 +10,21 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Operasi tulis Data Master Katalog Game.
+ * Data Master Katalog Game + filter katalog (A4).
  *
  * Constraint UNIQUE(id_unit, judul_game) dijaga di sini agar pengguna melihat
  * pesan jelas ("judul sudah terdaftar pada unit tersebut") alih-alih error
  * duplikat dari MySQL.
+ *
+ * FILTER (bukan SORT): lima kriteria yang diminta desain — idGame, unit, judul,
+ * genre, rating usia. Semua bersifat "mengandung" (contains) dan tidak peka
+ * huruf besar/kecil; nilai kosong berarti kriteria tersebut tidak dipakai.
+ * Penyaringan dilakukan atas hasil query nyata, jadi tidak ada data karangan.
  */
 @Service
 public class GameService {
@@ -32,6 +39,34 @@ public class GameService {
 
     @Transactional(readOnly = true)
     public List<KatalogGame> semua() { return gameRepo.findAllByOrderByIdGameAsc(); }
+
+    /** Filter katalog: idGame, unit, judul, genre, rating (semua opsional). */
+    @Transactional(readOnly = true)
+    public List<KatalogGame> cari(String idGame, String idUnit, String judul, String genre, String rating) {
+        String fId = kunci(idGame);
+        String fUnit = kunci(idUnit);
+        String fJudul = kunci(judul);
+        String fGenre = kunci(genre);
+        String fRating = kunci(rating);
+
+        if (fId.isEmpty() && fUnit.isEmpty() && fJudul.isEmpty() && fGenre.isEmpty() && fRating.isEmpty()) {
+            return semua();
+        }
+
+        List<KatalogGame> hasil = new ArrayList<>();
+        for (KatalogGame g : semua()) {
+            if (!fId.isEmpty() && !mengandung(g.getIdGame(), fId)) continue;
+            if (!fUnit.isEmpty() && !mengandung(g.getUnit() == null ? null : g.getUnit().getIdUnit(), fUnit)) continue;
+            if (!fJudul.isEmpty() && !mengandung(g.getJudulGame(), fJudul)) continue;
+            if (!fGenre.isEmpty() && !mengandung(g.getGenre(), fGenre)) continue;
+            if (!fRating.isEmpty() && !mengandung(g.getRatingUsia(), fRating)) continue;
+            hasil.add(g);
+        }
+        return hasil;
+    }
+
+    @Transactional(readOnly = true)
+    public List<UnitKonsol> pilihanUnit() { return unitRepo.findAllByOrderByIdUnitAsc(); }
 
     @Transactional(readOnly = true)
     public FormGame formUbah(String id) {
@@ -92,6 +127,14 @@ public class GameService {
         } catch (DataIntegrityViolationException e) {
             throw new AturanBisnisException("Game " + id + " masih dipakai data lain sehingga tidak dapat dihapus.");
         }
+    }
+
+    private static String kunci(String nilai) {
+        return nilai == null ? "" : nilai.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private static boolean mengandung(String nilai, String kunci) {
+        return nilai != null && nilai.toLowerCase(Locale.ROOT).contains(kunci);
     }
 
     private static String rapikan(String nilai) {

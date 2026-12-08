@@ -4,6 +4,7 @@ import id.ac.rentgame.core.domain.BookingSesi;
 import id.ac.rentgame.core.domain.PerpanjanganSewa;
 import id.ac.rentgame.core.repository.BookingSesiRepository;
 import id.ac.rentgame.core.repository.PerpanjanganSewaRepository;
+import id.ac.rentgame.core.support.AturanBisnisException;
 import id.ac.rentgame.core.support.Konstanta;
 import id.ac.rentgame.core.support.Perhitungan;
 import org.springframework.stereotype.Service;
@@ -44,6 +45,17 @@ public class BookingService {
         return lengkapi(bookingRepo.findByStatus(status));
     }
 
+    /**
+     * Satu booking lengkap dengan nilai turunan — dipakai halaman
+     * Detail Transaksi (A5 Panel/BookingDetail).
+     */
+    public BookingSesi detail(String idBooking) {
+        BookingSesi b = bookingRepo.cariLengkap(idBooking)
+                .orElseThrow(() -> new AturanBisnisException("Booking " + idBooking + " tidak ditemukan."));
+        lengkapiSatu(b, perpanjanganRepo.findByBooking_IdBooking(idBooking), LocalDateTime.now());
+        return b;
+    }
+
     public long jumlahSemua() { return bookingRepo.count(); }
 
     public long jumlahBerjalan() { return bookingRepo.countByStatusBooking(Konstanta.STATUS_BERJALAN); }
@@ -77,18 +89,21 @@ public class BookingService {
         List<BookingSesi> hasil = new ArrayList<>(daftar.size());
         LocalDateTime sekarang = LocalDateTime.now();
         for (BookingSesi b : daftar) {
-            List<PerpanjanganSewa> ext = peta.getOrDefault(b.getIdBooking(), List.of());
-            b.setJadwalSelesaiAwal(Perhitungan.jadwalSelesaiAwal(b));
-            b.setTotalPerpanjangan(Perhitungan.totalBiayaPerpanjangan(ext));
-            b.setTotalDurasiPerpanjangan(Perhitungan.totalDurasiPerpanjangan(ext));
-            b.setTotalTagihanSesi(Perhitungan.totalTagihan(b, ext));
-            if (b.getJadwalSelesaiAwal() != null) {
-                b.setBatasKembaliEfektif(b.getJadwalSelesaiAwal().plusHours(b.getTotalDurasiPerpanjangan()));
-                b.setSisaMenit(Duration.between(sekarang, b.getBatasKembaliEfektif()).toMinutes());
-            }
+            lengkapiSatu(b, peta.getOrDefault(b.getIdBooking(), List.of()), sekarang);
             hasil.add(b);
         }
         return hasil;
+    }
+
+    private void lengkapiSatu(BookingSesi b, List<PerpanjanganSewa> ext, LocalDateTime sekarang) {
+        b.setJadwalSelesaiAwal(Perhitungan.jadwalSelesaiAwal(b));
+        b.setTotalPerpanjangan(Perhitungan.totalBiayaPerpanjangan(ext));
+        b.setTotalDurasiPerpanjangan(Perhitungan.totalDurasiPerpanjangan(ext));
+        b.setTotalTagihanSesi(Perhitungan.totalTagihan(b, ext));
+        if (b.getJadwalSelesaiAwal() != null) {
+            b.setBatasKembaliEfektif(b.getJadwalSelesaiAwal().plusHours(b.getTotalDurasiPerpanjangan()));
+            b.setSisaMenit(Duration.between(sekarang, b.getBatasKembaliEfektif()).toMinutes());
+        }
     }
 
     private Map<String, List<PerpanjanganSewa>> petaPerpanjangan() {

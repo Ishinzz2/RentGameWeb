@@ -19,9 +19,12 @@ import java.util.List;
  * Operasi tulis Perpanjangan Sewa.
  *
  * batas_kembali_lama dan batas_kembali_baru adalah NILAI TURUNAN yang dihitung
- * di sini (tidak diinput pengguna), sesuai larangan prompt desain 0.2:
- *   batas lama = jadwal selesai awal + total durasi perpanjangan sebelumnya
- *   batas baru = batas lama + tambahan_durasi
+ * di sini (tidak diinput pengguna), sesuai larangan prompt desain 0.2.
+ *
+ * ID PERPANJANGAN (A7 v2): tidak lagi diketik kasir. Nilai dibuat otomatis
+ * berformat EXT-######## dari ID terbesar di database, lalu ditampilkan
+ * read-only pada form. Yang dipilih kasir hanya BOOKING yang sedang berjalan —
+ * yaitu penyewa yang benar-benar sedang menyewa.
  */
 @Service
 public class PerpanjanganService {
@@ -43,6 +46,24 @@ public class PerpanjanganService {
         return bookingRepo.findByStatus(Konstanta.STATUS_BERJALAN);
     }
 
+    /**
+     * ID perpanjangan berikutnya: EXT-######## (12 karakter, sesuai kolom).
+     * Berbasis ID terbesar di database, bukan penghitung di memori.
+     */
+    @Transactional(readOnly = true)
+    public String idPerpanjanganBaru() {
+        String terakhir = perpanjanganRepo.idTerakhir();
+        int nomor = 20260001;
+        if (terakhir != null && terakhir.length() > 4) {
+            try {
+                nomor = Integer.parseInt(terakhir.substring(4)) + 1;
+            } catch (NumberFormatException abaikan) {
+                nomor = 20260001;
+            }
+        }
+        return String.format("EXT-%08d", nomor);
+    }
+
     /** Batas kembali efektif saat ini (untuk pratinjau read-only di form). */
     @Transactional(readOnly = true)
     public LocalDateTime batasSekarang(String idBooking) {
@@ -57,9 +78,13 @@ public class PerpanjanganService {
     @Transactional
     public void simpan(FormPerpanjangan f) {
         String id = rapikan(f.getIdPerpanjangan());
-        if (id == null) throw new AturanBisnisException("ID perpanjangan wajib diisi.");
+        if (id == null) id = idPerpanjanganBaru();
         if (perpanjanganRepo.existsById(id)) {
-            throw new AturanBisnisException("ID perpanjangan " + id + " sudah dipakai. Gunakan ID lain.");
+            // Nilai kiriman form sudah terpakai (mis. dua tab terbuka): pakai ID berikutnya.
+            id = idPerpanjanganBaru();
+            if (perpanjanganRepo.existsById(id)) {
+                throw new AturanBisnisException("ID perpanjangan " + id + " sudah dipakai. Muat ulang form.");
+            }
         }
 
         BookingSesi b = bookingRepo.findById(f.getIdBooking())

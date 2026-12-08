@@ -5,11 +5,9 @@
 <div class="nb-mesh-bg" aria-hidden="true"></div>
 
 <!--
-  figma.figcraft Member/M0-PilihPeran/Desktop (1440x1024):
-  Card/PilihPeran 560x683 @ (440,168), r28, padding 32, gap 20.
-  Urutan isi: BrandTop 150, RoleSelector 86, Divider, Field/IDMember 88,
-  Field/NomorHPTerdaftar 88, Btn/Masuk 48 (r16), HelperNote 36 (r12).
-  Halaman ini BUKAN autentikasi: tidak ada kata sandi/OTP/pembayaran.
+  M0 Portal Member (acuan: figma.figcraft Member/M0-PilihPeran/Desktop).
+  v3: tanpa kredensial — member MEMILIH namanya dari daftar member terdaftar.
+  Tidak ada pencocokan nomor HP, kata sandi, atau OTP.
 -->
 <main class="nb-masuk">
   <form class="nb-masuk__kartu glass-panel" th:action="@{/member/masuk}" th:object="${form}" method="post" novalidate>
@@ -17,10 +15,9 @@
     <div class="nb-masuk__brand">
       <div class="nb-monogram" aria-hidden="true">NB</div>
       <strong>Neon Booth Rental</strong>
-      <span>Pilih peran untuk masuk. Member cukup masukkan ID Member &amp; Nomor HP terdaftar (tanpa kata sandi / OTP).</span>
+      <span>Pilih nama Anda pada daftar member. Tidak ada kata sandi / OTP pada versi ini.</span>
     </div>
 
-    <!-- figma RoleSelector 496x86: dua kartu peran 242x86, r18, gap 12 -->
     <div class="nb-peran" role="group" aria-label="Pilih peran">
       <a class="nb-peran__kartu" th:href="@{/}">
         <span class="nb-peran__ikon" aria-hidden="true">
@@ -39,19 +36,15 @@
     <span class="nb-divider-fade" aria-hidden="true"></span>
 
     <div class="nb-field">
-      <label for="idMember">ID Member <span class="nb-req">*</span></label>
-      <input id="idMember" type="text" th:field="*{idMember}" maxlength="10" autocomplete="off"
-             placeholder="MBR-001" th:classappend="${#fields.hasErrors('idMember')} ? 'is-invalid'">
-      <p class="nb-field__hint">Maks. 10 karakter (contoh: MBR-001)</p>
-      <p class="nb-field__err" th:if="${#fields.hasErrors('idMember')}" th:errors="*{idMember}">Wajib diisi.</p>
-    </div>
-
-    <div class="nb-field">
-      <label for="noHp">Nomor HP Terdaftar <span class="nb-req">*</span></label>
-      <input id="noHp" type="tel" th:field="*{noHp}" maxlength="15" autocomplete="off"
-             placeholder="0812xxxxxxx" th:classappend="${#fields.hasErrors('noHp')} ? 'is-invalid'">
-      <p class="nb-field__hint">Nomor HP yang tercatat pada data member Anda.</p>
-      <p class="nb-field__err" th:if="${#fields.hasErrors('noHp')}" th:errors="*{noHp}">Wajib diisi.</p>
+      <label for="idMember">Masuk sebagai <span class="nb-req">*</span></label>
+      <select id="idMember" th:field="*{idMember}" required
+              th:classappend="${#fields.hasErrors('idMember')} ? 'is-invalid'">
+        <option value="">— pilih nama member —</option>
+        <option th:each="m : ${pilihanMember}" th:value="${m.idMember}"
+                th:text="|${m.namaLengkap} · ${m.idMember} · ${m.noHp}|"></option>
+      </select>
+      <p class="nb-field__hint">Daftar ini berasal dari data member yang sudah didaftarkan kasir.</p>
+      <p class="nb-field__err" th:if="${#fields.hasErrors('idMember')}" th:errors="*{idMember}">Pilih member.</p>
     </div>
 
     <p class="nb-alert nb-alert--danger" th:if="${#fields.hasGlobalErrors()}">

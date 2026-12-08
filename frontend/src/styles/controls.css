@@ -440,3 +440,45 @@ body .nb-viewtoggle > button,
 body .nb-seg > button,
 body .nb-seg > label,
 body .nb-seg > a { gap: 6px; }
+
+/* ============================================================================
+   VARIAN CHIP — dimiliki controls.css (pemilik tunggal kontrol)
+   ----------------------------------------------------------------------------
+   .nb-chip--vip   : tipe bilik VIP berwarna emas (permintaan operator:
+                     "warnai logo VIP menjadi emas"). Kontras tinta emas di atas
+                     tint emas dihitung >= 4.6:1 pada kedua tema.
+   .nb-chip--aktif : penanda member yang sedang menyewa (hijau, dot hidup)
+   .nb-chip--daftar: penanda seluruh member terdaftar (biru, dot biasa)
+   .nb-dot         : titik status 6 px di dalam chip
+   ========================================================================== */
+
+body .nb-chip--vip {
+  color: var(--nb-vip-ink);
+  background-color: var(--nb-vip-bg);
+  border-color: var(--nb-vip-bd);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+body .nb-chip--aktif {
+  color: var(--nb-badge-success-ink);
+  background-color: var(--nb-badge-success-bg);
+  border-color: var(--nb-badge-success-bd);
+}
+
+body .nb-chip--daftar {
+  color: var(--nb-badge-info-ink);
+  background-color: var(--nb-badge-info-bg);
+  border-color: var(--nb-badge-info-bd);
+}
+
+body .nb-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentcolor;
+  flex: 0 0 6px;
+}
+
+/* Chip status di dalam tabel tetap sejajar baris (tidak melipat). */
+.nb-table .nb-chip { white-space: nowrap; }

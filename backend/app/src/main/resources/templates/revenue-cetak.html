@@ -2,18 +2,19 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/head :: head('Cetak Laporan Pendapatan')}"></head>
 <!--
-  figma.figcraft Admin/Laporan/Pendapatan-Cetak (794x1123, padding 48):
-    PrintBody  698 lebar, gap 12
-      Letterhead   698x88  (L: Brand 12 / Title 24 / Meta 12 — R: Tag 12 / Date 12)
-      SummaryBox   698x123 (padding 16, gap 10: Row4 666x38, Rule 666x1, GrandRow 666x30)
-      seksi tabel rekap jenis sewa & tipe bilik
+  Acuan: figma.figcraft Proto/A8 Cetak Pendapatan (794x1123, padding 48).
+    PrintBody 698, gap 12
+      Letterhead  698x88  (Brand 12 / Title 24 / Meta 12 — Tag 12 / Date 12)
+      SummaryBox  698x123 (Row4 666x38, Rule 666x1, GrandRow 666x30)
+      SecTipe     698x168 ("A. Rekap Omzet per Tipe Bilik")
+      SecUnit     698x338 ("B. Rekap Omzet per Unit Konsol", 8 baris)
     PrintFooter 698x87  (catatan 11 + kolom tanda tangan 200)
-  Halaman ini putih bersih: tanpa sidebar, tanpa topbar aplikasi.
+  Halaman putih bersih: tanpa sidebar, tanpa topbar aplikasi.
 -->
 <body class="nb-cetak-page">
 
 <div class="nb-cetak__bar">
-  <a class="nb-btn nb-btn--ghost" th:href="@{/reports/revenue}">&larr; Kembali ke laporan</a>
+  <a class="nb-btn nb-btn--ghost" th:href="@{/reports/revenue(periode=${r.periode})}">&larr; Kembali ke laporan</a>
   <button type="button" class="nb-btn nb-btn--primary" data-aksi="cetak">Cetak / Simpan PDF</button>
 </div>
 
@@ -25,11 +26,11 @@
       <div class="nb-paper__left">
         <p class="nb-paper__brand-line">NEON BOOTH &middot; SISTEM RENTAL KONSOL GAME</p>
         <h1 class="nb-paper__title">Laporan Pendapatan Rental &amp; Denda</h1>
-        <p class="nb-paper__meta" th:text="|Dicetak: ${dicetak} &middot; booking Batal tidak dihitung|">Dicetak</p>
+        <p class="nb-paper__meta" th:text="|Periode: ${r.rentang} &middot; Filter: status_booking = Selesai|">Periode</p>
       </div>
       <div class="nb-paper__right">
         <p class="nb-paper__tag">VERSI CETAK (@media print)</p>
-        <p class="nb-paper__meta" th:text="|${dicetak}|">Tanggal</p>
+        <p class="nb-paper__meta" th:text="|Dicetak: ${dicetak}|">Dicetak</p>
       </div>
     </header>
 
@@ -59,17 +60,20 @@
         <span th:text="|GRAND TOTAL PEMASUKAN PERIODE (${r.jumlahSesi} Sesi &middot; ${r.totalJam} Jam)|">GRAND TOTAL</span>
         <strong th:text="${T(id.ac.rentgame.core.support.Format).rupiah(r.total)}">Rp 0</strong>
       </div>
+
+      <p class="nb-paper__meta nb-paper__meta--bersih"
+         th:text="|Estimasi pendapatan bersih (${r.sesiSelesai} sesi Selesai): ${T(id.ac.rentgame.core.support.Format).rupiah(r.totalBersih)}|">Estimasi bersih</p>
     </section>
 
     <section class="nb-paper__section">
-      <h2>Rekap per Jenis Sewa</h2>
+      <h2>A. Rekap Omzet per Tipe Bilik</h2>
       <table class="nb-paper__table">
         <thead>
-          <tr><th scope="col">Jenis Sewa</th><th scope="col">Sesi</th><th scope="col">Jam</th><th scope="col">Pendapatan</th></tr>
+          <tr><th scope="col">Tipe Bilik</th><th scope="col">Sesi</th><th scope="col">Jam</th><th scope="col">Omzet</th></tr>
         </thead>
         <tbody>
-          <tr th:each="b : ${r.perJenis}">
-            <td th:text="${b.label}">Di Tempat</td>
+          <tr th:each="b : ${r.perTipe}">
+            <td th:text="${b.label}">Reguler</td>
             <td class="nb-paper__num" th:text="${b.sesi}">0</td>
             <td class="nb-paper__num" th:text="${b.jam}">0</td>
             <td class="nb-paper__num" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.pendapatan)}">Rp 0</td>
@@ -87,19 +91,34 @@
     </section>
 
     <section class="nb-paper__section">
-      <h2>Rekap per Tipe Bilik</h2>
+      <h2>B. Rekap Omzet per Unit Konsol</h2>
       <table class="nb-paper__table">
         <thead>
-          <tr><th scope="col">Tipe Bilik</th><th scope="col">Sesi</th><th scope="col">Jam</th><th scope="col">Pendapatan</th></tr>
+          <tr>
+            <th scope="col">ID Unit</th><th scope="col">Nama Konsol</th><th scope="col">Bilik</th>
+            <th scope="col">Tipe</th><th scope="col">Total Jam</th><th scope="col">Total Omzet</th>
+          </tr>
         </thead>
         <tbody>
-          <tr th:each="b : ${r.perTipe}">
-            <td th:text="${b.label}">Reguler</td>
-            <td class="nb-paper__num" th:text="${b.sesi}">0</td>
-            <td class="nb-paper__num" th:text="${b.jam}">0</td>
-            <td class="nb-paper__num" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.pendapatan)}">Rp 0</td>
+          <tr th:each="u : ${r.perUnit}">
+            <td class="nb-paper__num" th:text="${u.idUnit}">PS5-00</td>
+            <td th:text="${u.namaKonsol}">Konsol</td>
+            <td th:text="${u.nomorBilik}">Bilik</td>
+            <td th:text="${u.tipeBilik}">Reguler</td>
+            <td class="nb-paper__num" th:text="|${u.jam} jam|">0 jam</td>
+            <td class="nb-paper__num" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(u.omzet)}">Rp 0</td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(r.perUnit)}">
+            <td colspan="6">Belum ada unit terdaftar.</td>
           </tr>
         </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="4">TOTAL</th>
+            <th class="nb-paper__num" th:text="|${r.totalJam} jam|">0 jam</th>
+            <th class="nb-paper__num" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(r.total)}">Rp 0</th>
+          </tr>
+        </tfoot>
       </table>
     </section>
 
@@ -111,7 +130,7 @@
       Sidebar dan tombol filter disembunyikan otomatis via <code>@media print</code>.
     </p>
     <div class="nb-paper__sign">
-      <span>Kasir / Admin</span>
+      <span>Kasir / Penanggung Jawab</span>
       <div class="nb-paper__sign-line" aria-hidden="true"></div>
       <span class="nb-paper__sign-name" th:text="${hariIni}">Tanggal</span>
     </div>

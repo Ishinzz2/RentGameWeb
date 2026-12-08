@@ -29,12 +29,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 /**
- * Portal Member M0-M5 — gerbang sesi, pencocokan id/hp, dan tampilan halaman.
+ * Portal Member M0-M5 — gerbang sesi, pemilihan member, dan tampilan halaman.
  *
- * Portal ini BUKAN autentikasi berkata sandi: yang diuji adalah kontrak desain
- * M0 (cocokkan id_member + no_hp) dan gerbang sesi {@code memberId} pada setiap
- * halaman setelahnya. Kunci sesi diverifikasi dari perilaku nyata: request tanpa
- * sesi harus dialihkan ke /member, bukan menampilkan data.
+ * SEJAK v3 TIDAK ADA KREDENSIAL: M0 hanya meminta pengguna MEMILIH dirinya dari
+ * daftar member terdaftar (tidak ada pencocokan nomor HP / kata sandi / OTP).
+ * Yang diuji: pemilihan member menyimpan {@code memberId} pada sesi, dan setiap
+ * halaman setelahnya dijaga oleh gerbang sesi itu — request tanpa sesi harus
+ * dialihkan ke /member, bukan menampilkan data.
  */
 class PortalMemberControllerTest {
 
@@ -105,13 +106,12 @@ class PortalMemberControllerTest {
     @Test
     @DisplayName("POST /member/masuk berhasil menyimpan sesi dan mengalihkan ke beranda")
     void masukBerhasil() throws Exception {
-        when(portal.cocokkan("MBR-001", "081234567801")).thenReturn(anggota("MBR-001", "Raka Pratama"));
+        when(portal.pilih("MBR-001")).thenReturn(anggota("MBR-001", "Raka Pratama"));
 
         MockHttpSession sesi = new MockHttpSession();
 
         mvc.perform(post("/member/masuk")
                         .param("idMember", "MBR-001")
-                        .param("noHp", "081234567801")
                         .session(sesi))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/member/beranda"));
@@ -122,7 +122,7 @@ class PortalMemberControllerTest {
     @Test
     @DisplayName("POST /member/masuk dengan pasangan salah tetap di form dan menampilkan pesan")
     void masukGagal() throws Exception {
-        when(portal.cocokkan(any(), any()))
+        when(portal.pilih(any()))
                 .thenThrow(new AturanBisnisException("ID member dan nomor HP tidak cocok."));
 
         mvc.perform(post("/member/masuk")
@@ -141,7 +141,7 @@ class PortalMemberControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("member-masuk"));
 
-        verify(portal, never()).cocokkan(any(), any());
+        verify(portal, never()).pilih(any());
     }
 
     @Test

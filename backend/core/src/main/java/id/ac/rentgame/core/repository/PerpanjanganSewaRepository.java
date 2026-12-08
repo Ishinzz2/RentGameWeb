@@ -16,4 +16,11 @@ public interface PerpanjanganSewaRepository extends JpaRepository<PerpanjanganSe
     List<PerpanjanganSewa> semuanya();
 
     List<PerpanjanganSewa> findByBooking_IdBooking(String idBooking);
+
+    /**
+     * ID perpanjangan terbesar berformat EXT-######## — dasar pembuatan ID
+     * otomatis sehingga kasir tidak perlu mengetik ID secara manual.
+     */
+    @Query("select max(p.idPerpanjangan) from PerpanjanganSewa p where p.idPerpanjangan like 'EXT-%'")
+    String idTerakhir();
 }

@@ -17,20 +17,23 @@
       <form th:action="@{/extend}" th:object="${form}" method="post" novalidate>
         <div class="nb-form-grid">
           <div class="nb-field">
-            <label for="idPerpanjangan">ID Perpanjangan <span class="nb-req">*</span></label>
-            <input id="idPerpanjangan" type="text" th:field="*{idPerpanjangan}" maxlength="12" required
-                   th:classappend="${#fields.hasErrors('idPerpanjangan')} ? 'is-invalid'">
-            <p class="nb-field__err" th:if="${#fields.hasErrors('idPerpanjangan')}" th:errors="*{idPerpanjangan}"></p>
+            <label for="idPerpanjangan">ID Perpanjangan</label>
+            <input id="idPerpanjangan" type="text" th:field="*{idPerpanjangan}" readonly
+                   class="nb-input--baca" aria-describedby="idPerpanjanganHint">
+            <p class="nb-field__hint" id="idPerpanjanganHint">
+              Dibuat otomatis oleh sistem — tidak dapat diubah.
+            </p>
           </div>
 
           <div class="nb-field">
-            <label for="idBooking">Booking (Berjalan) <span class="nb-req">*</span></label>
+            <label for="idBooking">Penyewa / Booking Berjalan <span class="nb-req">*</span></label>
             <select id="idBooking" th:field="*{idBooking}" required
                     th:classappend="${#fields.hasErrors('idBooking')} ? 'is-invalid'">
-              <option value="">— pilih booking —</option>
+              <option value="">— pilih penyewa —</option>
               <option th:each="b : ${pilihanBooking}" th:value="${b.idBooking}"
-                      th:text="|${b.idBooking} · ${b.member.namaLengkap} · ${b.unit.idUnit} · ${b.jenisSewa}|"></option>
+                      th:text="|${b.member.namaLengkap} · ${b.unit.idUnit} · ${b.idBooking} · ${b.jenisSewa}|"></option>
             </select>
+            <p class="nb-field__hint">Hanya booking berstatus <b>Berjalan</b> yang dapat diperpanjang.</p>
             <p class="nb-field__err" th:if="${#fields.hasErrors('idBooking')}" th:errors="*{idBooking}"></p>
           </div>
 

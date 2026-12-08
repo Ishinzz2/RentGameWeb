@@ -23,14 +23,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.List;
-
 /**
- * A5 - Booking & Sesi: daftar (filter status), buat, serah unit (check-in),
- * terima kembali (check-out), dan batalkan.
+ * A5 - Booking & Sesi: daftar (filter status), DETAIL TRANSAKSI, buat,
+ * serah unit (check-in), terima kembali (check-out), dan batalkan.
  *
- * Rute tulis memakai POST dengan id pada URL, bukan field tersembunyi, agar
- * URL adalah otoritas tunggal.
+ * DETAIL TRANSAKSI (v3): parameter `pilih` menandai baris yang sedang dibuka;
+ * panel kanan menampilkan EntityCard + DerivedReadOnlyCard + tombol
+ * "Check-out & Pembayaran" untuk baris itu (acuan figma `Proto/A5 Booking & Sesi`
+ * -> Panel/BookingDetail). Tanpa parameter, baris pertama otomatis dipilih
+ * supaya panel tidak pernah kosong saat data ada.
  */
 @Controller
 @RequestMapping("/bookings")
@@ -55,10 +56,23 @@ public class BookingController {
     }
 
     @GetMapping
-    public String daftar(@RequestParam(name = "status", required = false) String status, Model model) {
+    public String daftar(@RequestParam(name = "status", required = false) String status,
+                         @RequestParam(name = "pilih", required = false) String pilih,
+                         Model model) {
         String dipilih = (status == null || status.isBlank()) ? "Semua" : status;
+        var daftar = bookingService.berdasarkanStatus(dipilih);
+
+        BookingSesi detail = null;
+        for (BookingSesi b : daftar) {
+            if (b.getIdBooking().equals(pilih)) { detail = b; break; }
+        }
+        if (detail == null && !daftar.isEmpty()) detail = daftar.get(0);
+
         model.addAttribute("dipilih", dipilih);
-        model.addAttribute("daftar", bookingService.berdasarkanStatus(dipilih));
+        model.addAttribute("daftar", daftar);
+        model.addAttribute("detail", detail);
+        model.addAttribute("jaminanDetail",
+                detail == null ? java.util.List.of() : jaminanService.ditahanUntukBooking(detail.getIdBooking()));
         model.addAttribute("jumlahSemua", bookingService.jumlahSemua());
         model.addAttribute("jumlahBerjalan", bookingService.jumlahBerjalan());
         model.addAttribute("jumlahMenunggu", bookingService.jumlahMenunggu());
@@ -130,7 +144,7 @@ public class BookingController {
         model.addAttribute("booking", b);
         model.addAttribute("jaminanDitahan", jaminanService.ditahanUntukBooking(id));
         model.addAttribute("sewaDasar", Perhitungan.sewaDasar(b));
-        model.addAttribute("judul", "Terima Kembali Unit (Check-Out)");
+        model.addAttribute("judul", "Check-out & Pembayaran");
         model.addAttribute("aksi", "/bookings/" + id + "/terima");
         model.addAttribute("menuAktif", "booking");
         return "booking-terima";

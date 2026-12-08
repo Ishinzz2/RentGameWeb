@@ -6,17 +6,63 @@
 <div class="nb-shell">
   <aside th:replace="~{fragments/sidebar :: sidebar('game')}"></aside>
   <main class="nb-main">
-    <div th:replace="~{fragments/topbar :: topbar('Katalog Game', |${#lists.size(daftar)} judul game terinstal|)}"></div>
+    <div th:replace="~{fragments/topbar :: topbar('Katalog Game', |${jumlahSemua} judul game terinstal|)}"></div>
     <div th:replace="~{fragments/flash :: flash}"></div>
 
+    <!--
+      FILTER (bukan SORT) — A4 v3. Lima kriteria sesuai permintaan:
+      ID Game, Unit, Judul, Genre, Rating Usia. Semua opsional dan bersifat
+      "mengandung" (contains, tidak peka huruf besar/kecil). Nilai dikirim ke
+      server (GET) lalu disaring di GameService atas hasil query nyata, sehingga
+      hasil saringan bisa dibagikan lewat URL dan jumlah baris selalu jujur.
+    -->
     <section class="nb-panel glass-panel">
       <div class="nb-panel__head">
         <h2>Game per Unit</h2>
-        <a class="nb-btn nb-btn--primary" th:href="@{/games/baru}">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-          Tambah Game
-        </a>
+        <div class="nb-panel__head-aksi">
+          <p th:text="|Menampilkan ${#lists.size(daftar)} baris|">0 baris</p>
+          <a class="nb-btn nb-btn--primary" th:href="@{/games/baru}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Tambah Game
+          </a>
+        </div>
       </div>
+
+      <form class="nb-filter-grid" method="get" th:action="@{/games}" role="search">
+        <div class="nb-field">
+          <label for="fIdGame">ID Game</label>
+          <input id="fIdGame" type="text" name="idGame" th:value="${fIdGame}"
+                 placeholder="GM-001" autocomplete="off">
+        </div>
+        <div class="nb-field">
+          <label for="fIdUnit">Unit</label>
+          <select id="fIdUnit" name="idUnit">
+            <option value="">Semua unit</option>
+            <option th:each="u : ${pilihanUnit}" th:value="${u.idUnit}" th:text="${u.idUnit}"
+                    th:selected="${u.idUnit == fIdUnit}"></option>
+          </select>
+        </div>
+        <div class="nb-field">
+          <label for="fJudul">Judul</label>
+          <input id="fJudul" type="text" name="judul" th:value="${fJudul}"
+                 placeholder="Judul game…" autocomplete="off">
+        </div>
+        <div class="nb-field">
+          <label for="fGenre">Genre</label>
+          <input id="fGenre" type="text" name="genre" th:value="${fGenre}"
+                 placeholder="RPG, Racing…" autocomplete="off">
+        </div>
+        <div class="nb-field">
+          <label for="fRating">Rating Usia</label>
+          <input id="fRating" type="text" name="rating" th:value="${fRating}"
+                 placeholder="E, T, M…" autocomplete="off">
+        </div>
+        <div class="nb-filter-grid__aksi">
+          <button type="submit" class="nb-btn nb-btn--primary nb-btn--sm">Terapkan Filter</button>
+          <a class="nb-btn nb-btn--ghost nb-btn--sm" th:href="@{/games}">Reset</a>
+        </div>
+      </form>
+
       <div class="nb-table-wrap">
         <table class="nb-table">
           <caption class="visually-hidden">Daftar katalog game per unit</caption>
@@ -41,7 +87,7 @@
             </tr>
           </tbody>
           <tbody th:if="${#lists.isEmpty(daftar)}">
-            <tr><td colspan="6" class="nb-empty">Belum ada game terdaftar.</td></tr>
+            <tr><td colspan="6" class="nb-empty">Tidak ada game yang cocok dengan filter ini.</td></tr>
           </tbody>
         </table>
       </div>

@@ -47,7 +47,13 @@
         <section class="nb-panel glass-panel">
           <div class="nb-panel__head">
             <h2>Sesi Berjalan</h2>
-            <p th:text="|${#lists.size(ringkasan.sesiBerjalan)} sesi aktif|">0 sesi aktif</p>
+            <div class="nb-panel__head-aksi">
+              <p th:text="|${#lists.size(ringkasan.sesiBerjalan)} sesi aktif|">0 sesi aktif</p>
+              <a class="nb-btn nb-btn--ghost nb-btn--sm" th:href="@{/bookings}">
+                Lihat Semua Booking
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            </div>
           </div>
 
           <div class="nb-table-wrap">

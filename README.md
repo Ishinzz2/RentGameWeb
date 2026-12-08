@@ -159,7 +159,7 @@ Aturan kepemilikan folder (ringkas): `backend/app/src/main/resources/static/**` 
 | `/reports/revenue/cetak` | Versi cetak A4 (tanpa chrome) | `revenue-cetak.html` |
 | `/reports/inventory/cetak` | Versi cetak A4 (tanpa chrome) | `inventory-cetak.html` |
 | `/masuk` | Entry "Pilih Peran" (Admin/Kasir vs Member) | `masuk.html` |
-| `/member` | Portal Member M0 (cocokkan ID + No HP) | `member-masuk.html` |
+| `/member` | Portal Member M0 (pilih member dari daftar, tanpa kredensial) | `member-masuk.html` |
 
 Portal Member lanjutan (perlu sesi `memberId`): `/member/beranda`, `/member/katalog`,
 `/member/ajukan`, `/member/booking`, `/member/profil`.
@@ -204,8 +204,8 @@ Kontrak rute lengkap (termasuk POST) ada di [`CONTRIBUTING.md` §5.6](CONTRIBUTI
 
 Mengikuti `figma JAVA/prompt_sewa_bawa_pulang_figcraft.md` §0.2 dan Sub-PRD §3:
 
-- autentikasi berkata sandi / OTP / RBAC — portal Member hanya **mencocokkan**
-  `id_member` + `no_hp` yang sudah terdaftar (bukan login)
+- autentikasi berkata sandi / OTP / RBAC — portal Member hanya **memilih**
+  `id_member` yang sudah terdaftar (tanpa HP, sandi, atau OTP)
 - payment gateway, notifikasi WhatsApp/email
 - pengantaran/kurir/GPS, unggah foto KTP, tanda tangan digital
 - denda kerusakan terpisah atau potongan deposit parsial (kerusakan → `Disita/Hangus`)

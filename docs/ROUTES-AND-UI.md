@@ -59,7 +59,7 @@ mengulang.
 | POST | `/jaminan/{id}/kembalikan` | `Ditahan → Dikembalikan` | `/jaminan` |
 | POST | `/jaminan/{id}/sita` | `Ditahan → Disita/Hangus` | `/jaminan` |
 | POST | `/extend` | catat perpanjangan | `/extend` |
-| POST | `/member/masuk` | cocokkan `id_member` + `no_hp` → sesi | `/member/beranda` |
+| POST | `/member/masuk` | pilih `id_member` dari daftar (tanpa kredensial) → sesi | `/member/beranda` |
 | POST | `/member/keluar` | hapus sesi | `/member` |
 | POST | `/member/ajukan` | ajukan booking (status `Menunggu`) | `/member/booking` |
 | POST | `/member/booking/{id}/batal` | batal milik sendiri | `/member/booking` |
@@ -122,7 +122,7 @@ Daftar lengkap yang benar-benar dibaca skrip (20 hook):
 |---|---|
 | `data-aksi="tema"` | balik tema terang/gelap, simpan `localStorage["nb-tema"]` |
 | `data-aksi="cetak"` | `window.print()` |
-| `data-aksi="sidebar"` | desktop: pin/unpin (`body.sidebar-pinned`); mobile: drawer (`body.sidebar-open`) |
+| `data-aksi="sidebar"` | mobile: drawer (`body.sidebar-open`); desktop: tidak ada aksi (sidebar statis) |
 | `data-batas="ISO"` | hitung mundur sisa waktu; lewat batas → teks `Terlambat +Xj Ym` + `text-danger` |
 | `data-cari` / `data-cari-info` | saring baris tabel pada halaman aktif |
 | `data-bilik-toggle` / `data-tab-unit` | Grid Bilik vs Tabel |
@@ -140,8 +140,8 @@ Aturan perilaku yang sudah diverifikasi di browser (bukan asumsi):
 
 - Toggle jaminan: KTP → `identitas` wajib & `nominalDeposit` dikosongkan; Deposit Tunai
   → kebalikannya. Nilai durasi 1 → chip `+12` menjadi 16 → `+24` menjadi 40.
-- Sidebar desktop: rail 72 px → hover/fokus 248 px (`z-index` 1030→1045) tanpa
-  menggeser konten (`--nb-sidebar-w` tetap 88); pin → 248 px **dan** konten 264 px.
+- Sidebar desktop **statis 264 px** (konsep floating dibatalkan): label selalu tampil,
+  konten digeser `--nb-sidebar-w: 312px`, tidak ada hover-expand maupun `localStorage` pin.
 - Mobile: drawer tersembunyi `x=-292` → terbuka `x=12` + scrim `rgba(15,23,42,.42)`.
 - `prefers-reduced-motion: reduce` mematikan seluruh transisi/animasi lapisan sidebar.
 

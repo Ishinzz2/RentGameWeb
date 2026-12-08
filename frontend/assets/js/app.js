@@ -22,11 +22,8 @@
   /* ------------------------------------------------------------------ util --- */
   const AKAR = document.documentElement;
   const KUNCI_TEMA = "nb-tema";
-  const KUNCI_PIN = "nb-sidebar-pinned";
-  const MEDIA_DESKTOP = "(min-width: 993px)";
   const MEDIA_MOBILE = "(max-width: 992px)";
 
-  const diDesktop = () => window.matchMedia(MEDIA_DESKTOP).matches;
   const diMobile = () => window.matchMedia(MEDIA_MOBILE).matches;
 
   /** localStorage bisa melempar di mode privat — jangan sampai mematikan skrip. */
@@ -64,36 +61,28 @@
   }
 
   /* --------------------------------------------------------------- sidebar --- */
+  /* v3: floating/rail/pin DIBATALKAN. Sidebar desktop selalu tampil 264 px,
+     jadi tombol topbar hanya bermakna di mobile (drawer). Tidak ada localStorage
+     untuk sidebar lagi. */
   const tombolSidebar = () => document.querySelector("[data-aksi='sidebar']");
 
   function sinkronTombolSidebar() {
     const tombol = tombolSidebar();
     if (!tombol) return;
-    const terbuka = document.body.classList.contains("sidebar-pinned") ||
-                    document.body.classList.contains("sidebar-open");
+    const terbuka = document.body.classList.contains("sidebar-open");
     tombol.setAttribute("aria-expanded", terbuka ? "true" : "false");
-    tombol.setAttribute("aria-pressed", document.body.classList.contains("sidebar-pinned") ? "true" : "false");
+    // Di desktop sidebar tidak bisa ditutup -> tombol disembunyikan lewat CSS
+    // (controls.css: [data-aksi='sidebar'] hanya tampil di <= 992 px).
+    tombol.setAttribute("aria-pressed", terbuka ? "true" : "false");
   }
 
   function alihkanSidebar() {
-    if (diMobile()) {
-      document.body.classList.toggle("sidebar-open");
-    } else {
-      // Desktop: keadaan dasar = rail; tombol ini "pin" kapsul supaya tetap terbuka.
-      const dipin = document.body.classList.toggle("sidebar-pinned");
-      tulisSimpanan(KUNCI_PIN, dipin ? "1" : "0");
-    }
+    if (!diMobile()) return;              // desktop: tidak ada yang perlu diubah
+    document.body.classList.toggle("sidebar-open");
     sinkronTombolSidebar();
   }
 
-  function pulihkanPin() {
-    if (bacaSimpanan(KUNCI_PIN) === "1" && diDesktop()) {
-      document.body.classList.add("sidebar-pinned");
-    }
-    sinkronTombolSidebar();
-  }
-
-  pulihkanPin();
+  sinkronTombolSidebar();
 
   /* ----------------------------------------------------------------- toast --- */
   function tutupToast(el) {

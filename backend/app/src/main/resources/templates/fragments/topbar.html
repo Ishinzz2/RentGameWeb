@@ -1,6 +1,12 @@
 <!--
   Topbar halaman (fragmen).
   Dipakai: th:replace="~{fragments/topbar :: topbar('Judul', 'Subjudul')}"
+
+  v3: tombol "+ Buat Booking" yang dulu menempel di sudut kanan atas SETIAP
+  halaman admin dihapus (permintaan operator: hilangkan tombol tambah di top
+  right corner pada semua tab). Aksi buat booking kini hanya ada di panel
+  Booking & Sesi, tempat ia relevan. Yang tersisa di topbar hanya tombol
+  sidebar, yang diperlukan pada layar mobile.
 -->
 <div class="nb-topbar" th:fragment="topbar(judul, subjudul)">
   <div class="nb-topbar__title">
@@ -8,12 +14,8 @@
     <p th:text="${subjudul}">Subjudul</p>
   </div>
   <div class="nb-topbar__actions">
-    <button type="button" class="nb-icon-btn" data-aksi="sidebar" aria-label="Ciutkan atau buka sidebar">
+    <button type="button" class="nb-icon-btn" data-aksi="sidebar" aria-label="Buka atau tutup menu navigasi">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
-    <a class="nb-btn nb-btn--primary" th:href="@{/bookings}">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-      Buat Booking
-    </a>
   </div>
 </div>
