@@ -214,8 +214,8 @@ dulu" (urutan baca/fokus alami), tetapi aksi utama tampil **paling kanan**. Mema
 | `tokens.css` | 267 | Semua token `--nb-*` | ya (token saja) |
 | `glass.css` | 114 | Material kaca + fallback `@supports` | tidak |
 | `components.css` | 1.962 | Badge, tabel, panel, kartu, drawer, cetak A4 | ya |
-| `layout-v2.css` | 1.055 | Permukaan v2, KPI, tabel, kerangka, panel detail | tidak (hanya menimpa) |
-| `sidebar-floating.css` | 314 | **Pemilik tunggal** `.nb-sidebar`/`.nb-nav`/`.nb-main` | tidak |
+| `layout-v2.css` | 1.074 | Permukaan v2, KPI, tabel, kerangka, panel detail | tidak (hanya menimpa) |
+| `sidebar-floating.css` | 317 | **Pemilik tunggal** `.nb-sidebar`/`.nb-nav`/`.nb-main` (statis 248 px) | tidak |
 | `controls.css` | 484 | **Pemilik tunggal** geometri kontrol, ikon, varian chip (`--vip`) | tidak |
 | `animasi.css` | 316 | Keyframes + `prefers-reduced-motion` | tidak |
 

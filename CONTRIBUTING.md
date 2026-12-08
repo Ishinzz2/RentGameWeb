@@ -176,12 +176,14 @@ Di template, semua nilai turunan wajib **read-only** (teks, bukan input).
 - Font di-self-host di `frontend/assets/fonts/`, bukan Google Fonts CDN.
 - Animasi hanya pada `transform`/`opacity`; hormati `prefers-reduced-motion`.
 - Setiap material kaca wajib punya fallback (`@supports not (backdrop-filter)` + `prefers-reduced-transparency`).
-- **Model sidebar v2 (berlaku, menggantikan model mockup):** sidebar adalah panel tetap
-  **264 px** dengan label & judul kelompok SELALU tampil; tidak ada hover-expand. Tombol
-  `data-aksi="sidebar"` menciutkan ke rail **76 px** (`body.sidebar-collapsed`, hanya ikon)
-  dan keadaannya diingat di `localStorage`. Alasan: hover-expand pada mockup membuat menu
-  sulit ditebak dan label hilang saat kursor keluar. `figma.figcraft` tetap acuan rasa
-  visual, bukan target 1:1.
+- **Model sidebar v4 (berlaku, menggantikan model mockup):** sidebar adalah panel tetap
+  **248 px** dengan label & judul kelompok SELALU tampil; tidak ada rail, tidak ada
+  hover-expand, tidak ada `body.sidebar-collapsed`/`localStorage`. Jarak kapsul ke tepi
+  viewport **14 px** (dari 24 px) sehingga konten utama mendapat **276 px** offset
+  (14 + 248 + 14) alih-alih 312 px — ruang kerja bertambah **36 px** tanpa satu pun label
+  terpotong (diukur: 18 label, 0 `scrollWidth > clientWidth`). Alasan: hover-expand pada
+  mockup membuat menu sulit ditebak dan label hilang saat kursor keluar. `figma.figcraft`
+  tetap acuan rasa visual, bukan target 1:1.
 - **`frontend/src/styles/animasi.css` adalah satu-satunya tempat aturan gerak.** Nilainya
   diambil dari `prompt_animasi_figcraft_rental_konsol.md`: press 100 ms (scale .97),
   hover 150 ms, page 320 ms, spring 350 ms `cubic-bezier(.22,1,.36,1)`, toast masuk 300 ms
@@ -302,11 +304,11 @@ menimpa.
 
 Mekanisme yang berlaku:
 
-- **Desktop (`>= 993px`) = kapsul tetap 264 px**, `position: fixed` di `left: 24px`,
-  `top: 24px`, tinggi `100dvh - 48px`, radius 28, glass alpha 0.86. Label navigasi
+- **Desktop (`>= 993px`) = kapsul tetap 248 px**, `position: fixed` di `left: 14px`,
+  `top: 14px`, tinggi `100dvh - 28px`, radius 28, glass alpha 0.86. Label navigasi
   **selalu tampil**; tidak ada rail, tidak ada hover-expand, tidak ada `width`
   transition pada sidebar.
-- **Konten digeser tetap `--nb-sidebar-w: 312px`** (24 gap + 264 lebar + 24 gap).
+- **Konten digeser tetap `--nb-sidebar-w: 276px`** (14 gap + 248 lebar + 14 gap).
   Tidak ada `body.sidebar-pinned` dan tidak ada `localStorage` preferensi sidebar:
   satu-satunya keadaan sidebar di desktop adalah "terbuka".
 - **Mobile (`<= 992px`) = drawer + tirai.** `body.sidebar-open` memunculkan sidebar
@@ -321,8 +323,10 @@ Mekanisme yang berlaku:
   Peran / Tema harus selalu terlihat. Menghapus `sticky` atau latarnya membuat tombol
   tertutup isi gulir.
 - **Offset dihitung, bukan ditebak:** mengubah `--nb-float-gap` atau `--nb-float-w`
-  **wajib** disertai penyesuaian `--nb-sidebar-w` (kini tunggal: 312px), kalau tidak
-  konten bertumpuk atau menyisakan celah.
+  **wajib** disertai penyesuaian `--nb-sidebar-w` (kini tunggal: **276px** = 14 + 248 + 14),
+  kalau tidak konten bertumpuk atau menyisakan celah. Penurunan lebar dari 264 → 248 px
+  hanya boleh dilakukan bila diukur bahwa **tidak satu pun** label nav terpotong
+  (`scrollWidth <= clientWidth`); pada 248 px hasil ukur menunjukkan 18/18 label utuh.
 - **`backdrop-filter` dipakai di lapisan ini** (kaca alpha 0.86). Kontras **wajib**
   diukur dengan komposit alpha seluruh ancestor, ambang tetap >= 4.5:1.
 - **Topbar tetap mengambang** (radius 20, glass, sticky `top: 24px`) agar bahasa visual
@@ -337,6 +341,27 @@ Kontrak JS (`frontend/assets/js/app.js`) yang mengikat lapisan ini: atribut `dat
 `data-tab-unit`, `data-filter-tipe`, `data-jaminan-jenis`, `data-jaminan-field`,
 `data-tambah-durasi`, `data-sheet-buka`/`data-sheet-tutup`, `data-tab-booking`,
 `data-toast`/`data-toast-tutup`. Kelas CSS **bukan** kontrak JS.
+
+#### Rasio panel laporan & kerapatan rincian (A8, A5, M5)
+
+Tiga aturan tata letak yang ditetapkan lewat pengukuran browser, bukan perkiraan:
+
+- **`body .nb-dash-grid--laporan` = `minmax(0, 440fr) : minmax(0, 832fr)`.** Panel
+  *Rekap Omzet per Unit Konsol* **wajib lebih lebar** daripada *Rekap Omzet per Tipe
+  Bilik*, karena panel kanan memuat 6 kolom (ID Unit, Nama Konsol, Bilik, Tipe,
+  Total Jam, Total Omzet) sementara panel kiri hanya 4 kolom angka. Diukur pada
+  viewport 1440 px: **370 px vs 699 px** (rasio 1 : 1,89). Jangan menyamakan keduanya
+  atau memakai `1fr 1fr`; itu membuat kolom "Nama Konsol" membungkus ke dua baris.
+- **`.nb-rincian` di panel Detail Transaksi (A5) dan kartu identitas profil (M5)**
+  memakai `grid-template-columns: max-content minmax(0, 1fr)` dengan
+  `column-gap: 14px` / `row-gap: 7px`, bukan tangga default `minmax(150px,220px)` +
+  `gap 8px 20px`. Kolom label `max-content` membuat label menempel pada isinya
+  sendiri, jadi jarak label→nilai tidak lagi melebar mengikuti kolom 220 px.
+  Diukur: jarak `dt`→`dd` = **14 px** pada kedua halaman (sebelumnya 20 px + sisa
+  kolom). Nilai 14 px dipilih agar tidak menempel; jangan menurunkannya di bawah 12 px.
+- **Label rincian tidak boleh dipatahkan** (`white-space: nowrap` pada `dt` di kedua
+  konteks itu). Bila label baru lebih panjang dari `max-content` yang muat, perlebar
+  panelnya — jangan mengembalikan `wrap` atau memperkecil font.
 
 #### Gate kualitas frontend (ESLint + Stylelint)
 
@@ -665,4 +690,5 @@ jangan dibuat.
 | 2026-12-07 | **Pengujian otomatis + CI**: 9 test MockMvc untuk seluruh controller `app` (43 test, `standaloneSetup` + `LocalValidatorFactoryBean`, tanpa database) melengkapi 19 test `core`; `.github/workflows/ci.yml` menjalankan `mvn verify` dan `npm run verify` pada push `main`/`feat/**` dan pull request. Seksi 5.7 mencatat aturan `-am`, `setViewResolvers`, dan assertion `global` error |
 | 2026-12-08 | **Dokumentasi untuk AI agent**: tambah `README.md` dan 4 dokumen baru (`docs/INDEX.md` peta baca + perkiraan token, `docs/CODEBASE-MAP.md` peta berkas/peran, `docs/ROUTES-AND-UI.md` kontrak rute+model+`data-*`+fakta UI terukur, `docs/STATE-OF-BUILD.md` snapshot angka terverifikasi). Koreksi klaim usang: RUNBOOK (9→14 rute, 19→62 test, rute cetak terpisah), SCHEMA-NOTES (path `core/support/Perhitungan.java`), SEED-NOTES (rekap VIP `135.000`→`160.000`), ARCHITECTURE (tabel lapisan tampilan v2), DESIGN-TOKENS (+token permukaan/badge/skala kontrol) |
 | 2026-12-08 | **Revisi UI v3 (11 permintaan operator)**: (1) dashboard "Sesi Berjalan" dapat tombol Lihat Semua Booking; (2) tombol tambah di sudut kanan atas dihapus dari fragmen topbar; (3) Booking & Sesi mendapat panel Detail Transaksi + tombol Check-out & Pembayaran per baris (`?pilih=`); (4) **konsep sidebar melayang dibatalkan** — sidebar statis 264 px, label selalu tampil, konten 312 px, logika rail/hover/pin + `localStorage` dihapus dari CSS & `app.js`; (5) ID Perpanjangan dibuat sistem dan read-only; (6) laporan pendapatan dapat periode (hari/bulan/tahun/semua) + baris KPI Estimasi Bersih (hanya sesi `Selesai`); (7) rekap jadi "Rekap Omzet per Tipe Bilik" (VIP/Reguler) + "Rekap Omzet per Unit Konsol" (ID Unit, Nama Konsol, Bilik, Tipe, Total Jam, Total Omzet); (8) member dapat indikator Aktif (hijau) / Terdaftar (biru) dari query `Berjalan`, subjudul "pelanggan terdaftar" dihapus; (9) chip VIP emas (`--nb-vip-*`, specificity `body .nb-chip--vip`); (10) login Admin & Member tanpa kredensial; (11) filter katalog game (idGame/unit/judul/genre/rating) & pencarian member (ID/nama); (12) halaman cetak A8 ditulis ulang sesuai `Proto/A8 Cetak Pendapatan` (Letterhead, SummaryBox, A. per Tipe, B. per Unit, tanda tangan). Gate: 19 core + 43 app test hijau, ESLint/Stylelint rc=0, 12 rute `200`. |
+| 2026-12-08 | **Revisi UI v4 (kerapian tata letak)**: (1) rasio panel laporan diperbaiki lewat kelas baru `nb-dash-grid--laporan` (`440fr : 832fr`) sehingga *Rekap Omzet per Unit Konsol* lebih lebar dari *Rekap Omzet per Tipe Bilik* — diukur 370 px vs 699 px pada viewport 1440; (2) sidebar dipepetkan: `--nb-float-gap` 24 → **14 px**, `--nb-float-w` 264 → **248 px**, `--nb-sidebar-w` 312 → **276 px** sehingga konten utama bertambah 36 px (18/18 label nav tetap utuh, 0 terpotong); (3) `.nb-rincian` pada panel *Detail Transaksi* (A5) dan kartu identitas *Profil* (M5) dirapatkan ke `max-content` + `column-gap: 14px` / `row-gap: 7px` (sebelumnya jarak label→nilai melebar sisa kolom 220 px). Gate: eslint/stylelint rc=0, 43 test app + 19 test core hijau, 13 rute 200, 0 error log |
 | 2026-12-08 | **Prasyarat instalasi di README**: tambah §2 `README.md` (227 baris, 11.083 B) berisi tabel komponen wajib + versi terukur dari mesin ini (JDK Temurin 25.0.5.1+2, Maven 3.10.2 lokal di `.tools/`, Node 26.14.0/CI 22, npm 11.21.3, MySQL 9.4.0 Laragon :3306, Git 2.56.1), daftar 7 dependensi frontend dari `package-lock.json`, daftar eksplisit yang TIDAK perlu dipasang (Docker/Testcontainers, Gradle, unduh font CDN), dan §2.4 cek cepat 5 perintah. Sekaligus perbaiki inkonsistensi nyata: script `package.json` `fonts` dihapus (menunjuk `scripts/fetch-fonts.mjs` yang tidak ada, `MODULE_NOT_FOUND`), `./mvnw` di §5.1/§5.2/§5.5 dan pohon struktur diganti `mvn` + catatan wrapper rusak, `npm install` -> `npm ci` |

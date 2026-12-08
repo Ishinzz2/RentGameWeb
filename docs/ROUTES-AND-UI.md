@@ -140,8 +140,9 @@ Aturan perilaku yang sudah diverifikasi di browser (bukan asumsi):
 
 - Toggle jaminan: KTP → `identitas` wajib & `nominalDeposit` dikosongkan; Deposit Tunai
   → kebalikannya. Nilai durasi 1 → chip `+12` menjadi 16 → `+24` menjadi 40.
-- Sidebar desktop **statis 264 px** (konsep floating dibatalkan): label selalu tampil,
-  konten digeser `--nb-sidebar-w: 312px`, tidak ada hover-expand maupun `localStorage` pin.
+- Sidebar desktop **statis 248 px** (konsep floating dibatalkan): label selalu tampil,
+  konten digeser `--nb-sidebar-w: 276px` (14 + 248 + 14), tidak ada hover-expand maupun
+  `localStorage` pin. Ukur ulang: 18/18 label nav utuh, `scrollWidth <= clientWidth`.
 - Mobile: drawer tersembunyi `x=-292` → terbuka `x=12` + scrim `rgba(15,23,42,.42)`.
 - `prefers-reduced-motion: reduce` mematikan seluruh transisi/animasi lapisan sidebar.
 

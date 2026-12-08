@@ -134,8 +134,8 @@ Berkas terbesar: `dashboard.html` 246 baris, `jaminan.html` 176, `member-booking
 | `tokens.css` | 267 | Semua token `--nb-*` (terang + `[data-theme="dark"]`) |
 | `glass.css` | 114 | Material kaca + fallback `@supports` |
 | `components.css` | 1.962 | Badge, tabel, panel, kartu, drawer, cetak A4 |
-| `layout-v2.css` | 1.055 | Permukaan v2, KPI, tabel, kerangka, panel detail transaksi |
-| `sidebar-floating.css` | 314 | **Pemilik tunggal** `.nb-sidebar`/`.nb-nav`/`.nb-main` (statis 264 px) |
+| `layout-v2.css` | 1.074 | Permukaan v2, KPI, tabel, kerangka, panel detail transaksi |
+| `sidebar-floating.css` | 317 | **Pemilik tunggal** `.nb-sidebar`/`.nb-nav`/`.nb-main` (statis 248 px) |
 | `controls.css` | 484 | **Pemilik tunggal** geometri tombol/chip (+ VIP emas)/ikon |
 | `animasi.css` | 316 | Keyframes + `prefers-reduced-motion` |
 | `fonts.css` | 29 | `@font-face` lokal (Outfit, Instrument Sans, JetBrains Mono) |

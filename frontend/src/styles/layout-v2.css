@@ -145,6 +145,12 @@ body .nb-panel__head p { font-size: 0.75rem; color: var(--nb-text-muted); }
 body .nb-stack { gap: 16px; }
 body .nb-dash-grid { grid-template-columns: minmax(0, 2.15fr) minmax(300px, 1fr); gap: 16px; }
 
+/* A8 Laporan Pendapatan — rasio kolom mengikuti figma `Proto/A8 Laporan Pendapatan`:
+   Panel/OmzetTipeBilik 440 px (4 kolom) : Panel/OmzetPerUnit 832 px (6 kolom).
+   Panel kanan (per unit konsol) WAJIB lebih lebar karena memuat ID Unit, Nama
+   Konsol, Bilik, Tipe, Total Jam, Total Omzet — bukan sekadar angka. */
+body .nb-dash-grid--laporan { grid-template-columns: minmax(0, 440fr) minmax(0, 832fr); gap: 16px; }
+
 /* ------------------------------------------------------------------- KPI --- */
 body .nb-kpi-grid {
   display: grid;
@@ -349,6 +355,19 @@ body .nb-alert--danger  { border-color: color-mix(in srgb, var(--nb-status-dange
 body .nb-rincian { grid-template-columns: minmax(150px, 220px) minmax(0, 1fr); gap: 8px 20px; font-size: 0.84rem; }
 body .nb-rincian dt { color: var(--nb-text-muted); }
 body .nb-rincian dd { font-weight: 500; }
+
+/* Rincian kunci-nilai pada panel DETAIL TRANSAKSI (A5) dan kartu IDENTITAS
+   profil member (M5). Kolom label memakai `max-content` supaya label menempel
+   pada isinya sendiri, lalu jarak ke nilai dipatok 14px — cukup lega untuk
+   dibaca, tidak menyisakan rongga 20px seperti tangga default. */
+body .nb-detail .nb-rincian,
+body .nb-identitas .nb-rincian {
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 7px;
+}
+body .nb-detail .nb-rincian dt,
+body .nb-identitas .nb-rincian dt { white-space: nowrap; }
 
 body .nb-gauge { width: 132px; height: 132px; }
 body .nb-gauge__value { font-size: 1.9rem; }

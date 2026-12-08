@@ -16,8 +16,8 @@
    ========================================================================== */
 
 :root {
-  --nb-float-gap: 24px;
-  --nb-float-w: 264px;
+  --nb-float-gap: 14px;
+  --nb-float-w: 248px;
   --nb-float-r: 28px;
   --nb-float-glass: rgba(255, 255, 255, 0.86);
   --nb-float-glass-dark: rgba(17, 20, 44, 0.82);
@@ -31,8 +31,11 @@
                           0 2px 6px rgba(0, 0, 0, 0.30),
                           inset 0 1px 1px rgba(255, 255, 255, 0.08);
 
-  /* Offset konten: 24 (gap) + 264 (lebar) + 24 (gap) = 312 px. */
-  --nb-sidebar-w: 312px;
+  /* Offset konten: 14 (gap) + 248 (lebar) + 14 (gap) = 276 px.
+     Dirapatkan dari 312 px agar layout utama mendapat 36 px lebih lebar,
+     sementara lebar kapsul tetap cukup untuk label terpanjang
+     ("Pendapatan & Denda") tanpa terpotong. */
+  --nb-sidebar-w: 276px;
 }
 
 /* ------------------------------------------------------- kapsul sidebar --- */
