@@ -102,9 +102,9 @@ terakhir ditambahkan saat perombakan v2 dan penggantian mekanisme sidebar.
 | `tokens.css` | 267 | Semua token `--nb-*`: warna, permukaan, border, badge, skala kontrol, motion |
 | `glass.css` | 114 | Material kaca + fallback (`@supports`, `prefers-reduced-transparency`) |
 | `components.css` | 1.962 | Badge, tabel, panel, kartu, drawer, cetak A4 — **tanpa** aturan sidebar/tombol |
-| `layout-v2.css` | 894 | Permukaan v2, KPI, tabel, kerangka halaman, koreksi kontras tema gelap |
-| `sidebar-floating.css` | 438 | **Pemilik tunggal** `.nb-sidebar` / `.nb-nav` / `.nb-brand-copy` / `.nb-main` |
-| `controls.css` | 442 | **Pemilik tunggal** geometri `.nb-btn` / chip / segmented / `.nb-icon-btn` + skala ikon |
+| `layout-v2.css` | 1.055 | Permukaan v2, KPI, tabel, kerangka halaman, panel detail transaksi, filter |
+| `sidebar-floating.css` | 314 | **Pemilik tunggal** `.nb-sidebar` / `.nb-nav` / `.nb-brand-copy` / `.nb-main` (statis 264 px) |
+| `controls.css` | 484 | **Pemilik tunggal** geometri `.nb-btn` / chip (+ varian VIP emas) / segmented / `.nb-icon-btn` |
 | `animasi.css` | 316 | Keyframes + `prefers-reduced-motion` |
 | `fonts.css` | 29 | `@font-face` lokal (Outfit, Instrument Sans, JetBrains Mono) |
 | `bootstrap.scss` | 68 | Bootstrap dari Sass, dikompilasi ke `.build/bs-custom.css` |
@@ -112,7 +112,8 @@ terakhir ditambahkan saat perombakan v2 dan penggantian mekanisme sidebar.
 Urutan `@import` di `main.css` **adalah kontrak**, bukan preferensi: `tokens → glass →
 components → layout-v2 → sidebar-floating → controls → animasi`. Memindahkan salah
 satunya membuat aturan lama menimpa aturan baru (regresi nyata: hover-expand sidebar
-pernah mati diam-diam karena tiga berkas sama-sama mendefinisikan `.nb-sidebar`).
+pernah mati diam-diam karena tiga berkas sama-sama mendefinisikan `.nb-sidebar`, dan
+`.nb-chip--vip` pernah kalah specificity dari `body .nb-chip` sehingga VIP tidak emas).
 
 Template Thymeleaf hanya berisi struktur + kelas; tidak ada hex dan tidak ada CSS
 inline baru.

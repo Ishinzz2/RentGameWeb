@@ -13,6 +13,8 @@ public final class Format {
     private static final Locale ID = Locale.forLanguageTag("id-ID");
     private static final String[] HARI = {"Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"};
     private static final String[] BULAN = {"Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"};
+    private static final String[] BULAN_PANJANG = {"Januari","Februari","Maret","April","Mei","Juni",
+            "Juli","Agustus","September","Oktober","November","Desember"};
     private static final DateTimeFormatter JAM = DateTimeFormatter.ofPattern("HH:mm");
 
     private Format() {}
@@ -30,6 +32,19 @@ public final class Format {
         return HARI[tgl.getDayOfWeek().getValue() - 1].substring(0, 3) + ", "
                 + String.format("%02d", tgl.getDayOfMonth()) + " " + BULAN[tgl.getMonthValue() - 1] + " "
                 + tgl.getYear();
+    }
+
+    /** "01 Desember 2026" — dipakai kepala dokumen cetak (tanpa nama hari). */
+    public static String tanggalPanjang(LocalDate tgl) {
+        if (tgl == null) return "-";
+        return String.format("%02d", tgl.getDayOfMonth()) + " "
+                + BULAN_PANJANG[tgl.getMonthValue() - 1] + " " + tgl.getYear();
+    }
+
+    /** "Desember 2026" */
+    public static String bulanPanjang(LocalDate tgl) {
+        if (tgl == null) return "-";
+        return BULAN_PANJANG[tgl.getMonthValue() - 1] + " " + tgl.getYear();
     }
 
     /** "Sab, 05 Des 2026 - 10:00 WIB" */

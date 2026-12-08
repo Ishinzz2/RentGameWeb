@@ -6,22 +6,55 @@
 <div class="nb-shell">
   <aside th:replace="~{fragments/sidebar :: sidebar('member')}"></aside>
   <main class="nb-main">
-    <div th:replace="~{fragments/topbar :: topbar('Data Member', |${#lists.size(daftar)} pelanggan terdaftar|)}"></div>
+    <div th:replace="~{fragments/topbar :: topbar('Data Member', 'Cari member berdasarkan ID atau nama')}"></div>
     <div th:replace="~{fragments/flash :: flash}"></div>
 
+    <!--
+      Indikator status (A2 v3):
+        hijau = member AKTIF, yaitu punya booking berstatus Berjalan saat ini
+        biru  = member TERDAFTAR (seluruh baris tb_member)
+      Keduanya dihitung dari query nyata (MemberController -> idAktif()/jumlahSemua()),
+      bukan angka statis di template. Subjudul lama "N pelanggan terdaftar"
+      dihapus sesuai permintaan; penggantinya dua chip di bawah ini.
+    -->
     <section class="nb-panel glass-panel">
       <div class="nb-panel__head">
         <h2>Daftar Member</h2>
-        <a class="nb-btn nb-btn--primary" th:href="@{/members/baru}">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-          Tambah Member
-        </a>
+        <div class="nb-panel__head-aksi">
+          <span class="nb-chip nb-chip--aktif">
+            <span class="nb-dot" aria-hidden="true"></span>
+            <span th:text="|${#lists.size(idAktif)} aktif|">0 aktif</span>
+          </span>
+          <span class="nb-chip nb-chip--daftar">
+            <span class="nb-dot" aria-hidden="true"></span>
+            <span th:text="|${jumlahSemua} terdaftar|">0 terdaftar</span>
+          </span>
+        </div>
       </div>
+
+      <form class="nb-filterbar nb-filterbar--cari" method="get" th:action="@{/members}" role="search">
+        <div class="nb-field nb-field--cari">
+          <label class="visually-hidden" for="q">Cari member</label>
+          <input id="q" type="search" name="q" th:value="${q}"
+                 placeholder="Cari ID member atau nama…" autocomplete="off">
+        </div>
+        <div class="nb-row">
+          <button type="submit" class="nb-btn nb-btn--primary nb-btn--sm">Cari</button>
+          <a class="nb-btn nb-btn--ghost nb-btn--sm" th:href="@{/members}"
+             th:if="${!#strings.isEmpty(q)}">Bersihkan</a>
+          <a class="nb-btn nb-btn--ghost nb-btn--sm" th:href="@{/members/baru}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Tambah Member
+          </a>
+        </div>
+      </form>
+
       <div class="nb-table-wrap">
         <table class="nb-table">
           <caption class="visually-hidden">Daftar member rental</caption>
           <thead>
             <tr>
+              <th scope="col">Status</th>
               <th scope="col">ID</th><th scope="col">Nama Lengkap</th><th scope="col">No. HP</th>
               <th scope="col">Email</th><th scope="col">Alamat</th><th scope="col">Terdaftar</th>
               <th scope="col"><span class="visually-hidden">Aksi</span></th>
@@ -29,6 +62,10 @@
           </thead>
           <tbody th:if="${!#lists.isEmpty(daftar)}">
             <tr th:each="m : ${daftar}">
+              <td>
+                <span class="nb-badge nb-badge--success" th:if="${idAktif.contains(m.idMember)}">Aktif</span>
+                <span class="nb-badge nb-badge--info" th:unless="${idAktif.contains(m.idMember)}">Terdaftar</span>
+              </td>
               <td class="nb-mono" th:text="${m.idMember}">MBR-000</td>
               <td class="nb-strong" th:text="${m.namaLengkap}">Nama</td>
               <td class="nb-mono" th:text="${m.noHp}">08xx</td>
@@ -45,7 +82,10 @@
             </tr>
           </tbody>
           <tbody th:if="${#lists.isEmpty(daftar)}">
-            <tr><td colspan="7" class="nb-empty">Belum ada member terdaftar.</td></tr>
+            <tr><td colspan="8" class="nb-empty"
+                    th:text="${#strings.isEmpty(q)} ? 'Belum ada member terdaftar.' : |Tidak ada member yang cocok dengan &quot;${q}&quot;.|">
+              Belum ada member terdaftar.
+            </td></tr>
           </tbody>
         </table>
       </div>

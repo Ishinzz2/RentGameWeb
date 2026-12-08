@@ -9,12 +9,32 @@
     <div class="nb-topbar">
       <div class="nb-topbar__title">
         <h1>Laporan Pendapatan &amp; Denda</h1>
-        <p th:text="|Dicetak: ${dicetak} &middot; booking Batal tidak dihitung|">Dicetak</p>
+        <p th:text="|Periode: ${r.rentang} &middot; booking Batal tidak dihitung|">Periode</p>
       </div>
       <div class="nb-topbar__actions">
-        <a class="nb-btn nb-btn--primary" th:href="@{/reports/revenue/cetak}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M7 16h10v4H7z"/></svg>Cetak Laporan</a>
+        <a class="nb-btn nb-btn--primary" th:href="@{/reports/revenue/cetak(periode=${r.periode})}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M7 16h10v4H7z"/></svg>
+          Cetak Laporan
+        </a>
       </div>
     </div>
+
+    <!--
+      FILTER PERIODE (A8 v3). Sumber angka: tb_booking_sesi.tgl_main.
+      Empat pilihan: hari ini / bulan ini / tahun ini / semua data. Parameter
+      `periode` dipertahankan saat pindah ke halaman cetak agar angka di layar
+      dan di kertas selalu identik.
+    -->
+    <nav class="nb-pill-group" aria-label="Pilih periode laporan">
+      <a th:href="@{/reports/revenue(periode='hari')}"
+         th:classappend="${r.periode == 'hari'} ? 'is-active'">Hari Ini</a>
+      <a th:href="@{/reports/revenue(periode='bulan')}"
+         th:classappend="${r.periode == 'bulan'} ? 'is-active'">Bulan Ini</a>
+      <a th:href="@{/reports/revenue(periode='tahun')}"
+         th:classappend="${r.periode == 'tahun'} ? 'is-active'">Tahun Ini</a>
+      <a th:href="@{/reports/revenue(periode='semua')}"
+         th:classappend="${r.periode == 'semua'} ? 'is-active'">Semua Data</a>
+    </nav>
 
     <section class="nb-kpi-grid">
       <article class="nb-kpi glass-card">
@@ -24,49 +44,58 @@
       </article>
       <article class="nb-kpi glass-card">
         <div class="nb-kpi__head"><span class="nb-kpi__label">Sewa Dasar</span></div>
-        <div class="nb-kpi__value" style="font-size:1.25rem"
+        <div class="nb-kpi__value nb-kpi__value--uang"
              th:text="${T(id.ac.rentgame.core.support.Format).rupiah(r.sewaDasar)}">Rp 0</div>
         <div class="nb-kpi__meta">durasi &times; tarif saat booking</div>
       </article>
       <article class="nb-kpi glass-card nb-kpi--info">
         <div class="nb-kpi__head"><span class="nb-kpi__label">Stik Tambahan</span></div>
-        <div class="nb-kpi__value" style="font-size:1.25rem"
+        <div class="nb-kpi__value nb-kpi__value--uang"
              th:text="${T(id.ac.rentgame.core.support.Format).rupiah(r.stik)}">Rp 0</div>
         <div class="nb-kpi__meta">biaya stik tambahan</div>
       </article>
       <article class="nb-kpi glass-card nb-kpi--warning">
         <div class="nb-kpi__head"><span class="nb-kpi__label">Perpanjangan</span></div>
-        <div class="nb-kpi__value" style="font-size:1.25rem"
+        <div class="nb-kpi__value nb-kpi__value--uang"
              th:text="${T(id.ac.rentgame.core.support.Format).rupiah(r.perpanjangan)}">Rp 0</div>
         <div class="nb-kpi__meta">seluruh riwayat extend</div>
       </article>
       <article class="nb-kpi glass-card nb-kpi--danger">
         <div class="nb-kpi__head"><span class="nb-kpi__label">Denda Overtime</span></div>
-        <div class="nb-kpi__value" style="font-size:1.25rem"
+        <div class="nb-kpi__value nb-kpi__value--uang"
              th:text="${T(id.ac.rentgame.core.support.Format).rupiah(r.overtime)}">Rp 0</div>
         <div class="nb-kpi__meta">denda keterlambatan</div>
       </article>
-      <article class="nb-kpi glass-card nb-kpi--success">
+      <article class="nb-kpi glass-card">
         <div class="nb-kpi__head"><span class="nb-kpi__label">Total</span></div>
-        <div class="nb-kpi__value" style="font-size:1.25rem"
+        <div class="nb-kpi__value nb-kpi__value--uang"
              th:text="${T(id.ac.rentgame.core.support.Format).rupiah(r.total)}">Rp 0</div>
         <div class="nb-kpi__meta">pendapatan kotor</div>
+      </article>
+      <article class="nb-kpi glass-card nb-kpi--success">
+        <div class="nb-kpi__head"><span class="nb-kpi__label">Estimasi Bersih</span></div>
+        <div class="nb-kpi__value nb-kpi__value--uang"
+             th:text="${T(id.ac.rentgame.core.support.Format).rupiah(r.totalBersih)}">Rp 0</div>
+        <div class="nb-kpi__meta" th:text="|hanya ${r.sesiSelesai} sesi Selesai|">hanya 0 sesi Selesai</div>
       </article>
     </section>
 
     <div class="nb-dash-grid">
       <section class="nb-panel glass-panel">
         <div class="nb-panel__head">
-          <h2>Rekap per Jenis Sewa</h2>
+          <h2>Rekap Omzet per Tipe Bilik</h2>
+          <p th:text="|${#lists.size(r.perTipe)} tipe|">2 tipe</p>
         </div>
         <div class="nb-table-wrap">
           <table class="nb-table">
+            <caption class="visually-hidden">Rekap omzet per tipe bilik</caption>
             <thead>
-              <tr><th scope="col">Jenis Sewa</th><th scope="col">Sesi</th><th scope="col">Jam</th><th scope="col">Pendapatan</th></tr>
+              <tr><th scope="col">Tipe</th><th scope="col">Sesi</th><th scope="col">Jam</th><th scope="col">Omzet</th></tr>
             </thead>
             <tbody>
-              <tr th:each="b : ${r.perJenis}">
-                <td th:text="${b.label}">Di Tempat</td>
+              <tr th:each="b : ${r.perTipe}">
+                <td><span class="nb-chip" th:classappend="${b.label == 'VIP'} ? 'nb-chip--vip'"
+                          th:text="${b.label}">Reguler</span></td>
                 <td class="nb-mono" th:text="${b.sesi}">0</td>
                 <td class="nb-mono" th:text="${b.jam}">0</td>
                 <td class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.pendapatan)}">Rp 0</td>
@@ -86,21 +115,36 @@
 
       <section class="nb-panel glass-panel">
         <div class="nb-panel__head">
-          <h2>Rekap per Tipe Bilik</h2>
+          <h2>Rekap Omzet per Unit Konsol</h2>
+          <p th:text="|${#lists.size(r.perUnit)} unit &middot; urut omzet tertinggi|">8 unit</p>
         </div>
         <div class="nb-table-wrap">
           <table class="nb-table">
+            <caption class="visually-hidden">Rekap omzet per unit konsol</caption>
             <thead>
-              <tr><th scope="col">Tipe</th><th scope="col">Sesi</th><th scope="col">Jam</th><th scope="col">Pendapatan</th></tr>
+              <tr>
+                <th scope="col">ID Unit</th><th scope="col">Nama Konsol</th><th scope="col">Bilik</th>
+                <th scope="col">Tipe</th><th scope="col">Total Jam</th><th scope="col">Total Omzet</th>
+              </tr>
             </thead>
             <tbody>
-              <tr th:each="b : ${r.perTipe}">
-                <td th:text="${b.label}">Reguler</td>
-                <td class="nb-mono" th:text="${b.sesi}">0</td>
-                <td class="nb-mono" th:text="${b.jam}">0</td>
-                <td class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.pendapatan)}">Rp 0</td>
+              <tr th:each="u : ${r.perUnit}">
+                <td class="nb-mono" th:text="${u.idUnit}">PS5-01</td>
+                <td th:text="${u.namaKonsol}">PlayStation 5</td>
+                <td th:text="${u.nomorBilik}">Bilik 01</td>
+                <td><span class="nb-chip" th:classappend="${u.tipeBilik == 'VIP'} ? 'nb-chip--vip'"
+                          th:text="${u.tipeBilik}">Reguler</span></td>
+                <td class="nb-mono" th:text="|${u.jam} jam|">0 jam</td>
+                <td class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(u.omzet)}">Rp 0</td>
               </tr>
             </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row" colspan="4">TOTAL</th>
+                <th class="nb-mono" th:text="|${r.totalJam} jam|">0 jam</th>
+                <th class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).rupiah(r.total)}">Rp 0</th>
+              </tr>
+            </tfoot>
           </table>
         </div>
       </section>

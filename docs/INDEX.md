@@ -51,7 +51,7 @@ Total jalur baca penuh ≈ **20k token** — dibanding membaca seluruh sumber
 | Berapa test? | **62** = 19 core + 43 app | `STATE-OF-BUILD.md` §3 |
 | Berapa rute GET halaman? | **14** (semua `200`) | `ROUTES-AND-UI.md` §1 |
 | Berapa tabel? | **6** kanonik + 3 trigger | `SCHEMA-NOTES.md` |
-| Apakah ada login berkata sandi? | **Tidak.** Portal Member hanya mencocokkan `id_member` + `no_hp` | `README.md` §7 |
+| Apakah ada login berkata sandi? | **Tidak.** Portal Member memilih `id_member` dari daftar, tanpa HP/sandi/OTP | `README.md` §8 |
 | Nilai turunan disimpan? | **Tidak** — 7 field `@Transient` | `ARCHITECTURE.md` §5 |
 | Berapa pendapatan di laporan? | **Rp 1.390.000** (11 sesi, 113 jam) | `STATE-OF-BUILD.md` §5 |
 | Kenapa `-am` wajib di Maven? | Tanpa itu modul `core` tidak dibangun | `CONTRIBUTING.md` §5.7 |

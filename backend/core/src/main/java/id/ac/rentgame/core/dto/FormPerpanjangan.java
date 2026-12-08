@@ -12,10 +12,13 @@ import jakarta.validation.constraints.Size;
  * (hanya booking berstatus 'Berjalan'), tambahan_durasi, biaya_perpanjangan,
  * metode_bayar. batas_kembali_lama / batas_kembali_baru dihitung service
  * (nilai turunan, tidak diinput).
+ *
+ * SEJAK A7 v2: id_perpanjangan TIDAK lagi diketik pengguna. Nilainya dibuat
+ * otomatis oleh PerpanjanganService (EXT-########) dan ditampilkan read-only
+ * pada form. Kolom validasi hanya membatasi panjang bila nilainya dikirim.
  */
 public class FormPerpanjangan {
 
-    @NotBlank(message = "ID perpanjangan wajib diisi.")
     @Size(max = 12, message = "ID perpanjangan maksimal 12 karakter.")
     private String idPerpanjangan;
 

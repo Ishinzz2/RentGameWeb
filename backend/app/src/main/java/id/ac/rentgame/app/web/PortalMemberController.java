@@ -27,11 +27,14 @@ import java.util.List;
 /**
  * Portal Member (M0-M5) sesuai frame "03 Member" pada figma.figcraft.
  *
- * BUKAN autentikasi: M0 mencocokkan id_member + no_hp yang sudah terdaftar
- * (Field/IDMember + Field/NomorHPTerdaftar pada desain), lalu id_member
- * disimpan pada sesi web. Portal ini hanya boleh membaca data miliknya dan
- * membatalkan booking berstatus Menunggu; pencatatan jaminan dan perpanjangan
- * tetap wewenang kasir (aturan 0.2 prompt desain).
+ * SEJAK v3 TIDAK ADA KREDENSIAL: M0 menampilkan daftar member terdaftar dan
+ * pengguna memilih dirinya sendiri; id_member disimpan pada sesi web. Ini
+ * menggantikan pencocokan id_member + no_hp yang lama (permintaan operator:
+ * "hilangkan kredensial yang dibutuhkan untuk login sebagai admin ataupun
+ * user biasa untuk saat ini").
+ *
+ * Portal hanya boleh membaca data miliknya dan membatalkan booking berstatus
+ * Menunggu; pencatatan jaminan dan perpanjangan tetap wewenang kasir.
  */
 @Controller
 @RequestMapping("/member")
@@ -56,7 +59,9 @@ public class PortalMemberController {
     @GetMapping("")
     public String masuk(HttpSession sesi, Model model) {
         if (idMember(sesi) != null) return "redirect:/member/beranda";
-        model.addAttribute("form", new FormMasuk());
+        FormMasuk f = new FormMasuk();
+        model.addAttribute("form", f);
+        model.addAttribute("pilihanMember", portal.daftarMember());
         model.addAttribute("judul", "Pilih Peran");
         model.addAttribute("menuAktif", "masuk");
         return "member-masuk";
@@ -65,10 +70,10 @@ public class PortalMemberController {
     @PostMapping("/masuk")
     public String prosesMasuk(@Valid @ModelAttribute("form") FormMasuk form,
                               BindingResult hasil, HttpSession sesi,
-                              RedirectAttributes ra) {
+                              Model model, RedirectAttributes ra) {
         if (!hasil.hasErrors()) {
             try {
-                Member m = portal.cocokkan(form.getIdMember(), form.getNoHp());
+                Member m = portal.pilih(form.getIdMember());
                 sesi.setAttribute(SESI_MEMBER, m.getIdMember());
                 ra.addFlashAttribute("sukses", "Selamat datang, " + m.getNamaLengkap() + ".");
                 return "redirect:/member/beranda";
@@ -76,6 +81,9 @@ public class PortalMemberController {
                 hasil.reject("global", e.getMessage());
             }
         }
+        model.addAttribute("pilihanMember", portal.daftarMember());
+        model.addAttribute("judul", "Pilih Peran");
+        model.addAttribute("menuAktif", "masuk");
         return "member-masuk";
     }
 
@@ -130,7 +138,6 @@ public class PortalMemberController {
 
         FormBooking f = new FormBooking();
         f.setIdMember(id);
-        // Desain M3: "ID Booking dibuat otomatis saat dikirim" -> bukan input pengguna.
         f.setIdBooking(portal.idBookingBaru());
         f.setJenisSewa(Konstanta.JENIS_DI_TEMPAT);
         f.setJumlahStikTambahan(0);
@@ -151,7 +158,6 @@ public class PortalMemberController {
         String id = idMember(sesi);
         if (id == null) return "redirect:/member";
 
-        // Member tidak boleh mengajukan atas nama member lain.
         form.setIdMember(id);
 
         if (!hasil.hasErrors()) {

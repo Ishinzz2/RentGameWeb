@@ -1,18 +1,24 @@
 package id.ac.rentgame.core.service;
 
+import id.ac.rentgame.core.domain.BookingSesi;
 import id.ac.rentgame.core.domain.Member;
 import id.ac.rentgame.core.dto.FormMember;
 import id.ac.rentgame.core.repository.BookingSesiRepository;
 import id.ac.rentgame.core.repository.MemberRepository;
 import id.ac.rentgame.core.support.AturanBisnisException;
+import id.ac.rentgame.core.support.Konstanta;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 /**
- * Operasi tulis Data Master Member (tambah / ubah / hapus).
+ * Operasi tulis Data Master Member (tambah / ubah / hapus) + pembacaan daftar.
  *
  * Dua aturan yang dijaga di sini mencerminkan constraint database:
  *   1. UNIQUE(no_hp) dan UNIQUE(email)  -> pesan ramah, bukan error 500.
@@ -20,6 +26,10 @@ import java.util.List;
  *      tidak boleh dihapus; jumlah booking disebutkan agar kasir tahu sebabnya.
  * Keduanya juga tetap dijaga MySQL, jadi service ini adalah lapisan pesan —
  * bukan pengganti constraint.
+ *
+ * INDIKATOR AKTIF (A2): member disebut AKTIF bila ia punya booking berstatus
+ * `Berjalan` saat ini. Sumbernya query nyata ke tb_booking_sesi, bukan field
+ * baru di database — skema tidak menyimpan status aktif.
  */
 @Service
 public class MemberService {
@@ -35,6 +45,37 @@ public class MemberService {
     @Transactional(readOnly = true)
     public List<Member> semua() {
         return memberRepo.findAllByOrderByNamaLengkapAsc();
+    }
+
+    /** Pencarian daftar member berdasarkan ID atau nama (tidak peka huruf besar/kecil). */
+    @Transactional(readOnly = true)
+    public List<Member> cari(String kataKunci) {
+        String k = kataKunci == null ? "" : kataKunci.trim().toLowerCase(Locale.ROOT);
+        if (k.isEmpty()) return semua();
+        List<Member> hasil = new ArrayList<>();
+        for (Member m : semua()) {
+            boolean cocokId = m.getIdMember() != null
+                    && m.getIdMember().toLowerCase(Locale.ROOT).contains(k);
+            boolean cocokNama = m.getNamaLengkap() != null
+                    && m.getNamaLengkap().toLowerCase(Locale.ROOT).contains(k);
+            if (cocokId || cocokNama) hasil.add(m);
+        }
+        return hasil;
+    }
+
+    /**
+     * ID member yang sedang menyewa (punya booking `Berjalan`).
+     * Dipakai template untuk menyalakan indikator hijau di daftar member.
+     */
+    @Transactional(readOnly = true)
+    public Set<String> idAktif() {
+        Set<String> ids = new HashSet<>();
+        for (BookingSesi b : bookingRepo.findByStatus(Konstanta.STATUS_BERJALAN)) {
+            if (b.getMember() != null && b.getMember().getIdMember() != null) {
+                ids.add(b.getMember().getIdMember());
+            }
+        }
+        return ids;
     }
 
     @Transactional(readOnly = true)

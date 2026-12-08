@@ -290,47 +290,47 @@ Aturan yang mengikat lapisan ini:
   bukan violet→cyan mockup: ujung cyan membuat teks putih jatuh ke 2.77:1. Varian gelap
   memakai tinta `#0e1030` di atas `--nb-accent-hover` → `#9b86ff` (>= 5.2:1).
 
-#### Sidebar melayang (`frontend/src/styles/sidebar-floating.css`)
+#### Sidebar statis (`frontend/src/styles/sidebar-floating.css`)
 
 Lapisan ketiga setelah `layout-v2.css`; **satu-satunya pemilik** aturan
-`.nb-sidebar` / `.nb-nav` / `.nb-brand-copy` / `.nb-monogram` / `.nb-main`. Aturan sidebar di
-`components.css` dan `layout-v2.css` sudah dihapus — dua pemilik pernah membuat
-hover-expand mati diam-diam karena cascade saling menimpa.
+`.nb-sidebar` / `.nb-nav` / `.nb-brand-copy` / `.nb-monogram` / `--nb-sidebar-w`.
+Nama berkas dipertahankan agar riwayat tetap terbaca, tetapi **mekanisme melayang
+sudah dibatalkan** (keputusan operator 2026-12-08: *"batalkan konsep floating untuk
+sidebar"*). Aturan sidebar di `components.css` dan `layout-v2.css` tetap dihapus —
+dua pemilik pernah membuat perilaku sidebar mati diam-diam karena cascade saling
+menimpa.
 
-Mekanisme yang berlaku (keputusan sistem, bukan salinan mockup):
+Mekanisme yang berlaku:
 
-- **Desktop (`>= 993px`) keadaan dasar = RAIL 72 px.** Kursor masuk area sidebar atau fokus
-  keyboard (`:hover` / `:focus-within`) langsung melebarkan kapsul ke **248 px** secara
-  melayang (`position: fixed`, `z-index` 1030 → 1045) dengan Spring `320 ms
-  cubic-bezier(.22,1,.36,1)`. Kursor keluar → kembali ke rail.
-- **Konten TIDAK bergeser saat hover.** `--nb-sidebar-w` tetap **88 px** (24 + 72 + 24 − 32
-  gutter) di keadaan rail, sehingga kapsul 248 px mengambang di atas konten tanpa reflow.
-  Ini alasan hover-expand tidak lagi terasa "kedip" seperti versi mockup.
-- **Tombol topbar `data-aksi="sidebar"` = PIN, bukan collapse.** Saat dipin,
-  `body.sidebar-pinned` menahan kapsul 248 px **dan** menggeser konten ke **264 px**
-  (24 + 248 + 24 − 32). Preferensi disimpan di `localStorage["nb-sidebar-pinned"]` dan
-  dipulihkan hanya pada layar `>= 993px`.
+- **Desktop (`>= 993px`) = kapsul tetap 264 px**, `position: fixed` di `left: 24px`,
+  `top: 24px`, tinggi `100dvh - 48px`, radius 28, glass alpha 0.86. Label navigasi
+  **selalu tampil**; tidak ada rail, tidak ada hover-expand, tidak ada `width`
+  transition pada sidebar.
+- **Konten digeser tetap `--nb-sidebar-w: 312px`** (24 gap + 264 lebar + 24 gap).
+  Tidak ada `body.sidebar-pinned` dan tidak ada `localStorage` preferensi sidebar:
+  satu-satunya keadaan sidebar di desktop adalah "terbuka".
 - **Mobile (`<= 992px`) = drawer + tirai.** `body.sidebar-open` memunculkan sidebar
   (`translateX(0)`, `--nb-sidebar-w: 0`) dan `body.sidebar-open::after` menjadi scrim
-  `rgba(15,23,42,.42)` + blur 3 px. Klik di luar menutup; handler-nya **hanya** di `app.js`
-  (delegasi klik global) — jangan menambah handler kedua.
-- **Label, judul kelompok, dan merek memakai `display: revert` + `animation: nb-label-masuk`
-  saat kapsul terbuka.** Jangan diganti `display: none`/`block` pada selector terbuka:
-  transisi label butuh keadaan `revert` agar tetap bisa dianimasikan.
-- **Kaki sidebar `position: sticky` + latar `--nb-float-foot-bg` (0.94).** Pada viewport
-  pendek (mis. 700 px) daftar nav boleh di-scroll, tetapi Cetak / Ganti Peran / Tema harus
-  selalu terlihat. Menghapus `sticky` atau latarnya membuat tombol tertutup isi gulir.
-- **Offset dihitung, bukan ditebak:** mengubah `--nb-float-gap` / `--nb-float-w` /
-  `--nb-float-rail` **wajib** disertai penyesuaian `--nb-sidebar-w` (88 rail / 264 pinned),
-  kalau tidak konten bertumpuk atau menyisakan celah.
-- **`backdrop-filter` dipakai kembali di lapisan ini** (kaca alpha 0.78). Kontras **wajib**
+  `rgba(15,23,42,.42)` + blur 3 px. Klik di luar menutup; handler-nya **hanya** di
+  `app.js` (delegasi klik global) — jangan menambah handler kedua.
+- **Tombol topbar `data-aksi="sidebar"` hanya bermakna di mobile**; di desktop ia
+  men-toggle `sidebar-open` yang tidak berefek visual (sidebar memang selalu terbuka).
+  Jangan menghidupkan kembali logika pin tanpa memperbarui bagian ini.
+- **Kaki sidebar `position: sticky` + latar `--nb-float-foot-bg` (0.96).** Pada
+  viewport pendek (mis. 700 px) daftar nav boleh di-scroll, tetapi Cetak / Ganti
+  Peran / Tema harus selalu terlihat. Menghapus `sticky` atau latarnya membuat tombol
+  tertutup isi gulir.
+- **Offset dihitung, bukan ditebak:** mengubah `--nb-float-gap` atau `--nb-float-w`
+  **wajib** disertai penyesuaian `--nb-sidebar-w` (kini tunggal: 312px), kalau tidak
+  konten bertumpuk atau menyisakan celah.
+- **`backdrop-filter` dipakai di lapisan ini** (kaca alpha 0.86). Kontras **wajib**
   diukur dengan komposit alpha seluruh ancestor, ambang tetap >= 4.5:1.
-- **Topbar ikut mengambang** (radius 20, glass 0.78, sticky `top: 24px`) agar bahasa visual
+- **Topbar tetap mengambang** (radius 20, glass, sticky `top: 24px`) agar bahasa visual
   konsisten, dan tetap `display: none` saat `@media print`.
 - **`prefers-reduced-motion` mematikan seluruh transisi/animasi lapisan ini** (termasuk
-  `nb-label-masuk` dan scrim), bukan sekadar mempercepatnya.
-- **Halaman cetak tidak boleh terkena lapisan ini**: `@media print` menyembunyikan sidebar
-  dan topbar serta mengembalikan `margin/padding` `.nb-main` ke 0.
+  scrim drawer), bukan sekadar mempercepatnya.
+- **Halaman cetak tidak boleh terkena lapisan ini**: `@media print` menyembunyikan
+  sidebar dan topbar serta mengembalikan `margin/padding` `.nb-main` ke 0.
 
 Kontrak JS (`frontend/assets/js/app.js`) yang mengikat lapisan ini: atribut `data-aksi`
 (`tema`/`cetak`/`sidebar`) plus `data-batas`, `data-cari`, `data-bilik-toggle`,
@@ -474,7 +474,7 @@ Perubahan dianggap selesai hanya jika **semua** terpenuhi:
 | Method | Rute | Guna |
 |---|---|---|
 | GET | `/` | Dashboard operasional |
-| GET | `/members` | Daftar member |
+| GET | `/members?q=` | Daftar member + pencarian ID/nama + indikator Aktif/Terdaftar |
 | GET | `/members/baru` | Form tambah member |
 | POST | `/members` | Simpan member baru |
 | GET | `/members/{id}/ubah` | Form ubah member |
@@ -482,8 +482,9 @@ Perubahan dianggap selesai hanya jika **semua** terpenuhi:
 | GET | `/members/{id}/hapus` | Konfirmasi hapus member |
 | POST | `/members/{id}/hapus` | Hapus member |
 | GET/POST | `/units`, `/units/baru`, `/units/{id}`, `/units/{id}/ubah`, `/units/{id}/hapus` | Idem untuk Unit Konsol |
-| GET/POST | `/games`, `/games/baru`, `/games/{id}`, `/games/{id}/ubah`, `/games/{id}/hapus` | Idem untuk Katalog Game |
-| GET | `/bookings?status=` | Booking & Sesi + filter status |
+| GET | `/games?idGame=&idUnit=&judul=&genre=&rating=` | Katalog Game + 5 filter (bukan sort) |
+| GET/POST | `/games/baru`, `/games/{id}`, `/games/{id}/ubah`, `/games/{id}/hapus` | Form & hapus Katalog Game |
+| GET | `/bookings?status=&pilih=` | Booking & Sesi + filter status + Detail Transaksi (`pilih`) |
 | GET | `/bookings/baru` | Form buat booking |
 | POST | `/bookings` | Simpan booking baru (status Menunggu) |
 | POST | `/bookings/{id}/serah` | Serah unit / check-in (Menunggu → Berjalan) |
@@ -495,11 +496,11 @@ Perubahan dianggap selesai hanya jika **semua** terpenuhi:
 | POST | `/jaminan/{id}/kembalikan` | Tandai jaminan Dikembalikan |
 | POST | `/jaminan/{id}/sita` | Tandai jaminan Disita/Hangus |
 | GET | `/extend` | Perpanjangan (riwayat + form) |
-| POST | `/extend` | Catat perpanjangan (booking Berjalan) |
-| GET | `/reports/revenue` | Laporan Pendapatan & Denda |
+| POST | `/extend` | Catat perpanjangan; `idPerpanjangan` dibuat sistem (`EXT-########`), bukan diketik |
+| GET | `/reports/revenue?periode=` | Laporan Pendapatan & Denda + periode `hari|bulan|tahun|semua` + Estimasi Bersih |
 | GET | `/reports/inventory` | Laporan Inventaris & Game |
-| GET | `/member` | Portal Member M0 - Pilih Peran / Masuk (pencocokan id_member + no_hp) |
-| POST | `/member/masuk` | Cocokkan id_member + no_hp, lalu simpan id_member pada sesi web |
+| GET | `/member` | Portal Member M0 - Pilih Peran / Masuk (pilih member terdaftar, **tanpa kredensial**) |
+| POST | `/member/masuk` | Simpan `idMember` pilihan pada sesi web (tidak ada kata sandi/HP/OTP) |
 | POST | `/member/keluar` | Hapus id_member dari sesi (Ganti Peran) |
 | GET | `/member/beranda` | M1 Beranda member (sesi aktif, unit tersedia, 3 booking terakhir) |
 | GET | `/member/katalog` | M2 Katalog unit + game (read-only) |
@@ -510,7 +511,7 @@ Perubahan dianggap selesai hanya jika **semua** terpenuhi:
 | GET/POST | `/member/profil` | M5 Profil: tampilkan + simpan perubahan data member |
 
 | GET | `/masuk` | Halaman entry "Pilih Peran" (Admin/Kasir → `/`, Member → `/member`) |
-| GET | `/reports/revenue/cetak` | Versi cetak A4 Laporan Pendapatan (tanpa chrome) |
+| GET | `/reports/revenue/cetak?periode=` | Versi cetak A4 Laporan Pendapatan (tanpa chrome; periode sama dengan layar) |
 | GET | `/reports/inventory/cetak` | Versi cetak A4 Laporan Inventaris (tanpa chrome) |
 
 Aturan yang mengikat rute tulis:
@@ -521,11 +522,14 @@ Aturan yang mengikat rute tulis:
 - Kegagalan aturan bisnis dikembalikan sebagai **pesan validasi form** (`BindingResult`)
   untuk simpan, dan **flash `gagal`** untuk hapus — tidak pernah stack trace 500.
 - Semua pesan berbahasa Indonesia dan siap tampil apa adanya.
-- **Rute `/member/**` bukan autentikasi.** M0 hanya mencocokkan `id_member` + `no_hp` yang
-  sudah terdaftar (desain `Field/IDMember` + `Field/NomorHPTerdaftar`), tanpa kata sandi,
-  OTP, atau pembuatan akun. Sesi web hanya menyimpan `id_member`; otorisasi tetap dicek di
-  controller (booking yang dibatalkan harus milik member pada sesi). Menambah login
-  sungguhan tetap **di luar cakupan** (§7).
+- **Rute `/member/**` bukan autentikasi, dan sejak v3 tidak meminta kredensial apa pun.**
+  M0 menampilkan dropdown member terdaftar; pengguna memilih dirinya sendiri lalu sesi web
+  menyimpan `id_member`. Tidak ada kata sandi, OTP, pencocokan nomor HP, atau pembuatan akun.
+  Otorisasi tetap dicek di controller (booking yang dibatalkan harus milik member pada sesi).
+  Menambah login sungguhan tetap **di luar cakupan** (§7).
+- **ID turunan tidak diketik pengguna.** `id_perpanjangan` dibuat service (`EXT-########`
+  dari ID terbesar di database) dan dirender read-only; `id_booking` pada portal Member juga
+  otomatis. Kasir hanya memilih booking yang sedang berjalan.
 - **Member tidak boleh mengubah nilai turunan.** Seluruh `total_tagihan`, `jadwal_selesai`,
   `batas_kembali_efektif`, dan `total_perpanjangan` dirender read-only dari `Perhitungan`.
   Pencatatan jaminan & perpanjangan tetap wewenang kasir.
@@ -660,4 +664,5 @@ jangan dibuat.
 | 2026-12-07 | **Sidebar melayang ber-hover**: default rail 72 px, hover/fokus melebarkan kapsul ke 248 px melayang (Spring 320 ms) tanpa reflow konten; tombol topbar menjadi *pin* (`body.sidebar-pinned` → konten 264 px, `localStorage`). Kepemilikan aturan sidebar disatukan ke `sidebar-floating.css` (aturan sidebar di `components.css`/`layout-v2.css` dihapus), `app.js` ditulis ulang ES2015+, dan gate kualitas baru ESLint + Stylelint (`npm run verify`) |
 | 2026-12-07 | **Pengujian otomatis + CI**: 9 test MockMvc untuk seluruh controller `app` (43 test, `standaloneSetup` + `LocalValidatorFactoryBean`, tanpa database) melengkapi 19 test `core`; `.github/workflows/ci.yml` menjalankan `mvn verify` dan `npm run verify` pada push `main`/`feat/**` dan pull request. Seksi 5.7 mencatat aturan `-am`, `setViewResolvers`, dan assertion `global` error |
 | 2026-12-08 | **Dokumentasi untuk AI agent**: tambah `README.md` dan 4 dokumen baru (`docs/INDEX.md` peta baca + perkiraan token, `docs/CODEBASE-MAP.md` peta berkas/peran, `docs/ROUTES-AND-UI.md` kontrak rute+model+`data-*`+fakta UI terukur, `docs/STATE-OF-BUILD.md` snapshot angka terverifikasi). Koreksi klaim usang: RUNBOOK (9→14 rute, 19→62 test, rute cetak terpisah), SCHEMA-NOTES (path `core/support/Perhitungan.java`), SEED-NOTES (rekap VIP `135.000`→`160.000`), ARCHITECTURE (tabel lapisan tampilan v2), DESIGN-TOKENS (+token permukaan/badge/skala kontrol) |
+| 2026-12-08 | **Revisi UI v3 (11 permintaan operator)**: (1) dashboard "Sesi Berjalan" dapat tombol Lihat Semua Booking; (2) tombol tambah di sudut kanan atas dihapus dari fragmen topbar; (3) Booking & Sesi mendapat panel Detail Transaksi + tombol Check-out & Pembayaran per baris (`?pilih=`); (4) **konsep sidebar melayang dibatalkan** — sidebar statis 264 px, label selalu tampil, konten 312 px, logika rail/hover/pin + `localStorage` dihapus dari CSS & `app.js`; (5) ID Perpanjangan dibuat sistem dan read-only; (6) laporan pendapatan dapat periode (hari/bulan/tahun/semua) + baris KPI Estimasi Bersih (hanya sesi `Selesai`); (7) rekap jadi "Rekap Omzet per Tipe Bilik" (VIP/Reguler) + "Rekap Omzet per Unit Konsol" (ID Unit, Nama Konsol, Bilik, Tipe, Total Jam, Total Omzet); (8) member dapat indikator Aktif (hijau) / Terdaftar (biru) dari query `Berjalan`, subjudul "pelanggan terdaftar" dihapus; (9) chip VIP emas (`--nb-vip-*`, specificity `body .nb-chip--vip`); (10) login Admin & Member tanpa kredensial; (11) filter katalog game (idGame/unit/judul/genre/rating) & pencarian member (ID/nama); (12) halaman cetak A8 ditulis ulang sesuai `Proto/A8 Cetak Pendapatan` (Letterhead, SummaryBox, A. per Tipe, B. per Unit, tanda tangan). Gate: 19 core + 43 app test hijau, ESLint/Stylelint rc=0, 12 rute `200`. |
 | 2026-12-08 | **Prasyarat instalasi di README**: tambah §2 `README.md` (227 baris, 11.083 B) berisi tabel komponen wajib + versi terukur dari mesin ini (JDK Temurin 25.0.5.1+2, Maven 3.10.2 lokal di `.tools/`, Node 26.14.0/CI 22, npm 11.21.3, MySQL 9.4.0 Laragon :3306, Git 2.56.1), daftar 7 dependensi frontend dari `package-lock.json`, daftar eksplisit yang TIDAK perlu dipasang (Docker/Testcontainers, Gradle, unduh font CDN), dan §2.4 cek cepat 5 perintah. Sekaligus perbaiki inkonsistensi nyata: script `package.json` `fonts` dihapus (menunjuk `scripts/fetch-fonts.mjs` yang tidak ada, `MODULE_NOT_FOUND`), `./mvnw` di §5.1/§5.2/§5.5 dan pohon struktur diganti `mvn` + catatan wrapper rusak, `npm install` -> `npm ci` |

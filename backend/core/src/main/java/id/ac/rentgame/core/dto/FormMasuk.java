@@ -6,18 +6,19 @@ import jakarta.validation.constraints.Size;
 /**
  * Form M0 "Pilih Peran / Masuk" pada portal Member.
  *
- * Ini BUKAN autentikasi: tidak ada password, tidak ada pembuatan akun. Member
- * cukup menyebut id_member dan no_hp yang sudah terdaftar di tb_member, sesuai
- * desain Member/M0-PilihPeran (Field/IDMember + Field/NomorHPTerdaftar).
+ * SEJAK v3: tidak ada kredensial sama sekali. Member cukup MEMILIH dirinya dari
+ * daftar member terdaftar (dropdown), lalu sesi web menyimpan id_member.
+ * Nomor HP tetap dibaca untuk ditampilkan sebagai konfirmasi, tetapi tidak
+ * pernah dicocokkan sebagai kata sandi — riwayat pencocokan id+hp dihapus
+ * atas permintaan operator ("hilangkan kredensial yang dibutuhkan untuk login").
  */
 public class FormMasuk {
 
-    @NotBlank(message = "ID member wajib diisi.")
+    @NotBlank(message = "Pilih member terlebih dahulu.")
     @Size(max = 10, message = "ID member maksimal 10 karakter.")
     private String idMember;
 
-    @NotBlank(message = "Nomor HP wajib diisi.")
-    @Size(max = 15, message = "Nomor HP maksimal 15 karakter.")
+    /** Hanya untuk tampilan konfirmasi; tidak divalidasi, tidak dicocokkan. */
     private String noHp;
 
     public String getIdMember() { return idMember; }

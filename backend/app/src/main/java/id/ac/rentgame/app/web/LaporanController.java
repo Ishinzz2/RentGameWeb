@@ -1,15 +1,22 @@
 package id.ac.rentgame.app.web;
 
 import id.ac.rentgame.core.service.LaporanService;
+import id.ac.rentgame.core.support.Format;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDateTime;
 
-import id.ac.rentgame.core.support.Format;
-
-/** A8, A9 - Laporan Pendapatan & Denda, Laporan Inventaris & Game. */
+/**
+ * A8, A9 - Laporan Pendapatan & Denda, Laporan Inventaris & Game.
+ *
+ * PERIODE (A8 v2): parameter `periode` menerima hari | bulan | tahun | semua.
+ * Nilai tak dikenal dinormalisasi ke `tahun` oleh service, jadi URL sembarang
+ * tidak pernah menghasilkan error 500. Halaman cetak menerima parameter yang
+ * sama supaya angka di layar dan di kertas selalu identik.
+ */
 @Controller
 public class LaporanController {
 
@@ -20,8 +27,9 @@ public class LaporanController {
     }
 
     @GetMapping("/reports/revenue")
-    public String pendapatan(Model model) {
-        model.addAttribute("r", laporan.pendapatan());
+    public String pendapatan(@RequestParam(name = "periode", required = false) String periode,
+                             Model model) {
+        model.addAttribute("r", laporan.pendapatan(periode));
         model.addAttribute("dicetak", Format.tanggalJam(LocalDateTime.now()));
         model.addAttribute("menuAktif", "pendapatan");
         return "revenue";
@@ -36,14 +44,11 @@ public class LaporanController {
         return "inventory";
     }
 
-    /**
-     * Halaman cetak A4 — figma.figcraft `Admin/Laporan/Pendapatan-Cetak`
-     * (794x1123, padding 48). Halaman ini putih bersih, tanpa sidebar/topbar:
-     * chrome aplikasi disembunyikan lewat @media print dan tombol "Cetak".
-     */
+    /** Halaman cetak A4 — figma.figcraft `Proto/A8 Cetak Pendapatan`. */
     @GetMapping("/reports/revenue/cetak")
-    public String pendapatanCetak(Model model) {
-        model.addAttribute("r", laporan.pendapatan());
+    public String pendapatanCetak(@RequestParam(name = "periode", required = false) String periode,
+                                  Model model) {
+        model.addAttribute("r", laporan.pendapatan(periode));
         model.addAttribute("dicetak", Format.tanggalJam(LocalDateTime.now()));
         return "revenue-cetak";
     }
@@ -54,8 +59,6 @@ public class LaporanController {
         var baris = laporan.inventaris();
         var game = laporan.game();
 
-        // SummaryBox halaman cetak: seluruh angka dihitung dari data nyata,
-        // tidak ada angka statis di template (aturan CONTRIBUTING §6 butir 5).
         long tersedia = 0, dipakai = 0, maintenance = 0;
         for (var b : baris) {
             String s = b.getUnit().getStatusUnit();

@@ -44,7 +44,7 @@ class GameControllerTest {
         LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
 
-        mvc = MockMvcBuilders.standaloneSetup(new GameController(game, unit))
+        mvc = MockMvcBuilders.standaloneSetup(new GameController(game))
                 .setViewResolvers(pemandangan())
                 .setValidator(validator)
                 .build();

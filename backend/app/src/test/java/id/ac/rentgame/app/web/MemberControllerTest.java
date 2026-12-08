@@ -13,6 +13,7 @@ import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -41,7 +42,9 @@ class MemberControllerTest {
     @BeforeEach
     void siapkan() {
         service = mock(MemberService.class);
-        when(service.semua()).thenReturn(List.of());
+        when(service.cari(any())).thenReturn(List.of());
+        when(service.idAktif()).thenReturn(java.util.Set.of());
+        when(service.jumlah()).thenReturn(0L);
         when(service.formUbah(anyString())).thenReturn(formContoh());
 
         LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();

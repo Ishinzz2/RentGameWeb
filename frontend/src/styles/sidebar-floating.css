@@ -1,64 +1,49 @@
 /* ============================================================================
-   SIDEBAR MELAYANG (floating glass) — PEMILIK TUNGGAL geometri sidebar
+   SIDEBAR STATIS (v3) — PEMILIK TUNGGAL geometri sidebar
    ----------------------------------------------------------------------------
-   Acuan rasa visual: figma.figcraft
-     - `DS/06 Floating Glass Sidebar` -> Sidebar/Admin-Expanded
-       248x976 @ (24,24), radius 36, fill #FFFFFFC7, backgroundBlur 24,
-       dropShadow 0/8/24 + innerShadow 0/1/1, border #CBD5E199
-     - Sidebar/Admin-Collapsed 72x976 (rail ikon)
-     - Konten mulai x=296 (terbuka) dan x=120 (rail) = 24 + lebar + 24
+   KEPUTUSAN v3 (permintaan operator): "batalkan konsep floating untuk sidebar".
+   Mekanisme rail + hover-expand + pin dihapus seluruhnya. Sidebar kini kapsul
+   tetap 264 px di kiri, label SELALU tampil, konten digeser 312 px
+   (24 gap + 264 lebar + 24 gap). Tidak ada transform, tidak ada
+   width-transition, tidak ada localStorage pin.
 
-   MEKANISME (keputusan sistem, bukan salinan 1:1)
-     - Desktop: keadaan dasar = RAIL 72 px. Kursor masuk ke area sidebar atau
-       fokus keyboard -> kapsul melebar ke 248 px MELAYANG di atas konten.
-       Konten TIDAK bergeser (--nb-sidebar-w tetap 88 px), jadi tidak ada
-       reflow maupun kedip saat hover.
-     - Tombol topbar "pin" menahan kapsul terbuka (body.sidebar-pinned) dan
-       menggeser konten ke 264 px. Preferensi disimpan di localStorage.
-     - Mobile (<= 992 px): drawer + scrim, dikendalikan body.sidebar-open.
+   Mobile (<= 992 px): drawer + scrim seperti sebelumnya, dikendalikan
+   body.sidebar-open. Tombol topbar tetap satu-satunya pemicu.
 
-   ATURAN KEPEMILIKAN: berkas ini satu-satunya pemilik aturan sidebar. Jangan
-   menaruh .nb-sidebar/.nb-nav/.nb-brand-copy di layout-v2.css — dua pemilik
-   membuat cascade saling menimpa dan hover-expand pernah mati diam-diam.
+   ATURAN KEPEMILIKAN: berkas ini satu-satunya pemilik aturan .nb-sidebar /
+   .nb-nav / .nb-brand-copy / --nb-sidebar-w. Jangan menaruhnya di
+   layout-v2.css atau components.css.
    ========================================================================== */
 
 :root {
   --nb-float-gap: 24px;
-  --nb-float-w: 248px;
-  --nb-float-rail: 72px;
-  --nb-float-r: 36px;
-  --nb-float-glass: rgba(255, 255, 255, 0.78);
-  --nb-float-glass-dark: rgba(17, 20, 44, 0.74);
-  /* Latar kaki sidebar: pekat supaya nav di atasnya tidak tembus isi gulir. */
-  --nb-float-foot-bg: rgba(255, 255, 255, 0.94);
-  --nb-float-foot-bg-dark: rgba(17, 20, 44, 0.94);
+  --nb-float-w: 264px;
+  --nb-float-r: 28px;
+  --nb-float-glass: rgba(255, 255, 255, 0.86);
+  --nb-float-glass-dark: rgba(17, 20, 44, 0.82);
+  --nb-float-foot-bg: rgba(255, 255, 255, 0.96);
+  --nb-float-foot-bg-dark: rgba(17, 20, 44, 0.96);
   --nb-float-border: rgba(203, 213, 225, 0.65);
-  --nb-float-shadow: 0 8px 24px rgba(15, 23, 42, 0.10),
+  --nb-float-shadow: 0 8px 24px rgba(15, 23, 42, 0.08),
                      0 2px 6px rgba(15, 23, 42, 0.04),
                      inset 0 1px 1px rgba(255, 255, 255, 0.90);
   --nb-float-shadow-dark: 0 12px 30px rgba(0, 0, 0, 0.45),
                           0 2px 6px rgba(0, 0, 0, 0.30),
                           inset 0 1px 1px rgba(255, 255, 255, 0.08);
-  --nb-float-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --nb-float-dur: 320ms;
 
-  /* Offset konten keadaan dasar (rail): 24 (gap) + 72 (rail) + 24 (gap)
-     - 32 (gutter .nb-main) = 88 px. */
-  --nb-sidebar-w: 88px;
+  /* Offset konten: 24 (gap) + 264 (lebar) + 24 (gap) = 312 px. */
+  --nb-sidebar-w: 312px;
 }
 
-/* Konten digeser hanya saat sidebar DIPIN, bukan saat hover. */
-body.sidebar-pinned { --nb-sidebar-w: 264px; }
-
-/* ------------------------------------------------------- kapsul melayang --- */
+/* ------------------------------------------------------- kapsul sidebar --- */
 body .nb-sidebar {
   position: fixed;
   top: var(--nb-float-gap);
   left: var(--nb-float-gap);
-  width: var(--nb-float-rail);
+  width: var(--nb-float-w);
   height: calc(100vh - (var(--nb-float-gap) * 2));
   height: calc(100dvh - (var(--nb-float-gap) * 2));
-  padding: 20px 10px;
+  padding: 20px 14px;
   border-radius: var(--nb-float-r);
   border: 1px solid var(--nb-float-border);
   background-color: var(--nb-float-glass);
@@ -71,13 +56,6 @@ body .nb-sidebar {
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: none;
-  transform: translateZ(0);
-  will-change: width;
-  transition:
-    width var(--nb-float-dur) var(--nb-float-ease),
-    padding var(--nb-float-dur) var(--nb-float-ease),
-    box-shadow 200ms ease,
-    background-color 200ms ease;
   z-index: 1030;
 }
 
@@ -90,8 +68,8 @@ body .nb-sidebar__brand {
   gap: 12px;
   min-height: 48px;
   min-width: 0;
-  justify-content: center;
-  padding: 6px 0 16px;
+  justify-content: flex-start;
+  padding: 2px 8px 16px;
 }
 
 body .nb-brand-copy {
@@ -130,7 +108,6 @@ body .nb-sidebar__section {
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--nb-text-muted);
-  transition: opacity 180ms ease;
 }
 
 /* --------------------------------------------------------- tautan navigasi --- */
@@ -149,11 +126,11 @@ body .nb-nav__link {
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 12px;
   width: 100%;
   min-height: 42px;
-  padding: 0;
+  padding: 0 10px;
   border: 0;
   border-radius: 12px;
   background: transparent;
@@ -162,14 +139,10 @@ body .nb-nav__link {
   font-size: 0.85rem;
   font-weight: 500;
   line-height: 1.2;
-  letter-spacing: 0;
   text-decoration: none;
   text-align: left;
   cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    transform 200ms var(--nb-float-ease);
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 body .nb-nav__link:hover {
@@ -181,7 +154,6 @@ body .nb-nav__link.is-active {
   background-color: var(--nb-accent-soft);
   color: var(--nb-accent-ink);
   font-weight: 600;
-  box-shadow: none;
 }
 
 /* Penanda aktif: bilah tipis di tepi kiri, bukan blok warna penuh. */
@@ -222,13 +194,10 @@ body .nb-nav__label {
   white-space: nowrap;
 }
 
-/* Kaki sidebar (Cetak / Ganti Peran / Tema) harus SELALU terjangkau.
-   Sidebar adalah flex-column dengan overflow-y:auto; margin-top:auto saja tidak
-   cukup saat isi lebih tinggi dari viewport (audit 700px: footTerlihat=false).
-   Sticky + latar pekat membuat kaki menempel di bawah saat konten digulir. */
+/* Kaki sidebar (Cetak / Ganti Peran / Tema) harus SELALU terjangkau. */
 body .nb-sidebar__foot {
   position: sticky;
-  bottom: -20px;              /* menutup padding bawah sidebar */
+  bottom: -20px;
   margin-top: auto;
   display: flex;
   flex-direction: column;
@@ -248,77 +217,7 @@ html[data-theme="dark"] body .nb-sidebar__foot {
   border-top-color: rgba(255, 255, 255, 0.10);
 }
 
-/* Label masuk dengan lembut saat kapsul melebar. */
-@keyframes nb-label-masuk {
-  from { opacity: 0; transform: translateX(-6px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-
-/* ============================ DESKTOP: RAIL + HOVER ========================= */
-@media (min-width: 993px) {
-
-  /* --- keadaan dasar: RAIL (ikon saja) --- */
-  body .nb-sidebar .nb-brand-copy,
-  body .nb-sidebar .nb-sidebar__section,
-  body .nb-sidebar .nb-nav__label { display: none; }
-
-  /* --- TERBUKA: dipin ATAU hover/fokus. Melayang di atas konten (z naik),
-         lebar konten tidak berubah sehingga tidak ada reflow. --- */
-  body.sidebar-pinned .nb-sidebar,
-  body .nb-sidebar:hover,
-  body .nb-sidebar:focus-within {
-    width: var(--nb-float-w);
-    padding: 20px 16px;
-    z-index: 1045;               /* di atas topbar (900) & konten */
-    box-shadow: var(--nb-float-shadow);
-  }
-
-  body.sidebar-pinned .nb-sidebar .nb-brand-copy,
-  body.sidebar-pinned .nb-sidebar .nb-sidebar__section,
-  body.sidebar-pinned .nb-sidebar .nb-nav__label,
-  body .nb-sidebar:hover .nb-brand-copy,
-  body .nb-sidebar:hover .nb-sidebar__section,
-  body .nb-sidebar:hover .nb-nav__label,
-  body .nb-sidebar:focus-within .nb-brand-copy,
-  body .nb-sidebar:focus-within .nb-sidebar__section,
-  body .nb-sidebar:focus-within .nb-nav__label {
-    display: revert;
-    animation: nb-label-masuk 300ms var(--nb-float-ease) both;
-  }
-
-  body.sidebar-pinned .nb-sidebar .nb-sidebar__brand,
-  body .nb-sidebar:hover .nb-sidebar__brand,
-  body .nb-sidebar:focus-within .nb-sidebar__brand {
-    justify-content: flex-start;
-    padding: 2px 8px 16px;
-  }
-
-  body.sidebar-pinned .nb-sidebar .nb-nav__link,
-  body .nb-sidebar:hover .nb-nav__link,
-  body .nb-sidebar:focus-within .nb-nav__link {
-    justify-content: flex-start;
-    padding: 0 10px;
-  }
-
-  body.sidebar-pinned .nb-sidebar .nb-monogram,
-  body .nb-sidebar:hover .nb-monogram,
-  body .nb-sidebar:focus-within .nb-monogram { margin-inline: 0; }
-
-  /* Saat rail: ikon terpusat. */
-  body .nb-sidebar .nb-monogram { margin-inline: auto; }
-
-  body .nb-nav__link:hover { transform: translateX(2px); }
-  body .nb-sidebar:not(:hover):not(:focus-within) .nb-nav__link:hover { transform: none; }
-
-  html[data-theme="dark"] body.sidebar-pinned .nb-sidebar,
-  html[data-theme="dark"] body .nb-sidebar:hover,
-  html[data-theme="dark"] body .nb-sidebar:focus-within {
-    box-shadow: var(--nb-float-shadow-dark);
-  }
-}
-
 /* ------------------------------------------------------------------ topbar --- */
-/* Topbar ikut mengambang supaya bahasa visual halaman konsisten. */
 body .nb-topbar {
   position: sticky;
   top: var(--nb-float-gap);
@@ -354,29 +253,12 @@ html[data-theme="dark"] body .nb-topbar {
     width: min(280px, calc(100vw - 56px));
     height: calc(100dvh - 24px);
     padding: 18px 14px;
-    border-radius: 28px;
+    border-radius: 24px;
     transform: translateX(calc(-100% - 24px));
-    transition: transform 280ms var(--nb-float-ease);
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
     box-shadow: var(--nb-shadow-md);
     z-index: 1040;
   }
-
-  /* Drawer mobile selalu menampilkan label, tidak ikut mekanisme hover. */
-  body .nb-sidebar .nb-brand-copy,
-  body .nb-sidebar .nb-sidebar__section,
-  body .nb-sidebar .nb-nav__label { display: revert; }
-
-  body .nb-sidebar .nb-sidebar__brand {
-    justify-content: flex-start;
-    padding: 2px 8px 16px;
-  }
-
-  body .nb-sidebar .nb-nav__link {
-    justify-content: flex-start;
-    padding: 0 10px;
-  }
-
-  body .nb-sidebar .nb-monogram { margin-inline: 0; }
 
   body.sidebar-open .nb-sidebar { transform: translateX(0); }
 
@@ -427,12 +309,6 @@ html[data-theme="dark"] body .nb-topbar {
 @media (prefers-reduced-motion: reduce) {
   body .nb-sidebar,
   body .nb-topbar,
-  body .nb-nav__link,
-  body .nb-nav__label,
-  body .nb-brand-copy {
-    transition-duration: 0ms !important;
-    animation: none !important;
-  }
-  body .nb-nav__link:hover { transform: none; }
+  body .nb-nav__link { transition-duration: 0ms !important; animation: none !important; }
   body.sidebar-open::after { animation: none !important; }
 }

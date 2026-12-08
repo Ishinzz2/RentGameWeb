@@ -2,7 +2,6 @@ package id.ac.rentgame.app.web;
 
 import id.ac.rentgame.core.dto.FormGame;
 import id.ac.rentgame.core.service.GameService;
-import id.ac.rentgame.core.service.UnitService;
 import id.ac.rentgame.core.support.AturanBisnisException;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -13,26 +12,44 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
-/** A4 — Data Master Katalog Game: daftar, tambah, ubah, hapus. */
+/**
+ * A4 — Data Master Katalog Game: daftar, filter, tambah, ubah, hapus.
+ *
+ * FILTER (A4 v2): lima kriteria sesuai permintaan — ID game, unit, judul,
+ * genre, rating usia. Ini FILTER (menyaring), bukan SORT; nilai kosong berarti
+ * kriteria tidak dipakai. Semua parameter dipertahankan di form agar hasil
+ * saringan bisa dibagikan lewat URL.
+ */
 @Controller
 @RequestMapping("/games")
 public class GameController {
 
     private final GameService gameService;
-    private final UnitService unitService;
 
-    public GameController(GameService gameService, UnitService unitService) {
+    public GameController(GameService gameService) {
         this.gameService = gameService;
-        this.unitService = unitService;
     }
 
     @GetMapping
-    public String daftar(Model model) {
-        model.addAttribute("daftar", gameService.semua());
+    public String daftar(@RequestParam(name = "idGame", required = false) String idGame,
+                         @RequestParam(name = "idUnit", required = false) String idUnit,
+                         @RequestParam(name = "judul", required = false) String judul,
+                         @RequestParam(name = "genre", required = false) String genre,
+                         @RequestParam(name = "rating", required = false) String rating,
+                         Model model) {
+        model.addAttribute("daftar", gameService.cari(idGame, idUnit, judul, genre, rating));
+        model.addAttribute("jumlahSemua", gameService.semua().size());
+        model.addAttribute("pilihanUnit", gameService.pilihanUnit());
+        model.addAttribute("fIdGame", kosong(idGame));
+        model.addAttribute("fIdUnit", kosong(idUnit));
+        model.addAttribute("fJudul", kosong(judul));
+        model.addAttribute("fGenre", kosong(genre));
+        model.addAttribute("fRating", kosong(rating));
         model.addAttribute("menuAktif", "game");
         return "game";
     }
@@ -42,7 +59,7 @@ public class GameController {
         FormGame f = new FormGame();
         f.setModeUbah(false);
         model.addAttribute("form", f);
-        model.addAttribute("pilihanUnit", unitService.semua());
+        model.addAttribute("pilihanUnit", gameService.pilihanUnit());
         model.addAttribute("judul", "Tambah Game");
         model.addAttribute("aksi", "/games");
         model.addAttribute("menuAktif", "game");
@@ -52,7 +69,7 @@ public class GameController {
     @GetMapping("/{id}/ubah")
     public String ubah(@PathVariable String id, Model model) {
         model.addAttribute("form", gameService.formUbah(id));
-        model.addAttribute("pilihanUnit", unitService.semua());
+        model.addAttribute("pilihanUnit", gameService.pilihanUnit());
         model.addAttribute("judul", "Ubah Game");
         model.addAttribute("aksi", "/games/" + id);
         model.addAttribute("menuAktif", "game");
@@ -85,7 +102,7 @@ public class GameController {
                 hasil.reject("global", e.getMessage());
             }
         }
-        model.addAttribute("pilihanUnit", unitService.semua());
+        model.addAttribute("pilihanUnit", gameService.pilihanUnit());
         model.addAttribute("judul", form.isModeUbah() ? "Ubah Game" : "Tambah Game");
         model.addAttribute("aksi", form.isModeUbah() ? "/games/" + form.getIdGame() : "/games");
         model.addAttribute("menuAktif", "game");
@@ -118,5 +135,9 @@ public class GameController {
             ra.addFlashAttribute("gagal", e.getMessage());
         }
         return "redirect:/games";
+    }
+
+    private static String kosong(String nilai) {
+        return nilai == null ? "" : nilai.trim();
     }
 }

@@ -70,6 +70,24 @@ public class PortalMemberService {
         return m;
     }
 
+    /**
+     * Masuk tanpa kredensial (v3): member memilih dirinya dari daftar member
+     * terdaftar. Tidak ada pencocokan nomor HP / kata sandi / OTP.
+     */
+    public Member pilih(String idMember) {
+        String id = rapikan(idMember);
+        if (id == null) {
+            throw new AturanBisnisException("Pilih member terlebih dahulu.");
+        }
+        return memberRepo.findById(id)
+                .orElseThrow(() -> new AturanBisnisException("Member " + id + " tidak terdaftar."));
+    }
+
+    /** Daftar member untuk dropdown "Masuk sebagai" (tanpa kredensial). */
+    public List<Member> daftarMember() {
+        return memberRepo.findAllByOrderByNamaLengkapAsc();
+    }
+
     public Member member(String idMember) {
         return memberRepo.findById(idMember)
                 .orElseThrow(() -> new AturanBisnisException("Member " + idMember + " tidak ditemukan."));

@@ -58,6 +58,8 @@
   --nb-badge-info-ink:    #1e40af; --nb-badge-info-bg:    #dbeafe; --nb-badge-info-bd:    #bfdbfe;
   --nb-badge-warning-ink: #92400e; --nb-badge-warning-bg: #fef3c7; --nb-badge-warning-bd: #fde68a;
   --nb-badge-danger-ink:  #9f1239; --nb-badge-danger-bg:  #ffe4e6; --nb-badge-danger-bd:  #fecdd3;
+  /* --- VIP: emas (permintaan operator: logo/label VIP berwarna emas) ---- */
+  --nb-vip-ink: #7a4a00; --nb-vip-bg: #fdf1cf; --nb-vip-bd: #e3c169;
   --nb-table-head: rgba(238, 242, 250, 0.80);      /* node THead #EEF2FACC */
 
   /* --- v2: permukaan, garis, aksen (tampilan dashboard profesional) ------- */
@@ -101,6 +103,7 @@
 
   /* --- Radius (variable radius/*) --------------------------------------- */
   --nb-radius-sm: 12px;
+  --nb-radius-md: 14px;
   --nb-radius-input: 14px;
   --nb-radius-button: 16px;
   --nb-radius-nested: 18px;
@@ -242,6 +245,7 @@
   --nb-badge-info-ink:    #93c5fd; --nb-badge-info-bg:    rgba(59, 130, 246, 0.16); --nb-badge-info-bd:    rgba(59, 130, 246, 0.38);
   --nb-badge-warning-ink: #fcd34d; --nb-badge-warning-bg: rgba(245, 158, 11, 0.16); --nb-badge-warning-bd: rgba(245, 158, 11, 0.38);
   --nb-badge-danger-ink:  #fda4af; --nb-badge-danger-bg:  rgba(244, 63, 94, 0.16);  --nb-badge-danger-bd:  rgba(244, 63, 94, 0.38);
+  --nb-vip-ink: #f7d98a; --nb-vip-bg: rgba(212, 160, 23, 0.18); --nb-vip-bd: rgba(212, 160, 23, 0.42);
   --nb-table-head: rgba(14, 16, 48, 0.55);
 
   --nb-surface-0: #0b0e21;

@@ -12,12 +12,17 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
 /**
  * A2 — Data Master Member: daftar, tambah, ubah, hapus.
+ *
+ * PENCARIAN (A2 v2): parameter `q` menyaring berdasarkan ID member atau nama.
+ * Pencarian dilakukan di service atas query nyata (bukan filter JS di DOM),
+ * sehingga `jumlah` dan indikator aktif selalu konsisten dengan baris tampil.
  *
  * Rute tulis dipisah: POST /members (tambah) dan POST /members/{id} (ubah),
  * sehingga ID pada URL adalah otoritas dan tidak bergantung pada nilai
@@ -34,8 +39,11 @@ public class MemberController {
     }
 
     @GetMapping
-    public String daftar(Model model) {
-        model.addAttribute("daftar", memberService.semua());
+    public String daftar(@RequestParam(name = "q", required = false) String q, Model model) {
+        model.addAttribute("q", q == null ? "" : q.trim());
+        model.addAttribute("daftar", memberService.cari(q));
+        model.addAttribute("jumlahSemua", memberService.jumlah());
+        model.addAttribute("idAktif", memberService.idAktif());
         model.addAttribute("menuAktif", "member");
         return "member";
     }

@@ -63,4 +63,14 @@ public final class Konstanta {
         if (UNIT_DIPAKAI.equals(status))   return "nb-badge nb-badge--warning";
         return "nb-badge nb-badge--danger";
     }
+
+    /**
+     * Kelas chip untuk nilai `tipe_bilik` / jenis sewa.
+     * VIP memakai chip emas (permintaan operator: "warnai logo VIP menjadi emas");
+     * Reguler memakai chip netral bawaan. Nilai lain jatuh ke chip netral.
+     */
+    public static String chipTipe(String tipe) {
+        if (BILIK_VIP.equals(tipe)) return "nb-chip nb-chip--vip";
+        return "nb-chip";
+    }
 }

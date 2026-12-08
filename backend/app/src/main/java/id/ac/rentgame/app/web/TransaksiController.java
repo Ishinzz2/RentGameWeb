@@ -25,6 +25,11 @@ import java.util.List;
  *
  * Halaman Jaminan hanya memuat booking Bawa Pulang (Menunggu/Berjalan),
  * sesuai aturan isolasi jaminan 0.3.3.
+ *
+ * PERPANJANGAN (A7 v3): ID perpanjangan TIDAK lagi diketik kasir. Nilainya
+ * dibuat service (EXT-########) dan ditampilkan read-only; yang dipilih kasir
+ * hanya booking berstatus Berjalan, yaitu penyewa yang benar-benar sedang
+ * menyewa (hasil query nyata, bukan daftar karangan).
  */
 @Controller
 public class TransaksiController {
@@ -99,12 +104,21 @@ public class TransaksiController {
     @GetMapping("/extend")
     public String extend(Model model) {
         FormPerpanjangan f = new FormPerpanjangan();
+        f.setIdPerpanjangan(perpanjanganService.idPerpanjanganBaru());
         f.setTambahanDurasi(1);
         f.setBiayaPerpanjangan(0);
         f.setMetodeBayar(Konstanta.BAYAR_TUNAI);
+
+        List<BookingSesi> berjalan = perpanjanganService.bookingBerjalan();
+        // Default pilihan = penyewa yang sedang berjalan pertama, supaya kasir
+        // tidak perlu memilih ulang saat hanya ada satu sesi aktif.
+        if (!berjalan.isEmpty()) {
+            f.setIdBooking(berjalan.get(0).getIdBooking());
+        }
+
         model.addAttribute("form", f);
         model.addAttribute("daftar", perpanjanganService.semua());
-        model.addAttribute("pilihanBooking", perpanjanganService.bookingBerjalan());
+        model.addAttribute("pilihanBooking", berjalan);
         model.addAttribute("menuAktif", "extend");
         return "extend";
     }
@@ -121,6 +135,9 @@ public class TransaksiController {
                 hasil.reject("global", e.getMessage());
             }
         }
+        // Form ditampilkan ulang dengan ID baru: ID yang dikirim mungkin sudah
+        // terpakai oleh transaksi lain di tab berbeda.
+        form.setIdPerpanjangan(perpanjanganService.idPerpanjanganBaru());
         model.addAttribute("daftar", perpanjanganService.semua());
         model.addAttribute("pilihanBooking", perpanjanganService.bookingBerjalan());
         model.addAttribute("menuAktif", "extend");

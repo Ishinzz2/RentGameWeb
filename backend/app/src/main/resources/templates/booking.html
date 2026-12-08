@@ -6,7 +6,18 @@
 <div class="nb-shell">
   <aside th:replace="~{fragments/sidebar :: sidebar('booking')}"></aside>
   <main class="nb-main">
-    <div th:replace="~{fragments/topbar :: topbar('Booking & Sesi', 'Reservasi, sesi berjalan, dan riwayat transaksi')}"></div>
+    <div class="nb-topbar">
+      <div class="nb-topbar__title">
+        <h1>Booking &amp; Sesi Bermain</h1>
+        <p>Kelola reservasi, check-in, check-out pembayaran, serta nilai turunan read-only</p>
+      </div>
+      <div class="nb-topbar__actions">
+        <a class="nb-btn nb-btn--primary" th:href="@{/bookings/baru}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Buat Booking
+        </a>
+      </div>
+    </div>
     <div th:replace="~{fragments/flash :: flash}"></div>
 
     <nav class="nb-pill-group" aria-label="Filter status booking">
@@ -22,70 +33,165 @@
          th:text="|Batal (${jumlahBatal})|">Batal</a>
     </nav>
 
-    <section class="nb-panel glass-panel">
-      <div class="nb-panel__head">
-        <h2>Daftar Booking</h2>
-        <div class="nb-panel__head-aksi">
+    <!--
+      figma.figcraft Proto/A5 Booking & Sesi -> Panel/BookingTable + Panel/BookingDetail:
+      kiri tabel transaksi, kanan kartu detail (EntityCard + DerivedReadOnlyCard +
+      LifecycleActions). Baris yang dibuka ditandai parameter `pilih`, sehingga
+      tombol "Check-out & Pembayaran" selalu bekerja pada transaksi yang terlihat.
+    -->
+    <div class="nb-dash-grid">
+      <section class="nb-panel glass-panel">
+        <div class="nb-panel__head">
+          <h2>Daftar Booking</h2>
           <p th:text="|Menampilkan ${#lists.size(daftar)} baris|">0 baris</p>
-          <a class="nb-btn nb-btn--primary" th:href="@{/bookings/baru}">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            Buat Booking
-          </a>
         </div>
-      </div>
-      <div class="nb-table-wrap">
-        <table class="nb-table">
-          <caption class="visually-hidden">Daftar booking dan sesi</caption>
-          <thead>
-            <tr>
-              <th scope="col">ID Booking</th><th scope="col">Member</th><th scope="col">Unit</th>
-              <th scope="col">Jenis</th><th scope="col">Jadwal</th><th scope="col">Durasi</th>
-              <th scope="col">Batas / Kembali</th><th scope="col">Total Tagihan</th><th scope="col">Status</th>
-              <th scope="col"><span class="visually-hidden">Aksi</span></th>
-            </tr>
-          </thead>
-          <tbody th:if="${!#lists.isEmpty(daftar)}">
-            <tr th:each="b : ${daftar}">
-              <td class="nb-mono" th:text="${b.idBooking}">BKG-000</td>
-              <td>
-                <div class="nb-strong" th:text="${b.member.namaLengkap}">Nama</div>
-                <div class="nb-muted nb-mono" th:text="${b.member.idMember}">MBR-000</div>
-              </td>
-              <td>
-                <div class="nb-strong" th:text="${b.unit.idUnit}">PS5-00</div>
-                <div class="nb-muted" th:text="${b.unit.nomorBilik}">Bilik</div>
-              </td>
-              <td><span class="nb-chip" th:text="${b.jenisSewa}">Di Tempat</span></td>
-              <td class="nb-mono"
-                  th:text="|${T(id.ac.rentgame.core.support.Format).tanggal(b.tglMain)} · ${T(id.ac.rentgame.core.support.Format).jam(b.jamMulai)}|">-</td>
-              <td class="nb-mono" th:text="|${b.durasiJam} jam|">0 jam</td>
-              <td class="nb-mono" th:text="${b.batasKembaliEfektifTeks}">-</td>
-              <td class="nb-mono" th:text="${b.totalTagihanTeks}">Rp 0</td>
-              <td>
-                <span th:class="${T(id.ac.rentgame.core.support.Konstanta).badgeBooking(b.statusBooking)}"
-                      th:text="${b.statusBooking}">Menunggu</span>
-              </td>
-              <td class="nb-aksi">
-                <span class="nb-aksi__group">
-                  <!-- Serah unit hanya untuk Menunggu; Bawa Pulang wajib sudah punya jaminan Ditahan -->
-                  <form th:if="${b.statusBooking == 'Menunggu'}" th:action="@{/bookings/{id}/serah(id=${b.idBooking})}" method="post">
-                    <button type="submit" class="nb-btn nb-btn--ghost nb-btn--sm">Serah Unit</button>
-                  </form>
-                  <a th:if="${b.statusBooking == 'Berjalan'}" class="nb-btn nb-btn--ghost nb-btn--sm"
-                     th:href="@{/bookings/{id}/terima(id=${b.idBooking})}">Terima Kembali</a>
-                  <form th:if="${b.statusBooking == 'Menunggu'}" th:action="@{/bookings/{id}/batal(id=${b.idBooking})}" method="post">
-                    <button type="submit" class="nb-btn nb-btn--ghost nb-btn--sm nb-btn--danger">Batalkan</button>
-                  </form>
-                </span>
-              </td>
-            </tr>
-          </tbody>
-          <tbody th:if="${#lists.isEmpty(daftar)}">
-            <tr><td colspan="10" class="nb-empty">Belum ada booking pada filter ini.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+        <div class="nb-table-wrap">
+          <table class="nb-table">
+            <caption class="visually-hidden">Daftar booking dan sesi</caption>
+            <thead>
+              <tr>
+                <th scope="col">ID Booking</th><th scope="col">Member</th><th scope="col">Unit</th>
+                <th scope="col">Jenis</th><th scope="col">Jadwal</th><th scope="col">Durasi</th>
+                <th scope="col">Total Tagihan</th><th scope="col">Status</th>
+                <th scope="col"><span class="visually-hidden">Aksi</span></th>
+              </tr>
+            </thead>
+            <tbody th:if="${!#lists.isEmpty(daftar)}">
+              <tr th:each="b : ${daftar}"
+                  th:classappend="${detail != null and detail.idBooking == b.idBooking} ? 'is-dipilih'">
+                <td class="nb-mono" th:text="${b.idBooking}">BKG-000</td>
+                <td>
+                  <div class="nb-strong" th:text="${b.member.namaLengkap}">Nama</div>
+                  <div class="nb-muted nb-mono" th:text="${b.member.idMember}">MBR-000</div>
+                </td>
+                <td>
+                  <div class="nb-strong" th:text="${b.unit.idUnit}">PS5-00</div>
+                  <div class="nb-muted" th:text="${b.unit.nomorBilik}">Bilik</div>
+                </td>
+                <td>
+                  <span th:class="${T(id.ac.rentgame.core.support.Konstanta).chipTipe(b.jenisSewa)}"
+                        th:text="${b.jenisSewa}">Di Tempat</span>
+                </td>
+                <td class="nb-mono"
+                    th:text="|${T(id.ac.rentgame.core.support.Format).tanggal(b.tglMain)} · ${T(id.ac.rentgame.core.support.Format).jam(b.jamMulai)}|">-</td>
+                <td class="nb-mono" th:text="|${b.durasiJam} jam|">0 jam</td>
+                <td class="nb-mono" th:text="${b.totalTagihanTeks}">Rp 0</td>
+                <td>
+                  <span th:class="${T(id.ac.rentgame.core.support.Konstanta).badgeBooking(b.statusBooking)}"
+                        th:text="${b.statusBooking}">Menunggu</span>
+                </td>
+                <td class="nb-aksi">
+                  <a class="nb-btn nb-btn--ghost nb-btn--sm"
+                     th:href="@{/bookings(status=${dipilih}, pilih=${b.idBooking})}">Detail</a>
+                </td>
+              </tr>
+            </tbody>
+            <tbody th:if="${#lists.isEmpty(daftar)}">
+              <tr><td colspan="9" class="nb-empty">Belum ada booking pada filter ini.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="nb-panel glass-panel nb-detail" th:if="${detail != null}">
+        <div class="nb-panel__head">
+          <h2>Detail Transaksi</h2>
+          <span th:class="${T(id.ac.rentgame.core.support.Konstanta).badgeBooking(detail.statusBooking)}"
+                th:text="${detail.statusBooking}">Menunggu</span>
+        </div>
+
+        <div class="nb-detail__kartu">
+          <p class="nb-detail__judul nb-mono" th:text="${detail.idBooking}">BKG-000</p>
+          <dl class="nb-rincian">
+            <dt>Member</dt>
+            <dd th:text="|${detail.member.namaLengkap} (${detail.member.idMember})|">Nama</dd>
+            <dt>Kontak</dt>
+            <dd class="nb-mono" th:text="${detail.member.noHp}">08xx</dd>
+            <dt>Unit</dt>
+            <dd th:text="|${detail.unit.idUnit} · ${detail.unit.nomorBilik}|">Unit</dd>
+            <dt>Konsol</dt>
+            <dd th:text="${detail.unit.namaKonsol}">Konsol</dd>
+            <dt>Tipe bilik</dt>
+            <dd>
+              <span th:class="${T(id.ac.rentgame.core.support.Konstanta).chipTipe(detail.unit.tipeBilik)}"
+                    th:text="${detail.unit.tipeBilik}">Reguler</span>
+            </dd>
+            <dt>Jenis sewa</dt>
+            <dd th:text="${detail.jenisSewa}">Di Tempat</dd>
+            <dt>Jadwal mulai</dt>
+            <dd class="nb-mono"
+                th:text="|${T(id.ac.rentgame.core.support.Format).tanggal(detail.tglMain)} · ${T(id.ac.rentgame.core.support.Format).jam(detail.jamMulai)}|">-</dd>
+            <dt>Durasi</dt>
+            <dd class="nb-mono" th:text="|${detail.durasiJam} jam|">0 jam</dd>
+            <dt>Batas kembali</dt>
+            <dd class="nb-mono" th:text="${detail.batasKembaliEfektifTeks}">-</dd>
+            <dt>Sisa waktu</dt>
+            <dd class="nb-mono" th:classappend="${detail.terlambat} ? 'text-danger'"
+                th:text="${detail.sisaWaktuTeks}">-</dd>
+            <dt>Metode bayar</dt>
+            <dd th:text="${detail.metodeBayar} ?: '— belum dibayar —'">-</dd>
+          </dl>
+        </div>
+
+        <div class="nb-detail__kartu">
+          <p class="nb-detail__sub">Rincian Tagihan (read-only)</p>
+          <dl class="nb-rincian">
+            <dt>Sewa dasar</dt>
+            <dd class="nb-mono"
+                th:text="${T(id.ac.rentgame.core.support.Format).rupiah(detail.durasiJam * detail.tarifPerJamSaatBooking)}">Rp 0</dd>
+            <dt>Stik tambahan</dt>
+            <dd class="nb-mono"
+                th:text="${T(id.ac.rentgame.core.support.Format).rupiah(detail.biayaStikTambahan)}">Rp 0</dd>
+            <dt>Perpanjangan</dt>
+            <dd class="nb-mono" th:text="${detail.totalPerpanjanganTeks}">Rp 0</dd>
+            <dt>Denda overtime</dt>
+            <dd class="nb-mono"
+                th:text="${T(id.ac.rentgame.core.support.Format).rupiah(detail.dendaOvertime)}">Rp 0</dd>
+            <dt>Total tagihan</dt>
+            <dd class="nb-mono nb-strong" th:text="${detail.totalTagihanTeks}">Rp 0</dd>
+          </dl>
+        </div>
+
+        <div class="nb-detail__kartu" th:if="${detail.bawaPulang}">
+          <p class="nb-detail__sub">Jaminan Ditahan</p>
+          <ul class="nb-detail__jaminan" th:if="${!#lists.isEmpty(jaminanDetail)}">
+            <li th:each="j : ${jaminanDetail}">
+              <span th:text="${j.jenisJaminan}">KTP</span>
+              <span class="nb-mono"
+                    th:text="${j.nominalDeposit != null and j.nominalDeposit > 0}
+                             ? ${T(id.ac.rentgame.core.support.Format).rupiah(j.nominalDeposit)}
+                             : ${j.nomorIdentitasMasked}">-</span>
+            </li>
+          </ul>
+          <p class="nb-muted" th:if="${#lists.isEmpty(jaminanDetail)}">
+            Tidak ada jaminan berstatus Ditahan.
+          </p>
+        </div>
+
+        <div class="nb-detail__aksi">
+          <a class="nb-btn nb-btn--primary nb-detail__utama"
+             th:if="${detail.statusBooking == 'Berjalan'}"
+             th:href="@{/bookings/{id}/terima(id=${detail.idBooking})}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+            Check-out &amp; Pembayaran
+          </a>
+
+          <form th:if="${detail.statusBooking == 'Menunggu'}"
+                th:action="@{/bookings/{id}/serah(id=${detail.idBooking})}" method="post">
+            <button type="submit" class="nb-btn nb-btn--primary nb-detail__utama">Serah Unit (Check-in)</button>
+          </form>
+
+          <form th:if="${detail.statusBooking == 'Menunggu'}"
+                th:action="@{/bookings/{id}/batal(id=${detail.idBooking})}" method="post">
+            <button type="submit" class="nb-btn nb-btn--ghost nb-btn--danger">Batalkan Booking</button>
+          </form>
+
+          <p class="nb-muted" th:if="${detail.statusBooking == 'Selesai' or detail.statusBooking == 'Batal'}">
+            Transaksi ini sudah final; tidak ada aksi lanjutan.
+          </p>
+        </div>
+      </section>
+    </div>
   </main>
 </div>
 </body>

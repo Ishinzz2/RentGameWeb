@@ -892,3 +892,164 @@ body .text-success { color: #047857 !important; }
 html[data-theme="dark"] body .text-success { color: var(--nb-status-success) !important; }
 body .text-warning { color: #92400e !important; }
 html[data-theme="dark"] body .text-warning { color: var(--nb-status-warning) !important; }
+
+/* ============================================================================
+   v3 — PANEL DETAIL TRANSAKSI, FILTER GRID, PENCARIAN
+   ----------------------------------------------------------------------------
+   Acuan figma.figcraft `Proto/A5 Booking & Sesi`:
+     Panel/BookingTable 816x820 di kiri, Panel/BookingDetail 456x820 di kanan.
+     Di dalam detail: DetailHead 48, EntityCard 233, DerivedReadOnlyCard 237,
+     LifecycleActions 98 (PrimaryCheckOut 46 + SubActions 42).
+   Grid memakai .nb-dash-grid yang sudah ada (2.15fr / minmax(300px, 1fr)),
+   sehingga panel detail otomatis menjadi kolom kanan pada layar lebar dan
+   turun ke bawah pada layar sempit — tanpa aturan media baru.
+   ========================================================================== */
+
+/* Baris tabel yang sedang dibuka di panel detail. */
+.nb-table tbody tr.is-dipilih {
+  background-color: var(--nb-accent-soft);
+  box-shadow: inset 3px 0 0 var(--nb-accent);
+}
+
+/* ---------------------------------------------------------- panel detail --- */
+.nb-detail {
+  align-self: start;
+  position: sticky;
+  top: 96px;
+}
+
+.nb-detail__kartu {
+  padding: 14px 16px;
+  border: 1px solid var(--nb-border);
+  border-radius: var(--nb-radius-md);
+  background-color: var(--nb-surface-1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nb-detail__judul {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--nb-text-hi);
+}
+
+.nb-detail__sub {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--nb-text-muted);
+}
+
+.nb-detail__jaminan {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+}
+
+.nb-detail__jaminan li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  border-radius: var(--nb-radius-sm);
+  background-color: var(--nb-surface-2);
+}
+
+.nb-detail__aksi {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.nb-detail__aksi form { margin: 0; }
+
+/* Aksi utama panel detail melebar penuh (PrimaryCheckOut 408x46). */
+.nb-detail__utama {
+  width: 100%;
+  justify-content: center;
+}
+
+/* ------------------------------------------------------------ filter grid --- */
+.nb-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--nb-border);
+  border-radius: var(--nb-radius-md);
+  background-color: var(--nb-surface-1);
+}
+
+.nb-filter-grid .nb-field { margin: 0; }
+
+.nb-filter-grid__aksi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* ------------------------------------------------------ pencarian member --- */
+.nb-filterbar--cari {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--nb-border);
+  border-radius: var(--nb-radius-md);
+  background-color: var(--nb-surface-1);
+}
+
+.nb-field--cari {
+  flex: 1 1 260px;
+  margin: 0;
+}
+
+.nb-field--cari input {
+  width: 100%;
+}
+
+/* -------------------------------------------------- nilai & label khusus --- */
+/* Nilai uang di KPI lebih kecil dari angka jumlah (mis. Rp 1.390.000). */
+.nb-kpi__value--uang {
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
+.nb-panel__head--sub {
+  font-size: 0.75rem;
+  color: var(--nb-text-muted);
+}
+
+/* Input read-only (ID perpanjangan otomatis): tetap terbaca, tidak bisa diubah. */
+.nb-input--baca {
+  background-color: var(--nb-surface-2);
+  color: var(--nb-text-mid);
+  cursor: not-allowed;
+}
+
+.nb-paper__meta--bersih {
+  margin: 0;
+  font-size: 0.72rem;
+  color: #475569;
+}
+
+@media (max-width: 992px) {
+  .nb-detail { position: static; }
+  .nb-filter-grid__aksi { justify-content: flex-start; }
+}
