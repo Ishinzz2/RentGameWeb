@@ -40,8 +40,8 @@ Setiap angka punya sumber; tidak ada yang dikarang.
 | Gate | Perintah | Hasil |
 |---|---|---|
 | Test core | `mvn -B -pl app -am test` (ikut core) | **19 test**, 0 gagal |
-| Test app | idem | **43 test**, 0 gagal |
-| **Total test** | | **62**, 0 gagal, `BUILD SUCCESS` |
+| Test app | idem | **55 test**, 0 gagal |
+| **Total test** | | **74**, 0 gagal, `BUILD SUCCESS` |
 | Lint JS | `npx eslint .` | `rc=0` |
 | Lint CSS | `npx stylelint "src/styles/**/*.css"` | `rc=0` |
 | Build aset | `npm run build` | sukses, sync ke `static/` |
@@ -59,7 +59,10 @@ database**, sehingga CI tidak butuh service container.
 | `tb_member` | **8** |
 | `tb_unit_konsol` | **8** |
 | `tb_katalog_game` | **5** |
-| `tb_booking_sesi` | **12** |
+| `tb_karyawan` | **3** |
+| `tb_booking` (induk) | **12** |
+| `tb_sewa` (Bawa Pulang) | **4** |
+| `tb_main_di_tempat` (Di Tempat) | **8** |
 | `tb_jaminan_sewa` | **3** |
 | `tb_perpanjangan_sewa` | **1** |
 
@@ -168,7 +171,7 @@ mysql -u root -N -e "
 SELECT 'member', COUNT(*) FROM db_rental_konsol_game.tb_member
 UNION ALL SELECT 'unit', COUNT(*) FROM db_rental_konsol_game.tb_unit_konsol
 UNION ALL SELECT 'game', COUNT(*) FROM db_rental_konsol_game.tb_katalog_game
-UNION ALL SELECT 'booking', COUNT(*) FROM db_rental_konsol_game.tb_booking_sesi
+UNION ALL SELECT 'booking', COUNT(*) FROM db_rental_konsol_game.tb_booking
 UNION ALL SELECT 'jaminan', COUNT(*) FROM db_rental_konsol_game.tb_jaminan_sewa
 UNION ALL SELECT 'ext', COUNT(*) FROM db_rental_konsol_game.tb_perpanjangan_sewa;"
 

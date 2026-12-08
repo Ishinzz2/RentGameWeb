@@ -10,18 +10,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * tb_booking_sesi - Reservasi, sesi main / bawa pulang, dan pembayaran.
+ * tb_booking — INDUK transaksi (SKEMA v5).
  *
- * Kolom metode_bayar NULL-able (penyesuaian P3): form "Buat Booking Baru"
- * tidak memiliki field metode_bayar; nilainya diisi saat check-out.
- * Lihat docs/SCHEMA-NOTES.md.
+ * PERUBAHAN v5 yang dijaga kelas ini:
+ *   [V5-2] `tgl_main` + `jam_mulai` DIGABUNG menjadi satu kolom `waktu_mulai`
+ *          (DATETIME). Getter lama `getTglMain()`/`getJamMulai()` dipertahankan
+ *          sebagai turunan supaya template tidak perlu diubah serentak.
+ *   [V5-4] `jumlah_stik_tambahan` / `biaya_stik_tambahan` / `denda_overtime`
+ *          PINDAH ke tabel anak `tb_sewa` (Bawa Pulang) atau
+ *          `tb_main_di_tempat` (Di Tempat). Di kelas ini nilainya @Transient,
+ *          diisi BookingService dari anak yang sesuai agar template tetap
+ *          membaca nama field yang sama.
+ *   [V5-5] `id_karyawan` mencatat kasir/admin yang menangani transaksi.
  *
- * Bidang bertanda @Transient adalah NILAI TURUNAN (tidak pernah disimpan ke
- * database) yang dihitung BookingService: jadwal selesai, batas kembali
- * efektif, total perpanjangan, total tagihan sesi, dan sisa waktu.
+ * Bidang @Transient lain tetap NILAI TURUNAN (jadwal selesai, batas kembali,
+ * total tagihan, sisa waktu) — tidak pernah disimpan ke database.
  */
 @Entity
-@Table(name = "tb_booking_sesi")
+@Table(name = "tb_booking")
 public class BookingSesi {
 
     @Id
@@ -39,26 +45,15 @@ public class BookingSesi {
     @Column(name = "jenis_sewa", length = 15, nullable = false)
     private String jenisSewa = "Di Tempat";
 
-    @Column(name = "tgl_main", nullable = false)
-    private LocalDate tglMain;
-
-    @Column(name = "jam_mulai", nullable = false)
-    private LocalTime jamMulai;
+    /** [V5-2] titik awal waktu: tanggal + jam menyatu. */
+    @Column(name = "waktu_mulai", nullable = false)
+    private LocalDateTime waktuMulai;
 
     @Column(name = "durasi_jam", nullable = false)
     private Integer durasiJam;
 
     @Column(name = "tarif_per_jam_saat_booking", nullable = false)
     private Integer tarifPerJamSaatBooking;
-
-    @Column(name = "jumlah_stik_tambahan", nullable = false)
-    private Integer jumlahStikTambahan = 0;
-
-    @Column(name = "biaya_stik_tambahan", nullable = false)
-    private Integer biayaStikTambahan = 0;
-
-    @Column(name = "denda_overtime", nullable = false)
-    private Integer dendaOvertime = 0;
 
     @Column(name = "waktu_checkin")
     private LocalDateTime waktuCheckin;
@@ -75,13 +70,27 @@ public class BookingSesi {
     @Column(name = "status_booking", length = 15, nullable = false)
     private String statusBooking = "Menunggu";
 
+    /** [V5-5] kasir/admin yang menangani (FK tb_karyawan, NULL bila belum). */
+    @Column(name = "id_karyawan", length = 10)
+    private String idKaryawan;
+
+    @Column(name = "waktu_dibuat", insertable = false, updatable = false)
+    private LocalDateTime waktuDibuat;
+
     @OneToMany(mappedBy = "booking", fetch = FetchType.LAZY)
     private List<JaminanSewa> daftarJaminan = new ArrayList<>();
 
     @OneToMany(mappedBy = "booking", fetch = FetchType.LAZY)
     private List<PerpanjanganSewa> daftarPerpanjangan = new ArrayList<>();
 
-    // --- Nilai turunan (dihitung BookingService, tidak dipetakan ke kolom) ---
+    // --- [V5-4] nilai dari tabel anak (diisi BookingService) -----------------
+    @Transient private Integer jumlahStikTambahan = 0;
+    @Transient private Integer biayaStikTambahan = 0;
+    @Transient private Integer dendaOvertime = 0;
+    /** Nama karyawan penanggung jawab (diisi BookingService, untuk tampilan). */
+    @Transient private String namaKaryawan;
+
+    // --- Nilai turunan (dihitung, tidak dipetakan ke kolom) -----------------
     @Transient private LocalDateTime jadwalSelesaiAwal;
     @Transient private LocalDateTime batasKembaliEfektif;
     @Transient private Integer totalPerpanjangan = 0;
@@ -101,26 +110,29 @@ public class BookingSesi {
     public String getJenisSewa() { return jenisSewa; }
     public void setJenisSewa(String jenisSewa) { this.jenisSewa = jenisSewa; }
 
-    public LocalDate getTglMain() { return tglMain; }
-    public void setTglMain(LocalDate tglMain) { this.tglMain = tglMain; }
+    public LocalDateTime getWaktuMulai() { return waktuMulai; }
+    public void setWaktuMulai(LocalDateTime waktuMulai) { this.waktuMulai = waktuMulai; }
 
-    public LocalTime getJamMulai() { return jamMulai; }
-    public void setJamMulai(LocalTime jamMulai) { this.jamMulai = jamMulai; }
+    /** Turunan [V5-2]: tanggal bagian dari waktu_mulai (kompatibilitas template). */
+    public LocalDate getTglMain() { return waktuMulai == null ? null : waktuMulai.toLocalDate(); }
+
+    /** Turunan [V5-2]: jam bagian dari waktu_mulai (kompatibilitas template). */
+    public LocalTime getJamMulai() { return waktuMulai == null ? null : waktuMulai.toLocalTime(); }
 
     public Integer getDurasiJam() { return durasiJam; }
     public void setDurasiJam(Integer durasiJam) { this.durasiJam = durasiJam; }
 
     public Integer getTarifPerJamSaatBooking() { return tarifPerJamSaatBooking; }
-    public void setTarifPerJamSaatBooking(Integer tarifPerJamSaatBooking) { this.tarifPerJamSaatBooking = tarifPerJamSaatBooking; }
+    public void setTarifPerJamSaatBooking(Integer v) { this.tarifPerJamSaatBooking = v; }
 
     public Integer getJumlahStikTambahan() { return jumlahStikTambahan; }
-    public void setJumlahStikTambahan(Integer jumlahStikTambahan) { this.jumlahStikTambahan = jumlahStikTambahan; }
+    public void setJumlahStikTambahan(Integer v) { this.jumlahStikTambahan = v == null ? 0 : v; }
 
     public Integer getBiayaStikTambahan() { return biayaStikTambahan; }
-    public void setBiayaStikTambahan(Integer biayaStikTambahan) { this.biayaStikTambahan = biayaStikTambahan; }
+    public void setBiayaStikTambahan(Integer v) { this.biayaStikTambahan = v == null ? 0 : v; }
 
     public Integer getDendaOvertime() { return dendaOvertime; }
-    public void setDendaOvertime(Integer dendaOvertime) { this.dendaOvertime = dendaOvertime; }
+    public void setDendaOvertime(Integer v) { this.dendaOvertime = v == null ? 0 : v; }
 
     public LocalDateTime getWaktuCheckin() { return waktuCheckin; }
     public void setWaktuCheckin(LocalDateTime waktuCheckin) { this.waktuCheckin = waktuCheckin; }
@@ -136,6 +148,14 @@ public class BookingSesi {
 
     public String getStatusBooking() { return statusBooking; }
     public void setStatusBooking(String statusBooking) { this.statusBooking = statusBooking; }
+
+    public String getIdKaryawan() { return idKaryawan; }
+    public void setIdKaryawan(String idKaryawan) { this.idKaryawan = idKaryawan; }
+
+    public LocalDateTime getWaktuDibuat() { return waktuDibuat; }
+
+    public String getNamaKaryawan() { return namaKaryawan; }
+    public void setNamaKaryawan(String namaKaryawan) { this.namaKaryawan = namaKaryawan; }
 
     public List<JaminanSewa> getDaftarJaminan() { return daftarJaminan; }
     public List<PerpanjanganSewa> getDaftarPerpanjangan() { return daftarPerpanjangan; }
@@ -159,14 +179,15 @@ public class BookingSesi {
     public Long getSisaMenit() { return sisaMenit; }
     public void setSisaMenit(Long sisaMenit) { this.sisaMenit = sisaMenit; }
 
-    /** Nilai turunan sebagai teks siap tampil (read-only di UI). */
     public String getBatasKembaliEfektifTeks() { return Format.tanggalJam(batasKembaliEfektif); }
     public String getJadwalSelesaiAwalTeks() { return Format.tanggalJam(jadwalSelesaiAwal); }
     public String getTotalTagihanTeks() { return Format.rupiah(totalTagihanSesi); }
     public String getTotalPerpanjanganTeks() { return Format.rupiah(totalPerpanjangan); }
     public String getSisaWaktuTeks() { return sisaMenit == null ? "-" : Format.sisaWaktu(sisaMenit); }
+    public String getWaktuMulaiTeks() { return Format.tanggalJam(waktuMulai); }
 
     public boolean isBawaPulang() { return "Bawa Pulang".equals(jenisSewa); }
     public boolean isTerlambat() { return sisaMenit != null && sisaMenit < 0; }
     public boolean isBerjalan() { return "Berjalan".equals(statusBooking); }
+    public boolean isSelesai() { return "Selesai".equals(statusBooking); }
 }

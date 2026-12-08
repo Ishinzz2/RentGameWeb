@@ -63,8 +63,8 @@ public class TransaksiController {
                                 BindingResult hasil, Model model, RedirectAttributes ra) {
         if (!hasil.hasErrors()) {
             try {
-                jaminanService.simpan(form);
-                ra.addFlashAttribute("sukses", "Jaminan " + form.getIdJaminan() + " tercatat (Ditahan).");
+                String nomor = jaminanService.simpan(form);
+                ra.addFlashAttribute("sukses", "Jaminan " + nomor + " tercatat (Ditahan).");
                 return "redirect:/jaminan";
             } catch (AturanBisnisException e) {
                 hasil.reject("global", e.getMessage());

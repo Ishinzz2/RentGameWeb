@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Data Karyawan')}"></head>
+<body>
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar :: sidebar('karyawan')}"></aside>
+  <main class="nb-main">
+    <div th:replace="~{fragments/topbar :: topbar('Data Karyawan', 'Akun Admin/Kasir — pemegang kendali akses (tb_karyawan)')}"></div>
+    <div th:replace="~{fragments/flash :: flash}"></div>
+
+    <!--
+      A10 (SKEMA v5): tb_karyawan adalah pemegang kendali akun admin.
+      Indikator: hijau = akun aktif, biru = akun nonaktif.
+      Kata sandi tidak pernah dikirim ke template — kolom password_hash
+      hanya dibaca service (support/KataSandi).
+    -->
+    <section class="nb-panel glass-panel">
+      <div class="nb-panel__head">
+        <h2>Daftar Karyawan</h2>
+        <div class="nb-panel__head-aksi">
+          <span class="nb-chip nb-chip--aktif">
+            <span class="nb-dot" aria-hidden="true"></span>
+            <span th:text="|${jumlahAdminAktif} admin aktif|">0 admin aktif</span>
+          </span>
+          <span class="nb-chip nb-chip--daftar">
+            <span class="nb-dot" aria-hidden="true"></span>
+            <span th:text="|${jumlah} akun terdaftar|">0 akun terdaftar</span>
+          </span>
+        </div>
+      </div>
+
+      <form class="nb-filterbar nb-filterbar--cari" method="get" th:action="@{/karyawan}" role="search">
+        <div class="nb-field nb-field--cari">
+          <label class="visually-hidden" for="q">Cari karyawan</label>
+          <input id="q" type="search" name="q" th:value="${q}"
+                 placeholder="Cari ID, nama, atau username…" autocomplete="off">
+        </div>
+        <div class="nb-row">
+          <button type="submit" class="nb-btn nb-btn--primary nb-btn--sm">Cari</button>
+          <a class="nb-btn nb-btn--ghost nb-btn--sm" th:href="@{/karyawan}"
+             th:if="${!#strings.isEmpty(q)}">Bersihkan</a>
+          <a class="nb-btn nb-btn--ghost nb-btn--sm" th:href="@{/karyawan/baru}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Tambah Karyawan
+          </a>
+        </div>
+      </form>
+
+      <div class="nb-table-wrap">
+        <table class="nb-table">
+          <caption class="visually-hidden">Daftar akun karyawan</caption>
+          <thead>
+            <tr>
+              <th scope="col">Status</th>
+              <th scope="col">ID</th><th scope="col">Nama Lengkap</th><th scope="col">Username</th>
+              <th scope="col">Peran</th><th scope="col">No. HP</th><th scope="col">Tanggal Masuk</th>
+              <th scope="col"><span class="visually-hidden">Aksi</span></th>
+            </tr>
+          </thead>
+          <tbody th:if="${!#lists.isEmpty(daftar)}">
+            <tr th:each="k : ${daftar}">
+              <td>
+                <span th:class="${k.badgeStatus}" th:text="${k.statusTeks}">Aktif</span>
+              </td>
+              <td class="nb-mono" th:text="${k.idKaryawan}">KSR-000</td>
+              <td class="nb-strong" th:text="${k.namaLengkap}">Nama</td>
+              <td class="nb-mono" th:text="${k.username}">username</td>
+              <td><span th:class="${k.badgeRole}" th:text="${k.role}">Kasir</span></td>
+              <td class="nb-mono" th:text="${k.noHp} ?: '-'">08xx</td>
+              <td class="nb-mono" th:text="${T(id.ac.rentgame.core.support.Format).tanggal(k.tglMasuk)}">-</td>
+              <td class="nb-aksi">
+                <a class="nb-btn nb-btn--ghost nb-btn--sm" th:href="@{/karyawan/{id}/ubah(id=${k.idKaryawan})}">Ubah</a>
+                <a class="nb-btn nb-btn--ghost nb-btn--sm nb-btn--danger" th:href="@{/karyawan/{id}/hapus(id=${k.idKaryawan})}">Hapus</a>
+              </td>
+            </tr>
+          </tbody>
+          <tbody th:if="${#lists.isEmpty(daftar)}">
+            <tr><td colspan="8" class="nb-empty"
+                    th:text="${#strings.isEmpty(q)} ? 'Belum ada karyawan terdaftar.' : |Tidak ada karyawan yang cocok dengan &quot;${q}&quot;.|">
+              Belum ada karyawan terdaftar.
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

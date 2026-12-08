@@ -17,8 +17,11 @@ dimuat, bukan ditulis manual.
 | `tb_member` | **8** | 5 dari Dataset v2 + 3 pelengkap (lihat §2) |
 | `tb_unit_konsol` | **8** | Dataset v2 (tabel 8 unit, `id_unit` ≠ `nomor_bilik`) |
 | `tb_katalog_game` | **5** | DDL kanonik (semua `id_unit` valid) |
-| `tb_booking_sesi` | **12** | 5 dari Dataset v2/DDL + 7 pelengkap (lihat §2) |
-| `tb_jaminan_sewa` | **3** | Dataset v2 (JMN-20260406, JMN-20260380, JMN-20260375) |
+| `tb_karyawan` | **3** | `ADM-001` admin aktif, `KSR-001` kasir aktif, `KSR-002` kasir nonaktif |
+| `tb_booking` (induk) | **12** | 5 dari Dataset v2/DDL + 7 pelengkap (lihat §2) |
+| `tb_sewa` (anak) | **4** | Hanya booking `Bawa Pulang` (dijaga trigger `trg_sewa_cek_jenis`) |
+| `tb_main_di_tempat` (anak) | **8** | Hanya booking `Di Tempat` (dijaga trigger `trg_main_cek_jenis`) |
+| `tb_jaminan_sewa` | **3** | Dataset v2, PK = `nomor_identitas` (bukan `JMN-*`) |
 | `tb_perpanjangan_sewa` | **1** | `EXT-20260401` (BKG-20260401) |
 
 ### Daftar member
@@ -145,7 +148,7 @@ mysql -u root -t -e "
 SELECT b.jenis_sewa, COUNT(*) sesi, SUM(b.durasi_jam) jam,
        SUM(b.durasi_jam*b.tarif_per_jam_saat_booking
            + b.biaya_stik_tambahan + b.denda_overtime) pendapatan
-  FROM db_rental_konsol_game.tb_booking_sesi b
+  FROM db_rental_konsol_game.tb_booking b
  WHERE b.status_booking <> 'Batal'
  GROUP BY b.jenis_sewa;"
 ```

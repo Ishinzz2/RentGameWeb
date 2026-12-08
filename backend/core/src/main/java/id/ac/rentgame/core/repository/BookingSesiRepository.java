@@ -3,11 +3,23 @@ package id.ac.rentgame.core.repository;
 import id.ac.rentgame.core.domain.BookingSesi;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Query memakai JOIN FETCH agar template Thymeleaf dapat membaca
- * booking.member / booking.unit tanpa LazyInitializationException.
+ * booking.member / booking.unit tanpa LazyInitializationException
+ * (open-in-view = false).
+ *
+ * SKEMA v5:
+ *   - Tabel induk bernama `tb_booking` (entity BookingSesi tetap, nama kelas
+ *     dipertahankan agar seluruh service/template tidak perlu diubah serentak).
+ *   - `tgl_main` + `jam_mulai` DIGABUNG menjadi `waktu_mulai`, sehingga seluruh
+ *     pengurutan & filter yang dulu memakai dua kolom kini memakai satu kolom.
+ *   - `jumlah_stik_tambahan` / `biaya_stik_tambahan` / `denda_overtime` pindah
+ *     ke tabel anak; nilainya diisi BookingService, bukan di-query di sini.
  */
 public interface BookingSesiRepository extends JpaRepository<BookingSesi, String> {
 
@@ -15,7 +27,7 @@ public interface BookingSesiRepository extends JpaRepository<BookingSesi, String
            select b from BookingSesi b
              join fetch b.member
              join fetch b.unit
-            order by b.tglMain desc, b.jamMulai desc
+            order by b.waktuMulai desc
            """)
     List<BookingSesi> semuanya();
 
@@ -24,9 +36,9 @@ public interface BookingSesiRepository extends JpaRepository<BookingSesi, String
              join fetch b.member
              join fetch b.unit
             where b.statusBooking = :status
-            order by b.jamMulai asc
+            order by b.waktuMulai asc
            """)
-    List<BookingSesi> findByStatus(String status);
+    List<BookingSesi> findByStatus(@Param("status") String status);
 
     long countByStatusBooking(String statusBooking);
     long countByJenisSewa(String jenisSewa);
@@ -42,7 +54,7 @@ public interface BookingSesiRepository extends JpaRepository<BookingSesi, String
              join fetch b.unit
             where b.idBooking = :id
            """)
-    java.util.Optional<BookingSesi> cariLengkap(@org.springframework.data.repository.query.Param("id") String id);
+    Optional<BookingSesi> cariLengkap(@Param("id") String id);
 
     /** Dipakai penjaga hapus member (mencerminkan FK ON DELETE RESTRICT). */
     long countByMember_IdMember(String idMember);
@@ -56,9 +68,9 @@ public interface BookingSesiRepository extends JpaRepository<BookingSesi, String
              join fetch b.member
              join fetch b.unit
             where b.member.idMember = :idMember
-            order by b.tglMain desc, b.jamMulai desc
+            order by b.waktuMulai desc
            """)
-    List<BookingSesi> cariMilikMember(@org.springframework.data.repository.query.Param("idMember") String idMember);
+    List<BookingSesi> cariMilikMember(@Param("idMember") String idMember);
 
     /** Dipakai penjaga hapus unit konsol (mencerminkan FK ON DELETE RESTRICT). */
     long countByUnit_IdUnit(String idUnit);
@@ -69,4 +81,7 @@ public interface BookingSesiRepository extends JpaRepository<BookingSesi, String
      */
     @Query("select max(b.idBooking) from BookingSesi b where b.idBooking like 'BKG-%'")
     String idTerakhir();
+
+    /** Booking yang ditangani seorang karyawan (jejak audit V5-5). */
+    long countByIdKaryawan(String idKaryawan);
 }

@@ -33,7 +33,7 @@ membuat form Member tidak bisa disimpan tanpa email.
 
 **Keputusan:** `NULL`. Tanpa ini, skenario demo peringatan lunak tidak bisa di-seed.
 
-### P3 — `tb_booking_sesi.metode_bayar`: `NOT NULL` → `NULL`
+### P3 — `tb_booking.metode_bayar`: `NOT NULL` → `NULL`
 
 | Sumber | Isi |
 |---|---|
@@ -113,6 +113,6 @@ mysql -u root -e "SHOW TRIGGERS FROM db_rental_konsol_game\G"
 
 # Verifikasi nullability
 mysql -u root -e "SELECT COLUMN_NAME, IS_NULLABLE FROM information_schema.COLUMNS
-  WHERE TABLE_SCHEMA='db_rental_konsol_game' AND TABLE_NAME IN ('tb_member','tb_booking_sesi')
+  WHERE TABLE_SCHEMA='db_rental_konsol_game' AND TABLE_NAME IN ('tb_member','tb_booking')
   AND COLUMN_NAME IN ('email','alamat','metode_bayar');"
 ```

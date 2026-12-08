@@ -58,6 +58,7 @@ public class PenangananError {
     private static String kembaliKe(HttpServletRequest req) {
         String uri = req.getRequestURI();
         if (uri == null) return "/";
+        if (uri.startsWith("/karyawan")) return "/karyawan";
         if (uri.startsWith("/members")) return "/members";
         if (uri.startsWith("/units")) return "/units";
         if (uri.startsWith("/games")) return "/games";

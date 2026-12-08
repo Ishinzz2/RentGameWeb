@@ -5,9 +5,7 @@ import id.ac.rentgame.core.domain.PerpanjanganSewa;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -26,8 +24,8 @@ class PerhitunganTest {
         BookingSesi b = new BookingSesi();
         b.setIdBooking(id);
         b.setJenisSewa(jenis);
-        b.setTglMain(LocalDate.of(2026, 12, 4));
-        b.setJamMulai(LocalTime.of(10, 0));
+        // [V5-2] tgl_main + jam_mulai menyatu menjadi waktu_mulai (DATETIME).
+        b.setWaktuMulai(LocalDateTime.of(2026, 12, 4, 10, 0));
         b.setDurasiJam(durasi);
         b.setTarifPerJamSaatBooking(tarif);
         b.setBiayaStikTambahan(biayaStik);

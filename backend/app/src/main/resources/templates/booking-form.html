@@ -53,17 +53,11 @@
           </div>
 
           <div class="nb-field">
-            <label for="tglMain">Tanggal Main <span class="nb-req">*</span></label>
-            <input id="tglMain" type="date" th:field="*{tglMain}" required
-                   th:classappend="${#fields.hasErrors('tglMain')} ? 'is-invalid'">
-            <p class="nb-field__err" th:if="${#fields.hasErrors('tglMain')}" th:errors="*{tglMain}"></p>
-          </div>
-
-          <div class="nb-field">
-            <label for="jamMulai">Jam Mulai <span class="nb-req">*</span></label>
-            <input id="jamMulai" type="time" th:field="*{jamMulai}" required
-                   th:classappend="${#fields.hasErrors('jamMulai')} ? 'is-invalid'">
-            <p class="nb-field__err" th:if="${#fields.hasErrors('jamMulai')}" th:errors="*{jamMulai}"></p>
+            <label for="waktuMulai">Waktu Mulai <span class="nb-req">*</span></label>
+            <input id="waktuMulai" type="datetime-local" th:field="*{waktuMulai}" required
+                   th:classappend="${#fields.hasErrors('waktuMulai')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('waktuMulai')}" th:errors="*{waktuMulai}"></p>
+            <p class="nb-field__hint">Tanggal dan jam menyatu (kolom <code>waktu_mulai</code>).</p>
           </div>
 
           <div class="nb-field">

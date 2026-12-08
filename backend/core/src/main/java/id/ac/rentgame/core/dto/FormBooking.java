@@ -6,19 +6,17 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import org.springframework.format.annotation.DateTimeFormat;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.LocalDateTime;
 
 /**
- * Data form "Buat Booking Baru".
+ * Data form "Buat Booking Baru" (SKEMA v5).
  *
- * Field mengikuti Sub-PRD 2.A bagian Booking: id_booking, id_member, id_unit,
- * tgl_main, jam_mulai, durasi_jam, jumlah_stik_tambahan, biaya_stik_tambahan.
- * jenis_sewa ditambahkan sesuai ERD v2 (ENUM 'Di Tempat' / 'Bawa Pulang').
+ * [V5-2] `tgl_main` + `jam_mulai` sudah DIHAPUS dari database dan digabung
+ * menjadi satu kolom `waktu_mulai DATETIME`. Karena itu form hanya meminta
+ * SATU nilai: `waktuMulai` (input HTML `datetime-local`).
  *
- * tarif_per_jam_saat_booking TIDAK diinput: nilainya diambil dari master unit
- * saat disimpan (snapshot tarif), sesuai aturan "tidak ada input untuk nilai
- * turunan".
+ * `tarif_per_jam_saat_booking` tetap bukan input: nilainya snapshot dari master
+ * unit saat disimpan (aturan "tidak ada input untuk nilai turunan").
  */
 public class FormBooking {
 
@@ -35,13 +33,10 @@ public class FormBooking {
     @NotBlank(message = "Jenis sewa wajib dipilih.")
     private String jenisSewa = "Di Tempat";
 
-    @NotNull(message = "Tanggal main wajib diisi.")
-    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-    private LocalDate tglMain;
-
-    @NotNull(message = "Jam mulai wajib diisi.")
-    @DateTimeFormat(pattern = "HH:mm")
-    private LocalTime jamMulai;
+    /** [V5-2] tanggal + jam menyatu. */
+    @NotNull(message = "Waktu mulai wajib diisi.")
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
+    private LocalDateTime waktuMulai;
 
     @NotNull(message = "Durasi wajib diisi.")
     @Min(value = 1, message = "Durasi minimal 1 jam.")
@@ -65,11 +60,8 @@ public class FormBooking {
     public String getJenisSewa() { return jenisSewa; }
     public void setJenisSewa(String jenisSewa) { this.jenisSewa = jenisSewa; }
 
-    public LocalDate getTglMain() { return tglMain; }
-    public void setTglMain(LocalDate tglMain) { this.tglMain = tglMain; }
-
-    public LocalTime getJamMulai() { return jamMulai; }
-    public void setJamMulai(LocalTime jamMulai) { this.jamMulai = jamMulai; }
+    public LocalDateTime getWaktuMulai() { return waktuMulai; }
+    public void setWaktuMulai(LocalDateTime waktuMulai) { this.waktuMulai = waktuMulai; }
 
     public Integer getDurasiJam() { return durasiJam; }
     public void setDurasiJam(Integer durasiJam) { this.durasiJam = durasiJam; }

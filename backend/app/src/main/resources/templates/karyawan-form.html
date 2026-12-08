@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${judul})}"></head>
+<body>
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+<div class="nb-shell">
+  <aside th:replace="~{fragments/sidebar :: sidebar('karyawan')}"></aside>
+  <main class="nb-main">
+    <div th:replace="~{fragments/topbar :: topbar(${judul}, 'Kata sandi disimpan sebagai hash PBKDF2 — tidak pernah teks biasa')}"></div>
+
+    <section class="nb-panel glass-panel nb-form-panel">
+      <form th:action="@{${aksi}}" th:object="${form}" method="post" novalidate>
+        <div class="nb-form-grid">
+          <div class="nb-field">
+            <label for="idKaryawan">ID Karyawan <span class="nb-req">*</span></label>
+            <input id="idKaryawan" type="text" th:field="*{idKaryawan}" maxlength="10" required
+                   th:readonly="${form.modeUbah}"
+                   th:classappend="${#fields.hasErrors('idKaryawan')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('idKaryawan')}" th:errors="*{idKaryawan}"></p>
+            <p class="nb-field__hint" th:if="${form.modeUbah}">ID karyawan tidak dapat diubah setelah dibuat.</p>
+          </div>
+
+          <div class="nb-field">
+            <label for="namaLengkap">Nama Lengkap <span class="nb-req">*</span></label>
+            <input id="namaLengkap" type="text" th:field="*{namaLengkap}" maxlength="100" required
+                   th:classappend="${#fields.hasErrors('namaLengkap')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('namaLengkap')}" th:errors="*{namaLengkap}"></p>
+          </div>
+
+          <div class="nb-field">
+            <label for="username">Username <span class="nb-req">*</span></label>
+            <input id="username" type="text" th:field="*{username}" maxlength="30" required
+                   autocomplete="off"
+                   th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+            <p class="nb-field__hint">Username unik — dipakai untuk masuk di /masuk/staf.</p>
+          </div>
+
+          <div class="nb-field">
+            <label for="kataSandi">Kata Sandi
+              <span class="nb-req" th:unless="${form.modeUbah}">*</span>
+              <span class="nb-opt" th:if="${form.modeUbah}">(kosongkan = tetap)</span>
+            </label>
+            <input id="kataSandi" type="password" th:field="*{kataSandi}" maxlength="100"
+                   autocomplete="new-password"
+                   th:classappend="${#fields.hasErrors('kataSandi')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('kataSandi')}" th:errors="*{kataSandi}"></p>
+            <p class="nb-field__hint">Minimal 6 karakter. Disimpan sebagai hash PBKDF2 (120.000 iterasi).</p>
+          </div>
+
+          <div class="nb-field">
+            <label for="role">Peran <span class="nb-req">*</span></label>
+            <select id="role" th:field="*{role}" required>
+              <option value="Admin">Admin</option>
+              <option value="Kasir">Kasir</option>
+            </select>
+            <p class="nb-field__err" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></p>
+          </div>
+
+          <div class="nb-field">
+            <label for="noHp">Nomor HP <span class="nb-opt">(opsional)</span></label>
+            <input id="noHp" type="text" th:field="*{noHp}" maxlength="15"
+                   th:classappend="${#fields.hasErrors('noHp')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('noHp')}" th:errors="*{noHp}"></p>
+          </div>
+
+          <div class="nb-field">
+            <label for="tglMasuk">Tanggal Masuk <span class="nb-req">*</span></label>
+            <input id="tglMasuk" type="date" th:field="*{tglMasuk}" required
+                   th:classappend="${#fields.hasErrors('tglMasuk')} ? 'is-invalid'">
+            <p class="nb-field__err" th:if="${#fields.hasErrors('tglMasuk')}" th:errors="*{tglMasuk}"></p>
+          </div>
+
+          <div class="nb-field">
+            <label for="statusAktif">Status Akun</label>
+            <label class="nb-check">
+              <input id="statusAktif" type="checkbox" th:field="*{statusAktif}">
+              <span>Aktif (dapat masuk)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="nb-alert nb-alert--danger" th:if="${#fields.hasGlobalErrors()}" role="alert">
+          <div>
+            <p class="nb-alert__title">Tidak dapat disimpan</p>
+            <p class="nb-alert__body" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+          </div>
+        </div>
+
+        <div class="nb-form-aksi">
+          <button type="submit" class="nb-btn nb-btn--primary">Simpan perubahan</button>
+          <a class="nb-btn nb-btn--ghost" th:href="@{/karyawan}">Batal</a>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+</body>
+</html>

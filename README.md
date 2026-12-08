@@ -4,9 +4,10 @@ Aplikasi operasional rental konsol game: **dashboard kasir** + **portal penyewa 
 Backend modular Spring Boot (Java 25), tampilan server-rendered Thymeleaf, aset gaya
 dibangun dari sumber Sass/Tailwind di `frontend/` lalu disalin ke resource statis.
 
-> **Status terverifikasi (2026-12-08):** `main` bersih · **62 test hijau** (19 core + 43 app)
-> · ESLint/Stylelint `rc=0` · CI GitHub Actions **hijau** (2 job) · **14 halaman `200`**
-> · data seed nyata 8 member / 8 unit / 5 game / 12 booking.
+> **Status terverifikasi (2026-12-08, branch `feat/db-v5-karyawan`):** **74 test hijau**
+> (19 core + 55 app) · server v5 melayani **23 rute `200`** · data seed nyata
+> 8 member / 8 unit / 5 game / 3 karyawan / 12 booking (induk) + 4 `tb_sewa` + 8 `tb_main_di_tempat`.
+> Skema v5 belum di-merge ke `main` sampai operator menyetujui.
 
 ---
 
@@ -115,7 +116,7 @@ memverifikasi angka ada di [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 ```bash
 cd frontend && npm run verify          # ESLint + Stylelint + build
-cd ../backend && mvn -B -pl app -am test   # 19 test core + 43 test app
+cd ../backend && mvn -B -pl app -am test   # 19 test core + 55 test app
 ```
 
 `-am` wajib: tanpa itu modul `core` tidak dibangun dan `app` gagal kompilasi.
