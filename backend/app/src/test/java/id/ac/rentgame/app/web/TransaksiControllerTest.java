@@ -80,14 +80,14 @@ class TransaksiControllerTest {
         mvc.perform(post("/jaminan"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("jaminan"))
-                .andExpect(model().attributeHasFieldErrors("form", "idJaminan", "idBooking", "jenisJaminan"));
+                // [V5-3] id_jaminan dihapus; PK jaminan = nomor_identitas.
+                .andExpect(model().attributeHasFieldErrors("form", "idBooking", "jenisJaminan"));
     }
 
     @Test
     @DisplayName("POST /jaminan valid menyimpan lalu redirect ke daftar")
     void simpanJaminanValid() throws Exception {
         mvc.perform(post("/jaminan")
-                        .param("idJaminan", "JMN-001")
                         .param("idBooking", "BKG-001")
                         .param("jenisJaminan", "KTP")
                         .param("nomorIdentitas", "3273010101010001"))
@@ -103,7 +103,6 @@ class TransaksiControllerTest {
                 .when(jaminan).simpan(any());
 
         mvc.perform(post("/jaminan")
-                        .param("idJaminan", "JMN-002")
                         .param("idBooking", "BKG-002")
                         .param("jenisJaminan", "KTP")
                         .param("nomorIdentitas", "3273010101010002"))
@@ -117,7 +116,7 @@ class TransaksiControllerTest {
     @Test
     @DisplayName("POST /jaminan/{id}/kembalikan menandai Dikembalikan")
     void kembalikanJaminan() throws Exception {
-        mvc.perform(post("/jaminan/JMN-001/kembalikan"))
+        mvc.perform(post("/jaminan/3273010101010001/kembalikan"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/jaminan"))
                 .andExpect(flash().attributeExists("sukses"));
@@ -126,7 +125,7 @@ class TransaksiControllerTest {
     @Test
     @DisplayName("POST /jaminan/{id}/sita menandai Disita")
     void sitaJaminan() throws Exception {
-        mvc.perform(post("/jaminan/JMN-001/sita"))
+        mvc.perform(post("/jaminan/3273010101010001/sita"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/jaminan"))
                 .andExpect(flash().attributeExists("sukses"));

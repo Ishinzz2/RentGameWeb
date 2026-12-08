@@ -9,21 +9,21 @@ import java.util.List;
 /**
  * Perhitungan nilai turunan booking (tidak pernah disimpan ke database).
  *
- * Rumus mengikuti ERD v2 / prompt_sewa_bawa_pulang_figcraft.md:
- *   jadwal selesai      = tgl_main + jam_mulai + durasi_jam
- *   batas kembali       = jadwal selesai + total durasi perpanjangan
- *   total tagihan sesi  = durasi_jam x tarif_per_jam_saat_booking
- *                         + biaya_stik_tambahan + denda_overtime
- *                         + total biaya perpanjangan
- * Tidak ada tarif harian terpisah untuk Bawa Pulang.
+ * SKEMA v5: titik awal waktu adalah `waktu_mulai` (DATETIME) — bukan lagi
+ * gabungan `tgl_main` + `jam_mulai` yang sudah dihapus.
+ *   jadwal selesai     = waktu_mulai + durasi_jam
+ *   batas kembali      = jadwal selesai + total durasi perpanjangan
+ *   total tagihan sesi = durasi_jam x tarif_per_jam_saat_booking
+ *                        + biaya_stik_tambahan + denda_overtime
+ *                        + total biaya perpanjangan
  */
 public final class Perhitungan {
 
     private Perhitungan() {}
 
     public static LocalDateTime jadwalSelesaiAwal(BookingSesi b) {
-        if (b.getTglMain() == null || b.getJamMulai() == null || b.getDurasiJam() == null) return null;
-        return LocalDateTime.of(b.getTglMain(), b.getJamMulai()).plusHours(b.getDurasiJam());
+        if (b == null || b.getWaktuMulai() == null || b.getDurasiJam() == null) return null;
+        return b.getWaktuMulai().plusHours(b.getDurasiJam());
     }
 
     public static int totalBiayaPerpanjangan(List<PerpanjanganSewa> daftar) {

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Masuk Staf')}"></head>
+<body>
+<div class="nb-mesh-bg" aria-hidden="true"></div>
+
+<!--
+  Login staf (Admin/Kasir) berbasis tb_karyawan (SKEMA v5).
+  Ini satu-satunya jalur berkredensial: username + kata sandi diverifikasi
+  lewat PBKDF2 (support/KataSandi). Halaman /masuk tanpa kredensial tetap ada.
+-->
+<main class="nb-masuk">
+  <form class="nb-masuk__kartu glass-panel" th:action="@{/masuk/staf}" th:object="${form}" method="post" novalidate>
+
+    <div class="nb-masuk__brand">
+      <div class="nb-monogram" aria-hidden="true">NB</div>
+      <strong>Neon Booth Rental</strong>
+      <span>Masuk sebagai Admin / Kasir menggunakan akun karyawan.</span>
+    </div>
+
+    <div class="nb-field">
+      <label for="username">Username <span class="nb-req">*</span></label>
+      <input id="username" type="text" th:field="*{username}" maxlength="30" required
+             autocomplete="username"
+             th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+      <p class="nb-field__err" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+    </div>
+
+    <div class="nb-field">
+      <label for="kataSandi">Kata Sandi <span class="nb-req">*</span></label>
+      <input id="kataSandi" type="password" th:field="*{kataSandi}" maxlength="100" required
+             autocomplete="current-password"
+             th:classappend="${#fields.hasErrors('kataSandi')} ? 'is-invalid'">
+      <p class="nb-field__err" th:if="${#fields.hasErrors('kataSandi')}" th:errors="*{kataSandi}"></p>
+    </div>
+
+    <p class="nb-alert nb-alert--danger" th:if="${#fields.hasGlobalErrors()}">
+      <span class="nb-alert__title">Tidak dapat masuk</span>
+      <span class="nb-alert__body" th:each="pesan : ${#fields.globalErrors()}" th:text="${pesan}">Kredensial tidak cocok.</span>
+    </p>
+
+    <button type="submit" class="nb-btn nb-btn--primary nb-btn--lg nb-masuk__masuk">Masuk</button>
+
+    <p class="nb-masuk__catatan">
+      Akun dikelola Admin pada menu <strong>Data Karyawan</strong>.
+    </p>
+  </form>
+</main>
+</body>
+</html>

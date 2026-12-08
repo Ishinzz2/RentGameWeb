@@ -41,12 +41,13 @@ mysql -u root -e "
   SELECT 'member', COUNT(*) FROM db_rental_konsol_game.tb_member
   UNION ALL SELECT 'unit', COUNT(*) FROM db_rental_konsol_game.tb_unit_konsol
   UNION ALL SELECT 'game', COUNT(*) FROM db_rental_konsol_game.tb_katalog_game
-  UNION ALL SELECT 'booking', COUNT(*) FROM db_rental_konsol_game.tb_booking_sesi
+  UNION ALL SELECT 'karyawan', COUNT(*) FROM db_rental_konsol_game.tb_karyawan
+  UNION ALL SELECT 'booking', COUNT(*) FROM db_rental_konsol_game.tb_booking
   UNION ALL SELECT 'jaminan', COUNT(*) FROM db_rental_konsol_game.tb_jaminan_sewa
   UNION ALL SELECT 'ext', COUNT(*) FROM db_rental_konsol_game.tb_perpanjangan_sewa;"
 ```
 
-Angka yang benar untuk Dataset v2: **5 / 8 / 5 / 5 / 3 / 1**.
+Angka yang benar setelah skema v5: **8 member / 8 unit / 5 game / 3 karyawan / 12 booking / 3 jaminan / 1 perpanjangan**.
 
 Catatan: seed memuat **1** baris `tb_perpanjangan_sewa` (`EXT-20260401`, Di Tempat).
 `EXT-20260406` dari DDL kanonik sengaja tidak di-seed karena bertabrakan dengan

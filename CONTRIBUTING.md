@@ -97,17 +97,24 @@ RentGameWeb/
 
 ---
 
-## 3. Skema Database Kanonik
+## 3. Skema Database Kanonik (v5)
 
-6 tabel. **Nama tabel dan kolom tidak boleh diubah** dari DDL kanonik.
+9 tabel. **Nama tabel dan kolom tidak boleh diubah** dari DDL kanonik `database/01-schema.sql`.
+
+Ciri khas v5: `tb_booking` adalah **induk tunggal** transaksi; rincian dipisah ke dua
+tabel anak ber-PK bersama (`@MapsId`) menurut `jenis_sewa`. `tb_karyawan` memegang
+kendali akun Admin/Kasir.
 
 | Tabel | PK | Kolom penting |
 |---|---|---|
 | `tb_member` | `id_member` | `nama_lengkap`, `no_hp` (unique), `email` (NULL, unique), `alamat` (NULL), `tgl_daftar` |
+| `tb_karyawan` | `id_karyawan` | `nama_lengkap`, `username` (unique), `password_hash` PBKDF2 (`pbkdf2$iter$salt$hash`), `role` ENUM(Admin,Kasir), `no_hp`, `status_aktif`, `tgl_masuk` |
 | `tb_unit_konsol` | `id_unit` | `nama_konsol`, `nomor_bilik`, `tipe_bilik` ENUM(Reguler,VIP), `tarif_per_jam`, `jumlah_stik_bawaan`, `status_unit` ENUM(Tersedia,Dipakai,Maintenance) |
 | `tb_katalog_game` | `id_game` | `id_unit` FK, `judul_game`, `genre`, `rating_usia`, UNIQUE(`id_unit`,`judul_game`) |
-| `tb_booking_sesi` | `id_booking` | `id_member` FK, `id_unit` FK, `jenis_sewa` ENUM(Di Tempat,Bawa Pulang), `tgl_main`, `jam_mulai`, `durasi_jam`, `tarif_per_jam_saat_booking`, `jumlah_stik_tambahan`, `biaya_stik_tambahan`, `denda_overtime`, `waktu_checkin`, `waktu_checkout`, `waktu_bayar`, `metode_bayar` (NULL), `status_booking` ENUM(Menunggu,Berjalan,Selesai,Batal) |
-| `tb_jaminan_sewa` | `id_jaminan` | `id_booking` FK, `jenis_jaminan` ENUM(KTP,SIM,Kartu Pelajar/KTM,Deposit Tunai), `nomor_identitas` (NULL), `nominal_deposit`, `waktu_serah`, `waktu_ambil_balik`, `status_jaminan` ENUM(Ditahan,Dikembalikan,Disita/Hangus) |
+| `tb_booking` | `id_booking` | `id_member` FK, `id_unit` FK, `jenis_sewa` ENUM(Di Tempat,Bawa Pulang), **`waktu_mulai` DATETIME** (pengganti `tgl_main`+`jam_mulai`), `durasi_jam`, `tarif_per_jam_saat_booking`, `waktu_checkin`, `waktu_checkout`, `waktu_bayar`, `metode_bayar` (NULL), `status_booking` ENUM(Menunggu,Berjalan,Selesai,Batal), `id_karyawan` FK (NULL, jejak kasir) |
+| `tb_sewa` | `id_booking` | **anak Bawa Pulang** (PK = FK ke `tb_booking`), `jumlah_stik_tambahan`, `biaya_stik_tambahan`, `denda_overtime` |
+| `tb_main_di_tempat` | `id_booking` | **anak Di Tempat** (PK = FK ke `tb_booking`), `jumlah_stik_tambahan`, `biaya_stik_tambahan`, `denda_overtime`, `nomor_bilik_snapshot` |
+| `tb_jaminan_sewa` | **`nomor_identitas`** | `id_booking` FK, `jenis_jaminan` ENUM(KTP,SIM,Kartu Pelajar/KTM,Deposit Tunai), `nominal_deposit`, `waktu_serah`, `waktu_ambil_balik`, `status_jaminan` ENUM(Ditahan,Dikembalikan,Disita/Hangus) |
 | `tb_perpanjangan_sewa` | `id_perpanjangan` | `id_booking` FK, `waktu_pengajuan`, `tambahan_durasi`, `biaya_perpanjangan`, `metode_bayar`, `batas_kembali_lama`, `batas_kembali_baru` |
 
 ### 3 penyesuaian yang WAJIB dipertahankan (lihat `docs/SCHEMA-NOTES.md`)
@@ -116,13 +123,23 @@ RentGameWeb/
 |---|---|---|
 | P1 | `tb_member.email` NOT NULL → **NULL** | Form Member di Sub-PRD menetapkan email opsional |
 | P2 | `tb_member.alamat` NOT NULL → **NULL** | Alamat opsional; Dataset v2 butuh Maya Putri alamat kosong sebagai demo peringatan lunak |
-| P3 | `tb_booking_sesi.metode_bayar` NOT NULL → **NULL** | Form "Buat Booking Baru" tidak punya field `metode_bayar`; diisi saat check-out |
+| P3 | `tb_booking.metode_bayar` NOT NULL → **NULL** | Form "Buat Booking Baru" tidak punya field `metode_bayar`; diisi saat check-out |
+
+### Perubahan v5 yang mengikat
+
+| Kode | Perubahan | Alasan |
+|---|---|---|
+| V5-1 | Tabel baru `tb_karyawan` (akun Admin/Kasir, `password_hash` PBKDF2) | Login staf berkredensial; satu-satunya jalur ber-password |
+| V5-2 | `tgl_main` + `jam_mulai` DIGABUNG → `waktu_mulai DATETIME` | Satu titik waktu, tidak ada dua kolom yang bisa bertentangan |
+| V5-3 | PK `tb_jaminan_sewa`: `id_jaminan` → **`nomor_identitas`** | Nomor identitas adalah identitas nyata jaminan; ID buatan dihapus |
+| V5-4 | `tb_booking_sesi` dipecah → `tb_booking` (induk) + `tb_sewa` / `tb_main_di_tempat` (anak, PK bersama) | Kolom khusus per jenis sewa tidak lagi saling menganggur; trigger menjaga jenis |
+| V5-5 | `tb_booking.id_karyawan` mencatat kasir yang membuat booking | Jejak audit admin↔user |
 
 ### Nilai turunan — DILARANG DISIMPAN
 
-Dihitung di `core/service/Perhitungan.java` dan disimpan sebagai field `@Transient`:
+Dihitung di `core/support/Perhitungan.java` dan disimpan sebagai field `@Transient`:
 
-- `jadwalSelesaiAwal` = `tgl_main + jam_mulai + durasi_jam`
+- `jadwalSelesaiAwal` = `waktu_mulai + durasi_jam`
 - `batasKembaliEfektif` = `jadwalSelesaiAwal + total durasi perpanjangan`
 - `totalTagihanSesi` = `durasi_jam × tarif_per_jam_saat_booking + biaya_stik_tambahan + denda_overtime + total biaya perpanjangan`
 - `sisaMenit` = selisih `batasKembaliEfektif` dengan waktu sekarang
@@ -131,10 +148,13 @@ Di template, semua nilai turunan wajib **read-only** (teks, bukan input).
 
 ### Trigger database — jangan ditimpa
 
-`database/01-schema.sql` membuat 3 trigger yang menjaga aturan Bawa Pulang:
+`database/01-schema.sql` membuat 6 trigger:
 
 1. `trg_jaminan_before_insert` / `trg_jaminan_before_update` — jaminan hanya sah untuk booking `Bawa Pulang`.
 2. `trg_booking_before_update` — `Berjalan` butuh jaminan `Ditahan`; `Selesai` butuh semua jaminan selesai.
+3. `trg_booking_before_insert` — normalisasi/penjagaan nilai induk sebelum insert.
+4. `trg_sewa_cek_jenis` / `trg_main_cek_jenis` — anak hanya boleh disisipkan untuk `jenis_sewa` yang cocok
+   (menyisipkan `tb_sewa` untuk booking Di Tempat ditolak `ERROR 1644`).
 
 `spring.jpa.hibernate.ddl-auto` **harus tetap `none`**. Jangan pernah diubah ke
 `update`/`create` — Hibernate akan mengabaikan trigger dan CHECK constraint.
@@ -567,7 +587,7 @@ Aturan khusus alur Bawa Pulang (mencerminkan trigger MySQL, jangan dilonggarkan)
 - **Terima kembali** wajib menyelesaikan seluruh jaminan `Ditahan` (Kembalikan atau
   Sita) dalam transaksi yang sama, dan wajib mengisi `metode_bayar`.
 - `status_unit` mengikuti aturan 0.3.4: serah → `Dipakai`, terima kembali → `Tersedia`.
-- `metode_bayar` pada `tb_booking_sesi` tetap NULL sampai check-out (penyesuaian P3).
+- `metode_bayar` pada `tb_booking` tetap NULL sampai check-out (penyesuaian P3).
 - **Booking baru hanya untuk unit `Tersedia`.** Unit `Maintenance` dan unit yang sedang
   `Dipakai` sesi lain ditolak dengan pesan validasi (mencerminkan frame
   `Admin/Booking/State-Konflik`), bukan error 500 dan bukan diam-diam lolos.
@@ -586,7 +606,7 @@ Dua lapis verifikasi, keduanya wajib lulus sebelum pekerjaan dianggap selesai.
 | Modul | Cakupan | Jumlah |
 |---|---|---|
 | `core` | `Format`, `Konstanta`, `Perhitungan` (murni, tanpa Spring) | 19 test |
-| `app` | 9 controller lewat `MockMvcBuilders.standaloneSetup` + Mockito | 43 test |
+| `app` | 10 controller lewat `MockMvcBuilders.standaloneSetup` + Mockito | 55 test |
 
 Aturan yang mengikat:
 
@@ -692,3 +712,4 @@ jangan dibuat.
 | 2026-12-08 | **Revisi UI v3 (11 permintaan operator)**: (1) dashboard "Sesi Berjalan" dapat tombol Lihat Semua Booking; (2) tombol tambah di sudut kanan atas dihapus dari fragmen topbar; (3) Booking & Sesi mendapat panel Detail Transaksi + tombol Check-out & Pembayaran per baris (`?pilih=`); (4) **konsep sidebar melayang dibatalkan** — sidebar statis 264 px, label selalu tampil, konten 312 px, logika rail/hover/pin + `localStorage` dihapus dari CSS & `app.js`; (5) ID Perpanjangan dibuat sistem dan read-only; (6) laporan pendapatan dapat periode (hari/bulan/tahun/semua) + baris KPI Estimasi Bersih (hanya sesi `Selesai`); (7) rekap jadi "Rekap Omzet per Tipe Bilik" (VIP/Reguler) + "Rekap Omzet per Unit Konsol" (ID Unit, Nama Konsol, Bilik, Tipe, Total Jam, Total Omzet); (8) member dapat indikator Aktif (hijau) / Terdaftar (biru) dari query `Berjalan`, subjudul "pelanggan terdaftar" dihapus; (9) chip VIP emas (`--nb-vip-*`, specificity `body .nb-chip--vip`); (10) login Admin & Member tanpa kredensial; (11) filter katalog game (idGame/unit/judul/genre/rating) & pencarian member (ID/nama); (12) halaman cetak A8 ditulis ulang sesuai `Proto/A8 Cetak Pendapatan` (Letterhead, SummaryBox, A. per Tipe, B. per Unit, tanda tangan). Gate: 19 core + 43 app test hijau, ESLint/Stylelint rc=0, 12 rute `200`. |
 | 2026-12-08 | **Revisi UI v4 (kerapian tata letak)**: (1) rasio panel laporan diperbaiki lewat kelas baru `nb-dash-grid--laporan` (`440fr : 832fr`) sehingga *Rekap Omzet per Unit Konsol* lebih lebar dari *Rekap Omzet per Tipe Bilik* — diukur 370 px vs 699 px pada viewport 1440; (2) sidebar dipepetkan: `--nb-float-gap` 24 → **14 px**, `--nb-float-w` 264 → **248 px**, `--nb-sidebar-w` 312 → **276 px** sehingga konten utama bertambah 36 px (18/18 label nav tetap utuh, 0 terpotong); (3) `.nb-rincian` pada panel *Detail Transaksi* (A5) dan kartu identitas *Profil* (M5) dirapatkan ke `max-content` + `column-gap: 14px` / `row-gap: 7px` (sebelumnya jarak label→nilai melebar sisa kolom 220 px). Gate: eslint/stylelint rc=0, 43 test app + 19 test core hijau, 13 rute 200, 0 error log |
 | 2026-12-08 | **Prasyarat instalasi di README**: tambah §2 `README.md` (227 baris, 11.083 B) berisi tabel komponen wajib + versi terukur dari mesin ini (JDK Temurin 25.0.5.1+2, Maven 3.10.2 lokal di `.tools/`, Node 26.14.0/CI 22, npm 11.21.3, MySQL 9.4.0 Laragon :3306, Git 2.56.1), daftar 7 dependensi frontend dari `package-lock.json`, daftar eksplisit yang TIDAK perlu dipasang (Docker/Testcontainers, Gradle, unduh font CDN), dan §2.4 cek cepat 5 perintah. Sekaligus perbaiki inkonsistensi nyata: script `package.json` `fonts` dihapus (menunjuk `scripts/fetch-fonts.mjs` yang tidak ada, `MODULE_NOT_FOUND`), `./mvnw` di §5.1/§5.2/§5.5 dan pohon struktur diganti `mvn` + catatan wrapper rusak, `npm install` -> `npm ci` |
+| 2026-12-08 | **Migrasi skema v5 (database krusial)**: (1) tabel baru `tb_karyawan` (PK `id_karyawan`, `username` UNIQUE, `password_hash` PBKDF2 `pbkdf2$iter$salt$hash`, `role` Admin/Kasir, `status_aktif`) menjadi pemegang kendali akun Admin/Kasir; (2) `tb_booking_sesi` dipecah menjadi induk `tb_booking` + anak `tb_sewa` (Bawa Pulang) dan `tb_main_di_tempat` (Di Tempat) memakai PK bersama `@MapsId`; (3) kolom `jam_mulai` DIHAPUS — `tgl_main` + `jam_mulai` digabung menjadi `waktu_mulai DATETIME`; (4) PK `tb_jaminan_sewa` pindah dari `id_jaminan` ke `nomor_identitas` (Deposit Tunai memakai kuitansi `DEP-YYYYMMDD-NNN`); (5) `jumlah_stik_tambahan`/`biaya_stik_tambahan`/`denda_overtime` pindah ke tabel anak; (6) 6 trigger (`trg_booking_before_insert/update`, `trg_jaminan_before_insert/update`, `trg_sewa_cek_jenis`, `trg_main_cek_jenis`) menjaga jenis sewa dan urutan jaminan; (7) CRUD Karyawan (`/karyawan`) + login staf berkredensial (`/masuk/staf`, sesi `karyawanId`/`karyawanRole`) dengan penjaga "minimal satu Admin aktif" dan penolakan hapus bila sudah tercatat di booking; (8) `BookingTulisService` menulis induk+anak, `Perhitungan` memakai `waktu_mulai`. Gate: 19 test core + 55 test app hijau, 23 rute `200` (kecuali `/member/katalog` 302 karena gate sesi), 0 ERROR di log, uji tulis nyata ke MySQL v5 (induk+anak, jaminan PK baru, check-out denda ke tabel anak, trigger menolak anak yang salah jenis) lalu data uji dibersihkan kembali ke baseline 12/4/8/3/1/3. |

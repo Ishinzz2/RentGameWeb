@@ -23,13 +23,16 @@ Tidak ada rute atau atribut yang ditulis tanpa diverifikasi.
 | 11 | `/reports/revenue/cetak` | `revenue-cetak` | Cetak Laporan Pendapatan · Neon Booth | Laporan Pendapatan Rental & Denda | 7 |
 | 12 | `/reports/inventory/cetak` | `inventory-cetak` | Cetak Laporan Inventaris · Neon Booth | Laporan Inventaris Unit & Katalog Game | 15 |
 | 13 | `/masuk` | `masuk` | Pilih Peran · Neon Booth | — (kartu peran) | 0 |
-| 14 | `/member` | `member-masuk` | Pilih Peran · Neon Booth | — (kartu peran) | 0 |
+| 14 | `/masuk/staf` | `masuk-staf` | Masuk Staf · Neon Booth | — (form login) | 0 |
+| 15 | `/karyawan` | `karyawan` | Data Karyawan · Neon Booth | Data Karyawan | 3 |
+| 16 | `/karyawan/baru` | `karyawan-form` | Tambah Karyawan · Neon Booth | Tambah Karyawan | 0 |
+| 17 | `/member` | `member-masuk` | Pilih Peran · Neon Booth | — (kartu peran) | 0 |
 
-Ukuran HTML terukur (byte): `/` 18.349 · `/members` 12.409 · `/units` 25.722 ·
-`/games` 9.629 · `/bookings` 22.309 · `/bookings/baru` 11.265 · `/jaminan` 13.812 ·
-`/extend` 10.352 · `/reports/revenue` 9.955 · `/reports/inventory` 12.884 ·
-`/reports/revenue/cetak` 4.929 · `/reports/inventory/cetak` 7.657 · `/masuk` 2.990 ·
-`/member` 3.140.
+Ukuran HTML terukur (byte, build v5 berjalan di `:8080`): `/` 18.886 · `/members` 15.267 ·
+`/members/baru` 8.325 · `/units` 25.951 · `/games` 12.324 · `/bookings` 22.819 ·
+`/bookings/baru` 11.265 · `/jaminan` 13.820 · `/extend` 11.008 · `/reports/revenue` 14.151 ·
+`/reports/inventory` 13.268 · `/reports/revenue/cetak` 7.367 · `/reports/inventory/cetak` 7.657 ·
+`/karyawan` 10.736 · `/karyawan/baru` 9.314 · `/masuk` 1.994 · `/masuk/staf` 1.801 · `/member` 3.242.
 
 **Catatan penting:** `/booking-form` dan `/booking-terima` **tidak ada** (404). Rute
 form booking adalah **`/bookings/baru`** dan form check-out adalah

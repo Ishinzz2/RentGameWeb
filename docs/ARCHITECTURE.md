@@ -74,7 +74,7 @@ Aturan ini berlaku untuk `BookingSesiRepository`, `JaminanSewaRepository`, dan
 
 | Nilai | Rumus |
 |---|---|
-| `jadwalSelesaiAwal` | `tgl_main + jam_mulai + durasi_jam` |
+| `jadwalSelesaiAwal` | `waktu_mulai (DATETIME) + durasi_jam` |
 | `batasKembaliEfektif` | `jadwalSelesaiAwal + Σ tambahan_durasi` |
 | `totalTagihanSesi` | `durasi_jam × tarif_per_jam_saat_booking + biaya_stik_tambahan + denda_overtime + Σ biaya_perpanjangan` |
 | `sisaMenit` | `batasKembaliEfektif − sekarang` |

@@ -52,6 +52,14 @@
         <span class="nb-nav__label">Katalog Game</span>
       </a>
     </li>
+    <li>
+      <a class="nb-nav__link" th:classappend="${aktif == 'karyawan'} ? 'is-active'" th:href="@{/karyawan}">
+        <span class="nb-nav__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M9 13h6"/></svg>
+        </span>
+        <span class="nb-nav__label">Data Karyawan</span>
+      </a>
+    </li>
   </ul>
 
   <div class="nb-sidebar__section">Transaksi</div>

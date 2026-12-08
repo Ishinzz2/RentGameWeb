@@ -9,20 +9,28 @@ Tidak ada perkiraan.
 
 `backend/core/src/main/java/id/ac/rentgame/core/` — **38 berkas / ~2.4k baris**
 
-### `domain/` — 6 entity = 6 tabel kanonik
+### `domain/` — 9 entity = 9 tabel skema v5
 
 | Berkas | Baris | Tabel | Kolom | `@Transient` |
 |---|---|---|---|---|
-| `BookingSesi.java` | 172 | `tb_booking_sesi` | 14 | **7** |
-| `JaminanSewa.java` | 71 | `tb_jaminan_sewa` | 7 | 0 |
+| `BookingSesi.java` | 194 | `tb_booking` (induk) | 12 | **13** |
+| `Sewa.java` | 59 | `tb_sewa` (anak, Bawa Pulang) | 4 | 0 |
+| `MainDiTempat.java` | 59 | `tb_main_di_tempat` (anak, Di Tempat) | 5 | 0 |
+| `Karyawan.java` | 88 | `tb_karyawan` (akun admin/kasir) | 10 | 0 |
+| `JaminanSewa.java` | 82 | `tb_jaminan_sewa` (PK `nomor_identitas`) | 7 | 0 |
 | `KatalogGame.java` | 47 | `tb_katalog_game` | 4 | 0 |
 | `Member.java` | 62 | `tb_member` | 6 | 0 |
 | `PerpanjanganSewa.java` | 60 | `tb_perpanjangan_sewa` | 7 | 0 |
 | `UnitKonsol.java` | 68 | `tb_unit_konsol` | 7 | 0 |
 
-Tujuh field `@Transient` pada `BookingSesi` adalah **nilai turunan** yang tidak pernah
+**Skema v5:** `tgl_main` + `jam_mulai` digabung menjadi `waktu_mulai DATETIME`, dan
+`jumlah_stik_tambahan`/`biaya_stik_tambahan`/`denda_overtime` pindah ke tabel anak
+(`tb_sewa` / `tb_main_di_tempat`, PK bersama lewat `@MapsId`).
+
+Field `@Transient` pada `BookingSesi` adalah **nilai turunan** yang tidak pernah
 disimpan: `jadwalSelesaiAwal`, `batasKembaliEfektif`, `totalPerpanjangan`,
-`totalDurasiPerpanjangan`, `totalTagihanSesi`, `sisaMenit`, dan satu penanda bantu.
+`totalDurasiPerpanjangan`, `totalTagihanSesi`, `sisaMenit`, `jumlahStikTambahan`,
+`biayaStikTambahan`, `dendaOvertime`, `namaKaryawan`, dan penanda bantu lain.
 
 ### `repository/` — 6 berkas, 5 `@Query` eksplisit
 
@@ -99,17 +107,18 @@ di-`JOIN FETCH` di repository, bukan diakses lazy di view.
 | `web/TransaksiController.java` | 141 | `/jaminan`, `/extend` |
 | `web/LaporanController.java` | 77 | `/reports/**` (4 rute termasuk cetak) |
 | `web/PortalMemberController.java` | 262 | `/member/**` (11 rute) |
-| `web/MasukController.java` | 28 | `/masuk` |
+| `web/KaryawanController.java` | 144 | `/karyawan/**` (CRUD akun admin/kasir) |
+| `web/MasukController.java` | 85 | `/masuk`, `/masuk/staf`, `/masuk/keluar` |
 | `web/HomeAdvice.java` | 25 | `@ModelAttribute tahun`, `hariIni` |
 | `web/PenangananError.java` | 71 | 3 handler error → `error.html` |
 
-Total anotasi mapping: **30 `@GetMapping`** + **22 `@PostMapping`**.
+Total anotasi mapping: **35 `@GetMapping`** + **27 `@PostMapping`**.
 
 ---
 
-## 3. Template Thymeleaf — 31 berkas / 2.893 baris
+## 3. Template Thymeleaf — 34 berkas / 3.356 baris
 
-**25 halaman** (satu per view) + **6 fragmen**.
+**28 halaman** (satu per view) + **6 fragmen**.
 
 | Kelompok | Berkas |
 |---|---|
@@ -117,7 +126,8 @@ Total anotasi mapping: **30 `@GetMapping`** + **22 `@PostMapping`**.
 | Form | `member-form`, `unit-form`, `game-form`, `booking-form`, `booking-terima` |
 | Laporan | `revenue`, `inventory`, `revenue-cetak`, `inventory-cetak` |
 | Portal Member | `member-masuk`, `member-beranda`, `member-katalog`, `member-ajukan`, `member-booking`, `member-profil` |
-| Lain | `masuk`, `hapus` (dipakai 3 modul), `error` |
+| Karyawan (v5) | `karyawan`, `karyawan-form`, `masuk-staf` |
+| Lain | `masuk`, `hapus` (dipakai 4 modul), `error` |
 | Fragmen | `head`, `sidebar`, `sidebar-member`, `topbar`, `flash`, `mobilebar-member` |
 
 Berkas terbesar: `dashboard.html` 246 baris, `jaminan.html` 176, `member-booking.html` 150.
