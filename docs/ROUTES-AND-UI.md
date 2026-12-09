@@ -116,14 +116,14 @@ kembali `redirect:/member`. Tidak ada RBAC lain — portal ini **bukan** autenti
 
 ---
 
-## 4. Kontrak interaksi `data-*` (`frontend/assets/js/app.js`, 410 baris)
+## 4. Kontrak interaksi `data-*` (`frontend/assets/js/app.js`, 412 baris)
 
 JS **tidak** memakai selector kelas sebagai kontrak. Semua perilaku diikat ke atribut.
 Daftar lengkap yang benar-benar dibaca skrip (20 hook):
 
 | Atribut | Perilaku |
 |---|---|
-| `data-aksi="tema"` | balik tema terang/gelap, simpan `localStorage["nb-tema"]` |
+| `data-aksi="tema"` | balik tema terang/gelap, simpan `localStorage["nb-tema"]`; semua pemicu disinkronkan (portal member punya 2: sidebar + tab mobilebar) |
 | `data-aksi="cetak"` | `window.print()` |
 | `data-aksi="sidebar"` | mobile: drawer (`body.sidebar-open`); desktop: tidak ada aksi (sidebar statis) |
 | `data-batas="ISO"` | hitung mundur sisa waktu; lewat batas → teks `Terlambat +Xj Ym` + `text-danger` |

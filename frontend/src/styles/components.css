@@ -1951,12 +1951,3 @@ body.nb-portal-member .nb-topbar {
   }
   .nb-mobilebar__tab.is-active { animation: none; }
 }
-
-
-/* --- Tombol Rincian: desktop memakai drawer, mobile memakai bottom sheet -- */
-.nb-rincian-mobile { display: none; }
-
-@media (max-width: 992px) {
-  .nb-rincian-desktop { display: none; }
-  .nb-rincian-mobile  { display: inline-flex; }
-}

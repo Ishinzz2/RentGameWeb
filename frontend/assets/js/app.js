@@ -37,16 +37,17 @@
   function duaAngka(n) { return (n < 10 ? "0" : "") + n; }
 
   /* ------------------------------------------------------------------ tema --- */
-  const tombolTema = () => document.querySelector("[data-aksi='tema']");
+  /* Portal member punya DUA tombol tema (sidebar desktop + tab mobilebar),
+     jadi seluruh pemicu harus disinkronkan, bukan hanya yang pertama. */
+  const semuaTombolTema = () => document.querySelectorAll("[data-aksi='tema']");
 
   function terapkanTema(tema) {
     AKAR.setAttribute("data-theme", tema);
     tulisSimpanan(KUNCI_TEMA, tema);
-    const tombol = tombolTema();
-    if (tombol) {
+    semuaTombolTema().forEach((tombol) => {
       tombol.setAttribute("aria-pressed", tema === "dark" ? "true" : "false");
       tombol.setAttribute("title", tema === "dark" ? "Aktifkan tema terang" : "Aktifkan tema gelap");
-    }
+    });
   }
 
   function temaAwal() {

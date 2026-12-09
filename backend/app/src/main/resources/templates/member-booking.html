@@ -78,7 +78,9 @@
         <div class="nb-formstack">
           <div class="nb-panel__head">
             <h2 id="judul-drawer">Detail Booking</h2>
-            <span class="nb-badge nb-badge--info" th:if="${dipilih != null}" th:text="${dipilih.statusBooking}">Menunggu</span>
+            <span class="nb-badge" th:if="${dipilih != null}"
+                  th:classappend="${T(id.ac.rentgame.core.support.Konstanta).badgeBooking(dipilih.statusBooking)}"
+                  th:text="${dipilih.statusBooking}">Menunggu</span>
           </div>
 
           <div th:if="${dipilih != null}">

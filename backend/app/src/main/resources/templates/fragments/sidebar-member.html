@@ -61,6 +61,13 @@
   </ul>
 
   <div class="nb-sidebar__foot">
+    <button type="button" class="nb-nav__link" data-aksi="tema" aria-pressed="false" title="Aktifkan tema gelap">
+      <span class="nb-nav__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+      </span>
+      <span class="nb-nav__label">Tema terang/gelap</span>
+    </button>
+
     <form th:action="@{/member/keluar}" method="post">
       <button type="submit" class="nb-nav__link" title="Ganti peran: kembali ke halaman masuk">
         <span class="nb-nav__icon" aria-hidden="true">

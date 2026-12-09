@@ -226,13 +226,42 @@
               <span class="nb-mono nb-muted" th:text="${b.idBooking}">BKG-000</span>
             </div>
 
+            <p class="nb-detail__sub">Data Transaksi</p>
             <dl class="nb-rincian">
               <dt>Member</dt>
               <dd th:text="|${b.member.namaLengkap} (${b.member.idMember})|">Nama</dd>
+              <dt>Kontak</dt>
+              <dd class="nb-mono" th:text="${b.member.noHp}">08xx</dd>
               <dt>Unit</dt>
-              <dd th:text="|${b.unit.idUnit} &middot; ${b.unit.nomorBilik}|">Unit</dd>
+              <dd th:text="|${b.unit.idUnit} &middot; ${b.unit.nomorBilik} &middot; ${b.unit.namaKonsol}|">Unit</dd>
+              <dt>Jenis sewa</dt>
+              <dd th:text="${b.jenisSewa}">Di Tempat</dd>
+              <dt>Jadwal mulai</dt>
+              <dd class="nb-mono"
+                  th:text="|${T(id.ac.rentgame.core.support.Format).tanggal(b.tglMain)} &middot; ${T(id.ac.rentgame.core.support.Format).jam(b.jamMulai)}|">-</dd>
+              <dt>Durasi</dt>
+              <dd class="nb-mono" th:text="|${b.durasiJam} jam &middot; ${T(id.ac.rentgame.core.support.Format).rupiah(b.tarifPerJamSaatBooking)}/jam|">0 jam</dd>
               <dt>Batas kembali</dt>
               <dd class="nb-mono" th:text="${b.batasKembaliEfektifTeks}">-</dd>
+              <dt>Sisa waktu</dt>
+              <dd class="nb-mono" th:classappend="${b.terlambat} ? 'text-danger'"
+                  th:text="${b.sisaWaktuTeks}">-</dd>
+            </dl>
+
+            <!-- Rincian tagihan sesi (read-only, nilai turunan dihitung Perhitungan) -->
+            <p class="nb-detail__sub">Rincian Tagihan Sesi</p>
+            <dl class="nb-rincian">
+              <dt>Sewa dasar</dt>
+              <dd class="nb-mono"
+                  th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.durasiJam * b.tarifPerJamSaatBooking)}">Rp 0</dd>
+              <dt>Stik tambahan</dt>
+              <dd class="nb-mono"
+                  th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.biayaStikTambahan)}">Rp 0</dd>
+              <dt>Perpanjangan</dt>
+              <dd class="nb-mono" th:text="${b.totalPerpanjanganTeks}">Rp 0</dd>
+              <dt>Denda overtime</dt>
+              <dd class="nb-mono"
+                  th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.dendaOvertime)}">Rp 0</dd>
               <dt>Total tagihan sesi</dt>
               <dd class="nb-mono nb-strong" th:text="${b.totalTagihanTeks}">Rp 0</dd>
             </dl>
