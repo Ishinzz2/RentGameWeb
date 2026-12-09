@@ -15,7 +15,7 @@ Tidak ada perkiraan.
 |---|---|---|---|---|
 | `BookingSesi.java` | 194 | `tb_booking` (induk) | 12 | **13** |
 | `Sewa.java` | 59 | `tb_sewa` (anak, Bawa Pulang) | 4 | 0 |
-| `MainDiTempat.java` | 59 | `tb_main_di_tempat` (anak, Di Tempat) | 5 | 0 |
+| `MainDiTempat.java` | 56 | `tb_main_di_tempat` (anak, Di Tempat) | 4 | 0 |
 | `Karyawan.java` | 88 | `tb_karyawan` (akun admin/kasir) | 10 | 0 |
 | `JaminanSewa.java` | 82 | `tb_jaminan_sewa` (PK `nomor_identitas`) | 7 | 0 |
 | `KatalogGame.java` | 47 | `tb_katalog_game` | 4 | 0 |
@@ -26,6 +26,9 @@ Tidak ada perkiraan.
 **Skema v5:** `tgl_main` + `jam_mulai` digabung menjadi `waktu_mulai DATETIME`, dan
 `jumlah_stik_tambahan`/`biaya_stik_tambahan`/`denda_overtime` pindah ke tabel anak
 (`tb_sewa` / `tb_main_di_tempat`, PK bersama lewat `@MapsId`).
+
+**V7:** `tb_main_di_tempat.denda_overtime` **dihapus** — denda overtime hanya
+disimpan di `tb_sewa.denda_overtime` (Bawa Pulang).
 
 Field `@Transient` pada `BookingSesi` adalah **nilai turunan** yang tidak pernah
 disimpan: `jadwalSelesaiAwal`, `batasKembaliEfektif`, `totalPerpanjangan`,

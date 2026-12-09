@@ -21,7 +21,7 @@ kendali akun Admin/Kasir.
 | `tb_katalog_game` | `id_game` | `id_unit` FK, `judul_game`, `genre`, `rating_usia`, UNIQUE(`id_unit`,`judul_game`) |
 | `tb_booking` | `id_booking` | `id_member` FK, `id_unit` FK, `jenis_sewa` ENUM(Di Tempat,Bawa Pulang), **`waktu_mulai` DATETIME** (pengganti `tgl_main`+`jam_mulai`), `durasi_jam`, `tarif_per_jam_saat_booking`, `waktu_checkin`, `waktu_checkout`, `waktu_bayar`, `metode_bayar` (NULL), `status_booking` ENUM(Menunggu,Berjalan,Selesai,Batal), `id_karyawan` FK (NULL, jejak kasir) |
 | `tb_sewa` | `id_booking` | **anak Bawa Pulang** (PK = FK ke `tb_booking`), `jumlah_stik_tambahan`, `biaya_stik_tambahan`, `denda_overtime` |
-| `tb_main_di_tempat` | `id_booking` | **anak Di Tempat** (PK = FK ke `tb_booking`), `jumlah_stik_tambahan`, `biaya_stik_tambahan`, `denda_overtime`, `nomor_bilik_snapshot` |
+| `tb_main_di_tempat` | `id_booking` | **anak Di Tempat** (PK = FK ke `tb_booking`), `jumlah_stik_tambahan`, `biaya_stik_tambahan`, `nomor_bilik_snapshot` — **tanpa** `denda_overtime` (V7) |
 | `tb_jaminan_sewa` | **`nomor_identitas`** | `id_booking` FK, `jenis_jaminan` ENUM(KTP,SIM,Kartu Pelajar/KTM,Deposit Tunai), `nominal_deposit`, `waktu_serah`, `waktu_ambil_balik`, `status_jaminan` ENUM(Ditahan,Dikembalikan,Disita/Hangus) |
 | `tb_perpanjangan_sewa` | `id_perpanjangan` | `id_booking` FK, `waktu_pengajuan`, `tambahan_durasi`, `biaya_perpanjangan`, `metode_bayar`, `batas_kembali_lama`, `batas_kembali_baru` |
 
@@ -42,6 +42,7 @@ kendali akun Admin/Kasir.
 | V5-3 | PK `tb_jaminan_sewa`: `id_jaminan` → **`nomor_identitas`** | Nomor identitas adalah identitas nyata jaminan; ID buatan dihapus |
 | V5-4 | `tb_booking_sesi` dipecah → `tb_booking` (induk) + `tb_sewa` / `tb_main_di_tempat` (anak, PK bersama) | Kolom khusus per jenis sewa tidak lagi saling menganggur; trigger menjaga jenis |
 | V5-5 | `tb_booking.id_karyawan` mencatat kasir yang membuat booking | Jejak audit admin↔user |
+| V7-1 | `tb_main_di_tempat.denda_overtime` **DIHAPUS** | Denda overtime hanya bermakna untuk unit yang dibawa pulang; nilainya tinggal di `tb_sewa.denda_overtime`. Booking Di Tempat selalu `0` |
 
 ### Nilai turunan — DILARANG DISIMPAN
 
@@ -50,6 +51,7 @@ Dihitung di `core/support/Perhitungan.java` dan disimpan sebagai field `@Transie
 - `jadwalSelesaiAwal` = `waktu_mulai + durasi_jam`
 - `batasKembaliEfektif` = `jadwalSelesaiAwal + total durasi perpanjangan`
 - `totalTagihanSesi` = `durasi_jam × tarif_per_jam_saat_booking + biaya_stik_tambahan + denda_overtime + total biaya perpanjangan`
+  (denda overtime hanya terisi untuk Bawa Pulang — sumbernya `tb_sewa.denda_overtime`; Di Tempat selalu `0`)
 - `sisaMenit` = selisih `batasKembaliEfektif` dengan waktu sekarang
 
 Di template, semua nilai turunan wajib **read-only** (teks, bukan input).

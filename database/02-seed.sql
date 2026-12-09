@@ -86,16 +86,16 @@ VALUES
 -- 6. tb_main_di_tempat — 8 transaksi Di Tempat (anak)
 -- ---------------------------------------------------------------------------
 INSERT INTO tb_main_di_tempat
-  (id_booking, jumlah_stik_tambahan, biaya_stik_tambahan, denda_overtime, nomor_bilik_snapshot)
+  (id_booking, jumlah_stik_tambahan, biaya_stik_tambahan, nomor_bilik_snapshot)
 VALUES
-  ('BKG-20260401', 1, 10000, 0, 'Bilik 03'),
-  ('BKG-20260402', 0,     0, 0, 'Bilik 01'),
-  ('BKG-20260403', 0,     0, 0, 'Bilik 06'),
-  ('BKG-20260404', 0,     0, 0, 'Bilik 04'),
-  ('BKG-20260405', 0,     0, 0, 'Bilik 08'),
-  ('BKG-20260400', 0,     0, 0, 'Bilik 02'),
-  ('BKG-20260399', 0,     0, 0, 'Bilik 02'),
-  ('BKG-20260398', 0,     0, 0, 'Bilik 04');
+  ('BKG-20260401', 1, 10000, 'Bilik 03'),
+  ('BKG-20260402', 0,     0, 'Bilik 01'),
+  ('BKG-20260403', 0,     0, 'Bilik 06'),
+  ('BKG-20260404', 0,     0, 'Bilik 04'),
+  ('BKG-20260405', 0,     0, 'Bilik 08'),
+  ('BKG-20260400', 0,     0, 'Bilik 02'),
+  ('BKG-20260399', 0,     0, 'Bilik 02'),
+  ('BKG-20260398', 0,     0, 'Bilik 04');
 
 -- ---------------------------------------------------------------------------
 -- 7. tb_sewa — 4 transaksi Bawa Pulang (anak)

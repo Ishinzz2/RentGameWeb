@@ -12,6 +12,10 @@ import jakarta.persistence.Table;
 /**
  * tb_main_di_tempat — detail transaksi MAIN DI TEMPAT (V5-4).
  * Kunci berbagi dengan induk (`id_booking`) lewat @MapsId.
+ *
+ * [V7] Kolom `denda_overtime` DIHAPUS dari tabel ini. Denda overtime hanya
+ * berlaku untuk unit yang dibawa pulang, sehingga nilainya tinggal di
+ * `tb_sewa.denda_overtime`; booking Di Tempat selalu 0.
  */
 @Entity
 @Table(name = "tb_main_di_tempat")
@@ -32,9 +36,6 @@ public class MainDiTempat {
     @Column(name = "biaya_stik_tambahan", nullable = false)
     private Integer biayaStikTambahan = 0;
 
-    @Column(name = "denda_overtime", nullable = false)
-    private Integer dendaOvertime = 0;
-
     @Column(name = "nomor_bilik_snapshot", length = 20)
     private String nomorBilikSnapshot;
 
@@ -49,9 +50,6 @@ public class MainDiTempat {
 
     public Integer getBiayaStikTambahan() { return biayaStikTambahan; }
     public void setBiayaStikTambahan(Integer v) { this.biayaStikTambahan = v == null ? 0 : v; }
-
-    public Integer getDendaOvertime() { return dendaOvertime; }
-    public void setDendaOvertime(Integer v) { this.dendaOvertime = v == null ? 0 : v; }
 
     public String getNomorBilikSnapshot() { return nomorBilikSnapshot; }
     public void setNomorBilikSnapshot(String v) { this.nomorBilikSnapshot = v; }

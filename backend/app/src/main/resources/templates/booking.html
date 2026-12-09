@@ -153,9 +153,11 @@
                 th:text="${T(id.ac.rentgame.core.support.Format).rupiah(detail.biayaStikTambahan)}">Rp 0</dd>
             <dt>Perpanjangan</dt>
             <dd class="nb-mono" th:text="${detail.totalPerpanjanganTeks}">Rp 0</dd>
-            <dt>Denda overtime</dt>
-            <dd class="nb-mono"
-                th:text="${T(id.ac.rentgame.core.support.Format).rupiah(detail.dendaOvertime)}">Rp 0</dd>
+            <th:block th:if="${detail.bawaPulang}">
+              <dt>Denda overtime</dt>
+              <dd class="nb-mono"
+                  th:text="${T(id.ac.rentgame.core.support.Format).rupiah(detail.dendaOvertime)}">Rp 0</dd>
+            </th:block>
             <dt>Total tagihan</dt>
             <dd class="nb-mono nb-strong" th:text="${detail.totalTagihanTeks}">Rp 0</dd>
           </dl>
@@ -284,11 +286,14 @@
                 <span class="nb-modal__catatan">Wajib diisi</span>
               </div>
             <div class="nb-form-grid">
-              <div class="nb-field">
+              <div class="nb-field" th:if="${b.bawaPulang}">
                 <label th:attr="for=${'denda-' + b.idBooking}">Denda Overtime (Rp)</label>
                 <input type="number" min="0" step="500" name="dendaOvertime" value="0"
                        th:attr="id=${'denda-' + b.idBooking}">
                 <p class="nb-field__hint">Denda disimpan pada tabel detail sewa, bukan induk.</p>
+              </div>
+              <div class="nb-field nb-field--full" th:unless="${b.bawaPulang}">
+                <p class="nb-field__hint">Sewa Di Tempat tidak mengenal denda overtime &mdash; tidak ada yang perlu diisi.</p>
               </div>
 
               <div class="nb-field">
