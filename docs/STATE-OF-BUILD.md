@@ -154,7 +154,7 @@ tidak pernah disediakan. Seed hanya memuat 11 sesi non-Batal.
 4. **CI memakai `actions/*@v4`** — GitHub menandai Node 20 deprecated (anotasi, bukan
    kegagalan). Naik ke `v5` belum dilakukan.
 5. **`figma.figcraft` adalah acuan rasa visual, bukan target 1:1.** Konsekuensinya
-   beberapa geometri mockup sengaja tidak diikuti (lihat `CONTRIBUTING.md` §4.3).
+   beberapa geometri mockup sengaja tidak diikuti (lihat `CODE-STANDARDS.md` §4.3).
 6. **Portal Member bukan autentikasi.** Tidak ada kata sandi, OTP, atau RBAC.
 
 ---
