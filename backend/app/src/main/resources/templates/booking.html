@@ -81,8 +81,17 @@
                         th:text="${b.statusBooking}">Menunggu</span>
                 </td>
                 <td class="nb-aksi">
-                  <a class="nb-btn nb-btn--ghost nb-btn--sm"
-                     th:href="@{/bookings(status=${dipilih}, pilih=${b.idBooking})}">Detail</a>
+                  <span class="nb-aksi__group">
+                    <!--
+                      Tabel hanya memuat SATU aksi: membuka Detail Transaksi.
+                      Aksi siklus (Check-out, Tambah Durasi, Kelola Jaminan)
+                      sengaja HANYA ada di panel Detail Transaksi, sesuai
+                      permintaan: tombol per-user berada di "Detail Transaksi",
+                      bukan di "Daftar Booking".
+                    -->
+                    <a class="nb-btn nb-btn--ghost nb-btn--sm"
+                       th:href="@{/bookings(status=${dipilih}, pilih=${b.idBooking})}">Detail</a>
+                  </span>
                 </td>
               </tr>
             </tbody>
@@ -169,12 +178,20 @@
         </div>
 
         <div class="nb-detail__aksi">
-          <a class="nb-btn nb-btn--primary nb-detail__utama"
-             th:if="${detail.statusBooking == 'Berjalan'}"
-             th:href="@{/bookings/{id}/terima(id=${detail.idBooking})}">
+          <button type="button" class="nb-btn nb-btn--primary nb-detail__utama"
+                  th:if="${detail.statusBooking == 'Berjalan'}"
+                  th:attr="data-modal-buka=${'co-' + detail.idBooking}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
             Check-out &amp; Pembayaran
-          </a>
+          </button>
+
+          <a class="nb-btn nb-btn--ghost"
+             th:if="${detail.statusBooking == 'Berjalan'}"
+             th:href="@{/extend(booking=${detail.idBooking})}">Tambah Durasi</a>
+
+          <a class="nb-btn nb-btn--ghost"
+             th:if="${detail.statusBooking == 'Berjalan' and detail.bawaPulang}"
+             th:href="@{/jaminan(booking=${detail.idBooking})}">Kelola Jaminan</a>
 
           <form th:if="${detail.statusBooking == 'Menunggu'}"
                 th:action="@{/bookings/{id}/serah(id=${detail.idBooking})}" method="post">
@@ -192,6 +209,120 @@
         </div>
       </section>
     </div>
+    <!--
+      MODAL CHECK-OUT PER TRANSAKSI (acuan figma Proto/A5 Modal Check-Out).
+      Satu modal untuk setiap booking berstatus Berjalan. Formulir mengirim ke
+      rute yang SUDAH ADA (POST /bookings/{id}/terima), jadi validasi server
+      tidak berubah: denda >= 0, metode bayar wajib, dan jaminan Bawa Pulang
+      wajib diselesaikan sebelum status menjadi Selesai.
+    -->
+    <div th:each="b : ${daftar}" th:if="${b.statusBooking == 'Berjalan'}">
+      <div class="nb-scrim" th:attr="data-modal=${'co-' + b.idBooking}" aria-hidden="true">
+        <div class="nb-modal glass-modal" role="dialog" aria-modal="true"
+             th:attr="aria-labelledby=${'judul-co-' + b.idBooking}">
+          <form th:action="@{/bookings/{id}/terima(id=${b.idBooking})}" method="post" novalidate>
+            <div class="nb-panel__head">
+              <h2 th:attr="id=${'judul-co-' + b.idBooking}">Check-out &amp; Pembayaran</h2>
+              <span class="nb-mono nb-muted" th:text="${b.idBooking}">BKG-000</span>
+            </div>
+
+            <!-- DOMAIN 1: Data transaksi (identitas + jadwal sesi) -->
+            <section class="nb-modal__seksi">
+              <div class="nb-modal__kepala">
+                <h3 class="nb-modal__judul">Data Transaksi</h3>
+                <span class="nb-modal__catatan nb-mono" th:text="${b.idBooking}">BKG-000</span>
+              </div>
+              <dl class="nb-rincian nb-rincian--modal">
+                <dt>Member</dt>
+                <dd th:text="|${b.member.namaLengkap} (${b.member.idMember})|">Nama</dd>
+                <dt>Kontak</dt>
+                <dd class="nb-mono" th:text="${b.member.noHp}">08xx</dd>
+                <dt>Unit</dt>
+                <dd th:text="|${b.unit.idUnit} &middot; ${b.unit.nomorBilik} &middot; ${b.unit.namaKonsol}|">Unit</dd>
+                <dt>Jenis sewa</dt>
+                <dd th:text="${b.jenisSewa}">Di Tempat</dd>
+                <dt>Jadwal mulai</dt>
+                <dd class="nb-mono"
+                    th:text="|${T(id.ac.rentgame.core.support.Format).tanggal(b.tglMain)} &middot; ${T(id.ac.rentgame.core.support.Format).jam(b.jamMulai)}|">-</dd>
+                <dt>Durasi</dt>
+                <dd class="nb-mono" th:text="|${b.durasiJam} jam &middot; ${T(id.ac.rentgame.core.support.Format).rupiah(b.tarifPerJamSaatBooking)}/jam|">0 jam</dd>
+                <dt>Batas kembali</dt>
+                <dd class="nb-mono" th:text="${b.batasKembaliEfektifTeks}">-</dd>
+                <dt>Sisa waktu</dt>
+                <dd class="nb-mono" th:classappend="${b.terlambat} ? 'text-danger'"
+                    th:text="${b.sisaWaktuTeks}">-</dd>
+              </dl>
+            </section>
+
+            <!-- DOMAIN 2: Rincian tagihan sesi (nilai turunan, read-only) -->
+            <section class="nb-modal__seksi">
+              <div class="nb-modal__kepala">
+                <h3 class="nb-modal__judul">Rincian Tagihan Sesi</h3>
+                <span class="nb-modal__catatan">Nilai turunan &middot; read-only</span>
+              </div>
+              <dl class="nb-rincian nb-rincian--modal">
+                <dt>Sewa dasar</dt>
+                <dd class="nb-mono"
+                    th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.durasiJam * b.tarifPerJamSaatBooking)}">Rp 0</dd>
+                <dt>Stik tambahan</dt>
+                <dd class="nb-mono"
+                    th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.biayaStikTambahan)}">Rp 0</dd>
+                <dt>Perpanjangan</dt>
+                <dd class="nb-mono" th:text="${b.totalPerpanjanganTeks}">Rp 0</dd>
+                <dt>Denda overtime</dt>
+                <dd class="nb-mono"
+                    th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.dendaOvertime)}">Rp 0</dd>
+                <dt class="nb-rincian__total">Total tagihan sesi</dt>
+                <dd class="nb-mono nb-rincian__total" th:text="${b.totalTagihanTeks}">Rp 0</dd>
+              </dl>
+            </section>
+
+            <!-- DOMAIN 3: Pembayaran & jaminan (satu-satunya bagian yang diisi) -->
+            <section class="nb-modal__seksi">
+              <div class="nb-modal__kepala">
+                <h3 class="nb-modal__judul">Pembayaran &amp; Jaminan</h3>
+                <span class="nb-modal__catatan">Wajib diisi</span>
+              </div>
+            <div class="nb-form-grid">
+              <div class="nb-field">
+                <label th:attr="for=${'denda-' + b.idBooking}">Denda Overtime (Rp)</label>
+                <input type="number" min="0" step="500" name="dendaOvertime" value="0"
+                       th:attr="id=${'denda-' + b.idBooking}">
+                <p class="nb-field__hint">Denda disimpan pada tabel detail sewa, bukan induk.</p>
+              </div>
+
+              <div class="nb-field">
+                <label th:attr="for=${'bayar-' + b.idBooking}">Metode Bayar <span class="nb-req">*</span></label>
+                <select name="metodeBayar" required th:attr="id=${'bayar-' + b.idBooking}">
+                  <option value="">&#8212; pilih metode &#8212;</option>
+                  <option value="Tunai">Tunai</option>
+                  <option value="QRIS">QRIS</option>
+                  <option value="Transfer Bank">Transfer Bank</option>
+                </select>
+              </div>
+
+              <div class="nb-field nb-field--full" th:if="${b.bawaPulang}">
+                <label>Penyelesaian Jaminan <span class="nb-req">*</span></label>
+                <div class="nb-pill-group" role="radiogroup" aria-label="Penyelesaian jaminan">
+                  <label><input type="radio" name="aksiJaminan" value="Kembalikan"
+                                class="visually-hidden" checked> Kembalikan jaminan</label>
+                  <label><input type="radio" name="aksiJaminan" value="Sita"
+                                class="visually-hidden"> Sita / Hangus</label>
+                </div>
+                <p class="nb-field__hint">Seluruh jaminan berstatus Ditahan untuk booking ini diselesaikan.</p>
+              </div>
+            </div>
+            </section>
+
+            <div class="nb-form-aksi">
+              <button type="submit" class="nb-btn nb-btn--primary">Selesaikan check-out</button>
+              <button type="button" class="nb-btn nb-btn--ghost" data-modal-tutup>Batal</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
   </main>
 </div>
 </body>

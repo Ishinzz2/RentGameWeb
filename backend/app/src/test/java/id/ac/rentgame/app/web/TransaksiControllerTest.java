@@ -1,5 +1,6 @@
 package id.ac.rentgame.app.web;
 
+import id.ac.rentgame.core.domain.BookingSesi;
 import id.ac.rentgame.core.service.JaminanService;
 import id.ac.rentgame.core.service.PerpanjanganService;
 import id.ac.rentgame.core.support.AturanBisnisException;
@@ -167,6 +168,69 @@ class TransaksiControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("extend"))
                 .andExpect(model().attributeHasFieldErrors("form", "tambahanDurasi"));
+    }
+
+    // ------------------------------------------------- A5 -> A6/A7 preselection
+
+    private BookingSesi bookingBerjalan(String id) {
+        BookingSesi b = new BookingSesi();
+        b.setIdBooking(id);
+        b.setStatusBooking("Berjalan");
+        b.setJenisSewa("Bawa Pulang");
+        return b;
+    }
+
+    @Test
+    @DisplayName("GET /extend?booking=BKG-001 memilih booking itu pada form perpanjangan")
+    void extendPreselectDariUrl() throws Exception {
+        when(perpanjangan.bookingBerjalan())
+                .thenReturn(List.of(bookingBerjalan("BKG-001"), bookingBerjalan("BKG-002")));
+
+        mvc.perform(get("/extend").param("booking", "BKG-002"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("extend"))
+                .andExpect(model().attribute("form",
+                        org.hamcrest.Matchers.hasProperty("idBooking",
+                                org.hamcrest.Matchers.is("BKG-002"))));
+    }
+
+    @Test
+    @DisplayName("GET /extend?booking=<tidak sah> tidak dipercaya; jatuh ke booking berjalan pertama")
+    void extendPreselectDiabaikanBilaTidakSah() throws Exception {
+        when(perpanjangan.bookingBerjalan())
+                .thenReturn(List.of(bookingBerjalan("BKG-001")));
+
+        mvc.perform(get("/extend").param("booking", "BKG-PALSU"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("form",
+                        org.hamcrest.Matchers.hasProperty("idBooking",
+                                org.hamcrest.Matchers.is("BKG-001"))));
+    }
+
+    @Test
+    @DisplayName("GET /jaminan?booking=BKG-001 memilih booking itu pada form jaminan")
+    void jaminanPreselectDariUrl() throws Exception {
+        BookingSesi b = bookingBerjalan("BKG-001");
+        when(jaminan.bookingBawaPulangAktif()).thenReturn(List.of(b));
+
+        mvc.perform(get("/jaminan").param("booking", "BKG-001"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("jaminan"))
+                .andExpect(model().attribute("form",
+                        org.hamcrest.Matchers.hasProperty("idBooking",
+                                org.hamcrest.Matchers.is("BKG-001"))));
+    }
+
+    @Test
+    @DisplayName("GET /jaminan?booking=<tidak sah> tidak dipercaya; form tetap kosong")
+    void jaminanPreselectDiabaikanBilaTidakSah() throws Exception {
+        when(jaminan.bookingBawaPulangAktif()).thenReturn(List.of(bookingBerjalan("BKG-001")));
+
+        mvc.perform(get("/jaminan").param("booking", "BKG-PALSU"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("form",
+                        org.hamcrest.Matchers.hasProperty("idBooking",
+                                org.hamcrest.Matchers.nullValue())));
     }
 
     @Test

@@ -482,3 +482,16 @@ body .nb-dot {
 
 /* Chip status di dalam tabel tetap sejajar baris (tidak melipat). */
 .nb-table .nb-chip { white-space: nowrap; }
+
+/* --- Tombol Rincian Booking Saya: satu tombol per viewport ---------------------
+   `body .nb-btn { display: inline-flex }` di berkas ini dimuat SETELAH
+   components.css, jadi aturan di sana kalah walau specificity-nya sama.
+   Karena itu pemilik aturan visibilitas tombol Rincian ada di sini, dan
+   selector-nya dinaikkan ke (0,2,1) agar menang tanpa `!important`.
+   Desktop -> drawer (tautan), mobile -> bottom sheet (tombol). */
+body .nb-bookingcard__bot .nb-rincian-mobile { display: none; }
+
+@media (max-width: 992px) {
+  body .nb-bookingcard__bot .nb-rincian-desktop { display: none; }
+  body .nb-bookingcard__bot .nb-rincian-mobile  { display: inline-flex; }
+}

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
@@ -46,13 +47,22 @@ public class TransaksiController {
     // -------------------------------------------------------------- jaminan
 
     @GetMapping("/jaminan")
-    public String jaminan(Model model) {
+    public String jaminan(@RequestParam(name = "booking", required = false) String booking, Model model) {
         FormJaminan f = new FormJaminan();
         f.setJenisJaminan(Konstanta.JAMINAN_KTP);
         f.setNominalDeposit(0);
+
+        List<BookingSesi> pilihan = jaminanService.bookingBawaPulangAktif();
+        // Tombol "Kelola Jaminan" di A5 mengirim ?booking=<id>. Nilai hanya
+        // dipakai bila memang ada di daftar sah (hasil query), bukan dipercaya
+        // begitu saja dari URL.
+        if (booking != null && pilihan.stream().anyMatch(b -> b.getIdBooking().equals(booking))) {
+            f.setIdBooking(booking);
+        }
+
         model.addAttribute("form", f);
         model.addAttribute("daftar", jaminanService.semua());
-        model.addAttribute("pilihanBooking", jaminanService.bookingBawaPulangAktif());
+        model.addAttribute("pilihanBooking", pilihan);
         model.addAttribute("menungguJaminan", jaminanService.menungguJaminan());
         model.addAttribute("menuAktif", "jaminan");
         return "jaminan";
@@ -102,7 +112,7 @@ public class TransaksiController {
     // ---------------------------------------------------------- perpanjangan
 
     @GetMapping("/extend")
-    public String extend(Model model) {
+    public String extend(@RequestParam(name = "booking", required = false) String booking, Model model) {
         FormPerpanjangan f = new FormPerpanjangan();
         f.setIdPerpanjangan(perpanjanganService.idPerpanjanganBaru());
         f.setTambahanDurasi(1);
@@ -110,9 +120,15 @@ public class TransaksiController {
         f.setMetodeBayar(Konstanta.BAYAR_TUNAI);
 
         List<BookingSesi> berjalan = perpanjanganService.bookingBerjalan();
-        // Default pilihan = penyewa yang sedang berjalan pertama, supaya kasir
-        // tidak perlu memilih ulang saat hanya ada satu sesi aktif.
-        if (!berjalan.isEmpty()) {
+        // Tombol "Tambah Durasi" di A5 mengirim ?booking=<id>; nilainya hanya
+        // dipakai bila booking itu benar-benar berstatus Berjalan.
+        boolean dipilihDariUrl = booking != null
+                && berjalan.stream().anyMatch(b -> b.getIdBooking().equals(booking));
+        if (dipilihDariUrl) {
+            f.setIdBooking(booking);
+        } else if (!berjalan.isEmpty()) {
+            // Default pilihan = penyewa yang sedang berjalan pertama, supaya kasir
+            // tidak perlu memilih ulang saat hanya ada satu sesi aktif.
             f.setIdBooking(berjalan.get(0).getIdBooking());
         }
 

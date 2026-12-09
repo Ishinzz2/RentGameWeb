@@ -20,18 +20,18 @@ Bagian ini dipindahkan dari `CONTRIBUTING.md` §5.6. Ringkasan tampilan + ukuran
 | GET/POST | `/units`, `/units/baru`, `/units/{id}`, `/units/{id}/ubah`, `/units/{id}/hapus` | Idem untuk Unit Konsol |
 | GET | `/games?idGame=&idUnit=&judul=&genre=&rating=` | Katalog Game + 5 filter (bukan sort) |
 | GET/POST | `/games/baru`, `/games/{id}`, `/games/{id}/ubah`, `/games/{id}/hapus` | Form & hapus Katalog Game |
-| GET | `/bookings?status=&pilih=` | Booking & Sesi + filter status + Detail Transaksi (`pilih`) |
+| GET | `/bookings?status=&pilih=` | Booking & Sesi + filter status + Detail Transaksi (`pilih`). Aksi siklus (Check-out, Tambah Durasi, Kelola Jaminan) HANYA di panel Detail Transaksi |
 | GET | `/bookings/baru` | Form buat booking |
 | POST | `/bookings` | Simpan booking baru (status Menunggu) |
 | POST | `/bookings/{id}/serah` | Serah unit / check-in (Menunggu → Berjalan) |
 | GET | `/bookings/{id}/terima` | Form terima kembali (check-out) |
 | POST | `/bookings/{id}/terima` | Selesaikan check-out (Berjalan → Selesai) |
 | POST | `/bookings/{id}/batal` | Batalkan booking berstatus Menunggu |
-| GET | `/jaminan` | Jaminan Sewa (daftar + form + panel menunggu) |
+| GET | `/jaminan?booking=` | Jaminan Sewa (daftar + form + panel menunggu); `booking` memilih baris pada form bila memang ada di daftar sah |
 | POST | `/jaminan` | Catat jaminan baru (khusus Bawa Pulang) |
 | POST | `/jaminan/{id}/kembalikan` | Tandai jaminan Dikembalikan |
 | POST | `/jaminan/{id}/sita` | Tandai jaminan Disita/Hangus |
-| GET | `/extend` | Perpanjangan (riwayat + form) |
+| GET | `/extend?booking=` | Perpanjangan (riwayat + form); `booking` memilih penyewa Berjalan bila sah, selain itu jatuh ke penyewa pertama |
 | POST | `/extend` | Catat perpanjangan; `idPerpanjangan` dibuat sistem (`EXT-########`), bukan diketik |
 | GET | `/reports/revenue?periode=` | Laporan Pendapatan & Denda + periode `hari|bulan|tahun|semua` + Estimasi Bersih |
 | GET | `/reports/inventory` | Laporan Inventaris & Game |

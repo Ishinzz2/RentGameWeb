@@ -37,16 +37,17 @@
   function duaAngka(n) { return (n < 10 ? "0" : "") + n; }
 
   /* ------------------------------------------------------------------ tema --- */
-  const tombolTema = () => document.querySelector("[data-aksi='tema']");
+  /* Portal member punya DUA tombol tema (sidebar desktop + tab mobilebar),
+     jadi seluruh pemicu harus disinkronkan, bukan hanya yang pertama. */
+  const semuaTombolTema = () => document.querySelectorAll("[data-aksi='tema']");
 
   function terapkanTema(tema) {
     AKAR.setAttribute("data-theme", tema);
     tulisSimpanan(KUNCI_TEMA, tema);
-    const tombol = tombolTema();
-    if (tombol) {
+    semuaTombolTema().forEach((tombol) => {
       tombol.setAttribute("aria-pressed", tema === "dark" ? "true" : "false");
       tombol.setAttribute("title", tema === "dark" ? "Aktifkan tema terang" : "Aktifkan tema gelap");
-    }
+    });
   }
 
   function temaAwal() {
@@ -290,6 +291,76 @@
     });
   }
 
+  /* ---------------------------------------------------------------- modal A5 --- */
+  /* Modal Check-out per transaksi (Proto/A5 Modal Check-Out).
+     Kontrak: pemicu [data-modal-buka="id"], panel .nb-scrim[data-modal="id"],
+     penutup [data-modal-tutup], Escape, dan klik di luar dialog. */
+  function pasangModal() {
+    const pemicu = document.querySelectorAll("[data-modal-buka]");
+    if (!pemicu.length) return;
+
+    const semuaScrim = () => Array.prototype.slice.call(
+      document.querySelectorAll(".nb-scrim[data-modal]")
+    );
+
+    const tutup = (scrim) => {
+      if (!scrim) return;
+      scrim.classList.remove("is-tampil");
+      const dialog = scrim.querySelector(".nb-modal");
+      if (dialog) dialog.classList.remove("is-tampil");
+      scrim.setAttribute("aria-hidden", "true");
+      if (!document.querySelector(".nb-scrim[data-modal].is-tampil")) {
+        document.body.classList.remove("modal-terbuka");
+      }
+    };
+
+    const buka = (id) => {
+      const scrim = semuaScrim().filter(
+        (el) => el.getAttribute("data-modal") === id
+      )[0];
+      if (!scrim) return;
+
+      semuaScrim().forEach(tutup);
+
+      scrim.setAttribute("aria-hidden", "false");
+      scrim.classList.add("is-tampil");
+      document.body.classList.add("modal-terbuka");
+
+      const dialog = scrim.querySelector(".nb-modal");
+      if (dialog) {
+        window.requestAnimationFrame(() => dialog.classList.add("is-tampil"));
+        const fokus = dialog.querySelector("select, input, button");
+        if (fokus) fokus.focus({ preventScroll: true });
+      }
+    };
+
+    pemicu.forEach((el) => {
+      el.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        buka(el.getAttribute("data-modal-buka"));
+      });
+    });
+
+    document.querySelectorAll("[data-modal-tutup]").forEach((el) => {
+      el.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        tutup(el.closest(".nb-scrim[data-modal]"));
+      });
+    });
+
+    document.addEventListener("click", (ev) => {
+      const scrim = ev.target.classList && ev.target.classList.contains("nb-scrim")
+        ? ev.target : null;
+      if (scrim && scrim.hasAttribute("data-modal")) tutup(scrim);
+    });
+
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape") return;
+      const terbuka = semuaScrim().filter((el) => el.classList.contains("is-tampil"));
+      if (terbuka.length) { ev.preventDefault(); tutup(terbuka[terbuka.length - 1]); }
+    });
+  }
+
   /* ------------------------------------------------------- delegasi klik global --- */
   document.addEventListener("click", (ev) => {
     if (ev.target.closest("[data-aksi='tema']")) {
@@ -336,4 +407,5 @@
   pasangTambahDurasi();
   pasangSheet();
   pasangTabBooking();
+  pasangModal();
 })();

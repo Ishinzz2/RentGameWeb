@@ -97,7 +97,7 @@ Kalau mengubah tampilan, sunting di `frontend/` lalu jalankan `npm run build`.
 
 ```bash
 cd frontend && npm ci && npm run build          # aset (sekali, dan setiap CSS/JS berubah)
-cd ../backend && mvn -B -pl app -am test        # 74 test: 19 core + 55 app
+cd ../backend && mvn -B -pl app -am test        # 78 test: 19 core + 59 app
 cd ../frontend && npm run verify                # ESLint + Stylelint + build
 ```
 

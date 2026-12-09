@@ -116,14 +116,14 @@ kembali `redirect:/member`. Tidak ada RBAC lain — portal ini **bukan** autenti
 
 ---
 
-## 4. Kontrak interaksi `data-*` (`frontend/assets/js/app.js`, 350 baris)
+## 4. Kontrak interaksi `data-*` (`frontend/assets/js/app.js`, 412 baris)
 
 JS **tidak** memakai selector kelas sebagai kontrak. Semua perilaku diikat ke atribut.
 Daftar lengkap yang benar-benar dibaca skrip (20 hook):
 
 | Atribut | Perilaku |
 |---|---|
-| `data-aksi="tema"` | balik tema terang/gelap, simpan `localStorage["nb-tema"]` |
+| `data-aksi="tema"` | balik tema terang/gelap, simpan `localStorage["nb-tema"]`; semua pemicu disinkronkan (portal member punya 2: sidebar + tab mobilebar) |
 | `data-aksi="cetak"` | `window.print()` |
 | `data-aksi="sidebar"` | mobile: drawer (`body.sidebar-open`); desktop: tidak ada aksi (sidebar statis) |
 | `data-batas="ISO"` | hitung mundur sisa waktu; lewat batas → teks `Terlambat +Xj Ym` + `text-danger` |
@@ -138,6 +138,10 @@ Daftar lengkap yang benar-benar dibaca skrip (20 hook):
 | `data-sheet-buka` / `data-sheet-tutup` | bottom sheet detail booking (mobile) |
 | `data-tab-booking` / `data-status` | tab status "Booking Saya" |
 | `data-toast="ms"` / `data-toast-tutup` | toast auto-dismiss |
+| `data-modal-buka="id"` | buka `oknum .nb-scrim[data-modal="id"]` + fokus ke kontrol pertama |
+| `.nb-scrim[data-modal]` | panel modal tersembunyi (`display:none`) sampai `is-tampil` dipasang |
+| `data-modal-tutup` | tutup modal induk; Escape dan klik di luar dialog juga menutup |
+| `.nb-modal__seksi` | kartu domain di dalam modal Check-out (Data Transaksi · Rincian Tagihan Sesi · Pembayaran & Jaminan) |
 
 Aturan perilaku yang sudah diverifikasi di browser (bukan asumsi):
 
