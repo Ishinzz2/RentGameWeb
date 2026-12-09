@@ -314,3 +314,36 @@
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
+
+
+/* ============================================================================
+   9. Modal interaktif (A5 Modal Check-Out)
+      — .nb-scrim/.nb-modal di atas hanya mendefinisikan transisi; di sini
+        ditambahkan tata letak + status tersembunyi agar scrim TIDAK menutupi
+        halaman saat modal belum dibuka.
+   ========================================================================== */
+.nb-scrim[data-modal] {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: var(--nb-space-24);
+  overflow-y: auto;
+}
+
+.nb-scrim[data-modal].is-tampil { display: flex; }
+
+.nb-scrim[data-modal] > .nb-modal {
+  width: min(560px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding: var(--nb-space-24) var(--nb-space-24) var(--nb-space-16);
+  border: 1px solid var(--nb-glass-border);
+  color: var(--nb-text-hi);
+}
+
+.nb-scrim[data-modal] > .nb-modal form { margin: 0; }
+
+.nb-scrim[data-modal] .nb-form-grid { margin-top: var(--nb-space-16); }
+.nb-scrim[data-modal] .nb-form-aksi { margin-top: var(--nb-space-16); }
+
+body.modal-terbuka { overflow: hidden; }

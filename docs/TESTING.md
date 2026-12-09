@@ -13,7 +13,7 @@ Dua lapis verifikasi, keduanya wajib lulus sebelum pekerjaan dianggap selesai.
 | Modul | Cakupan | Jumlah |
 |---|---|---|
 | `core` | `Format`, `Konstanta`, `Perhitungan` (murni, tanpa Spring) | 19 test |
-| `app` | 10 controller lewat `MockMvcBuilders.standaloneSetup` + Mockito | 55 test |
+| `app` | 11 controller lewat `MockMvcBuilders.standaloneSetup` + Mockito | 59 test |
 
 Aturan yang mengikat:
 

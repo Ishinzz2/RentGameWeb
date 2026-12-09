@@ -40,8 +40,8 @@ Setiap angka punya sumber; tidak ada yang dikarang.
 | Gate | Perintah | Hasil |
 |---|---|---|
 | Test core | `mvn -B -pl app -am test` (ikut core) | **19 test**, 0 gagal |
-| Test app | idem | **55 test**, 0 gagal |
-| **Total test** | | **74**, 0 gagal, `BUILD SUCCESS` |
+| Test app | idem | **59 test**, 0 gagal |
+| **Total test** | | **78**, 0 gagal, `BUILD SUCCESS` |
 | Lint JS | `npx eslint .` | `rc=0` |
 | Lint CSS | `npx stylelint "src/styles/**/*.css"` | `rc=0` |
 | Build aset | `npm run build` | sukses, sync ke `static/` |

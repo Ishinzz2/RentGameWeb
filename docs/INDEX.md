@@ -65,7 +65,7 @@ Total jalur baca penuh ≈ **25k token** — dibanding membaca seluruh sumber
 
 | Pertanyaan | Jawaban | Sumber |
 |---|---|---|
-| Berapa test? | **74** = 19 core + 55 app | `STATE-OF-BUILD.md` §3 |
+| Berapa test? | **78** = 19 core + 59 app | `STATE-OF-BUILD.md` §3 |
 | Berapa rute GET halaman? | **17** (semua `200`) | `ROUTES-AND-UI.md` §1 |
 | Berapa tabel? | **9** tabel + **6** trigger | `DATABASE.md` §1 |
 | Apakah ada login berkata sandi? | **Staf: ya** (`/masuk/staf`, PBKDF2 di `tb_karyawan`). **Member: tidak** — pilih nama dari daftar | `DATABASE.md` §2 |
