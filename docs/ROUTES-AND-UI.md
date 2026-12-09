@@ -141,6 +141,7 @@ Daftar lengkap yang benar-benar dibaca skrip (20 hook):
 | `data-modal-buka="id"` | buka `oknum .nb-scrim[data-modal="id"]` + fokus ke kontrol pertama |
 | `.nb-scrim[data-modal]` | panel modal tersembunyi (`display:none`) sampai `is-tampil` dipasang |
 | `data-modal-tutup` | tutup modal induk; Escape dan klik di luar dialog juga menutup |
+| `.nb-modal__seksi` | kartu domain di dalam modal Check-out (Data Transaksi · Rincian Tagihan Sesi · Pembayaran & Jaminan) |
 
 Aturan perilaku yang sudah diverifikasi di browser (bukan asumsi):
 

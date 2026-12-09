@@ -226,46 +226,63 @@
               <span class="nb-mono nb-muted" th:text="${b.idBooking}">BKG-000</span>
             </div>
 
-            <p class="nb-detail__sub">Data Transaksi</p>
-            <dl class="nb-rincian">
-              <dt>Member</dt>
-              <dd th:text="|${b.member.namaLengkap} (${b.member.idMember})|">Nama</dd>
-              <dt>Kontak</dt>
-              <dd class="nb-mono" th:text="${b.member.noHp}">08xx</dd>
-              <dt>Unit</dt>
-              <dd th:text="|${b.unit.idUnit} &middot; ${b.unit.nomorBilik} &middot; ${b.unit.namaKonsol}|">Unit</dd>
-              <dt>Jenis sewa</dt>
-              <dd th:text="${b.jenisSewa}">Di Tempat</dd>
-              <dt>Jadwal mulai</dt>
-              <dd class="nb-mono"
-                  th:text="|${T(id.ac.rentgame.core.support.Format).tanggal(b.tglMain)} &middot; ${T(id.ac.rentgame.core.support.Format).jam(b.jamMulai)}|">-</dd>
-              <dt>Durasi</dt>
-              <dd class="nb-mono" th:text="|${b.durasiJam} jam &middot; ${T(id.ac.rentgame.core.support.Format).rupiah(b.tarifPerJamSaatBooking)}/jam|">0 jam</dd>
-              <dt>Batas kembali</dt>
-              <dd class="nb-mono" th:text="${b.batasKembaliEfektifTeks}">-</dd>
-              <dt>Sisa waktu</dt>
-              <dd class="nb-mono" th:classappend="${b.terlambat} ? 'text-danger'"
-                  th:text="${b.sisaWaktuTeks}">-</dd>
-            </dl>
+            <!-- DOMAIN 1: Data transaksi (identitas + jadwal sesi) -->
+            <section class="nb-modal__seksi">
+              <div class="nb-modal__kepala">
+                <h3 class="nb-modal__judul">Data Transaksi</h3>
+                <span class="nb-modal__catatan nb-mono" th:text="${b.idBooking}">BKG-000</span>
+              </div>
+              <dl class="nb-rincian nb-rincian--modal">
+                <dt>Member</dt>
+                <dd th:text="|${b.member.namaLengkap} (${b.member.idMember})|">Nama</dd>
+                <dt>Kontak</dt>
+                <dd class="nb-mono" th:text="${b.member.noHp}">08xx</dd>
+                <dt>Unit</dt>
+                <dd th:text="|${b.unit.idUnit} &middot; ${b.unit.nomorBilik} &middot; ${b.unit.namaKonsol}|">Unit</dd>
+                <dt>Jenis sewa</dt>
+                <dd th:text="${b.jenisSewa}">Di Tempat</dd>
+                <dt>Jadwal mulai</dt>
+                <dd class="nb-mono"
+                    th:text="|${T(id.ac.rentgame.core.support.Format).tanggal(b.tglMain)} &middot; ${T(id.ac.rentgame.core.support.Format).jam(b.jamMulai)}|">-</dd>
+                <dt>Durasi</dt>
+                <dd class="nb-mono" th:text="|${b.durasiJam} jam &middot; ${T(id.ac.rentgame.core.support.Format).rupiah(b.tarifPerJamSaatBooking)}/jam|">0 jam</dd>
+                <dt>Batas kembali</dt>
+                <dd class="nb-mono" th:text="${b.batasKembaliEfektifTeks}">-</dd>
+                <dt>Sisa waktu</dt>
+                <dd class="nb-mono" th:classappend="${b.terlambat} ? 'text-danger'"
+                    th:text="${b.sisaWaktuTeks}">-</dd>
+              </dl>
+            </section>
 
-            <!-- Rincian tagihan sesi (read-only, nilai turunan dihitung Perhitungan) -->
-            <p class="nb-detail__sub">Rincian Tagihan Sesi</p>
-            <dl class="nb-rincian">
-              <dt>Sewa dasar</dt>
-              <dd class="nb-mono"
-                  th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.durasiJam * b.tarifPerJamSaatBooking)}">Rp 0</dd>
-              <dt>Stik tambahan</dt>
-              <dd class="nb-mono"
-                  th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.biayaStikTambahan)}">Rp 0</dd>
-              <dt>Perpanjangan</dt>
-              <dd class="nb-mono" th:text="${b.totalPerpanjanganTeks}">Rp 0</dd>
-              <dt>Denda overtime</dt>
-              <dd class="nb-mono"
-                  th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.dendaOvertime)}">Rp 0</dd>
-              <dt>Total tagihan sesi</dt>
-              <dd class="nb-mono nb-strong" th:text="${b.totalTagihanTeks}">Rp 0</dd>
-            </dl>
+            <!-- DOMAIN 2: Rincian tagihan sesi (nilai turunan, read-only) -->
+            <section class="nb-modal__seksi">
+              <div class="nb-modal__kepala">
+                <h3 class="nb-modal__judul">Rincian Tagihan Sesi</h3>
+                <span class="nb-modal__catatan">Nilai turunan &middot; read-only</span>
+              </div>
+              <dl class="nb-rincian nb-rincian--modal">
+                <dt>Sewa dasar</dt>
+                <dd class="nb-mono"
+                    th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.durasiJam * b.tarifPerJamSaatBooking)}">Rp 0</dd>
+                <dt>Stik tambahan</dt>
+                <dd class="nb-mono"
+                    th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.biayaStikTambahan)}">Rp 0</dd>
+                <dt>Perpanjangan</dt>
+                <dd class="nb-mono" th:text="${b.totalPerpanjanganTeks}">Rp 0</dd>
+                <dt>Denda overtime</dt>
+                <dd class="nb-mono"
+                    th:text="${T(id.ac.rentgame.core.support.Format).rupiah(b.dendaOvertime)}">Rp 0</dd>
+                <dt class="nb-rincian__total">Total tagihan sesi</dt>
+                <dd class="nb-mono nb-rincian__total" th:text="${b.totalTagihanTeks}">Rp 0</dd>
+              </dl>
+            </section>
 
+            <!-- DOMAIN 3: Pembayaran & jaminan (satu-satunya bagian yang diisi) -->
+            <section class="nb-modal__seksi">
+              <div class="nb-modal__kepala">
+                <h3 class="nb-modal__judul">Pembayaran &amp; Jaminan</h3>
+                <span class="nb-modal__catatan">Wajib diisi</span>
+              </div>
             <div class="nb-form-grid">
               <div class="nb-field">
                 <label th:attr="for=${'denda-' + b.idBooking}">Denda Overtime (Rp)</label>
@@ -295,6 +312,7 @@
                 <p class="nb-field__hint">Seluruh jaminan berstatus Ditahan untuk booking ini diselesaikan.</p>
               </div>
             </div>
+            </section>
 
             <div class="nb-form-aksi">
               <button type="submit" class="nb-btn nb-btn--primary">Selesaikan check-out</button>
