@@ -147,8 +147,15 @@ Verifikasi cepat:
 mysql -u root -t -e "
 SELECT b.jenis_sewa, COUNT(*) sesi, SUM(b.durasi_jam) jam,
        SUM(b.durasi_jam*b.tarif_per_jam_saat_booking
-           + b.biaya_stik_tambahan + b.denda_overtime) pendapatan
+           + COALESCE(s.biaya_stik_tambahan, m.biaya_stik_tambahan, 0)
+           + COALESCE(s.denda_overtime, 0)
+           + COALESCE(p.total, 0)) pendapatan
   FROM db_rental_konsol_game.tb_booking b
+  LEFT JOIN db_rental_konsol_game.tb_sewa s           ON s.id_booking = b.id_booking
+  LEFT JOIN db_rental_konsol_game.tb_main_di_tempat m ON m.id_booking = b.id_booking
+  LEFT JOIN (SELECT id_booking, SUM(biaya_perpanjangan) total
+               FROM db_rental_konsol_game.tb_perpanjangan_sewa
+              GROUP BY id_booking) p                  ON p.id_booking = b.id_booking
  WHERE b.status_booking <> 'Batal'
  GROUP BY b.jenis_sewa;"
 ```

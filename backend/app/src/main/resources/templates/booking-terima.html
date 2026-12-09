@@ -33,7 +33,7 @@
     <section class="nb-panel glass-panel nb-form-panel">
       <form th:action="@{${aksi}}" th:object="${form}" method="post" novalidate>
         <div class="nb-form-grid">
-          <div class="nb-field">
+          <div class="nb-field" th:if="${booking.bawaPulang}">
             <label for="dendaOvertime">Denda Overtime (Rp)</label>
             <input id="dendaOvertime" type="number" min="0" th:field="*{dendaOvertime}"
                    th:classappend="${#fields.hasErrors('dendaOvertime')} ? 'is-invalid'">

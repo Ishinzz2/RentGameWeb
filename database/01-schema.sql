@@ -139,18 +139,18 @@ CREATE TABLE tb_sewa (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- G. tb_main_di_tempat — [V5-4] detail transaksi MAIN DI TEMPAT
+--    [V7] `denda_overtime` DIHAPUS dari tabel ini: denda overtime hanya
+--         berlaku untuk unit yang dibawa pulang (disimpan di `tb_sewa`).
 CREATE TABLE tb_main_di_tempat (
   id_booking           VARCHAR(12) NOT NULL,
   jumlah_stik_tambahan INT         NOT NULL DEFAULT 0,
   biaya_stik_tambahan  INT         NOT NULL DEFAULT 0,
-  denda_overtime       INT         NOT NULL DEFAULT 0,
   nomor_bilik_snapshot VARCHAR(20) NULL,
   CONSTRAINT pk_tb_main_di_tempat      PRIMARY KEY (id_booking),
   CONSTRAINT fk_main_booking           FOREIGN KEY (id_booking)
     REFERENCES tb_booking (id_booking) ON UPDATE CASCADE ON DELETE CASCADE,
   CONSTRAINT chk_main_stik             CHECK (jumlah_stik_tambahan >= 0),
-  CONSTRAINT chk_main_biaya_stik       CHECK (biaya_stik_tambahan >= 0),
-  CONSTRAINT chk_main_overtime         CHECK (denda_overtime >= 0)
+  CONSTRAINT chk_main_biaya_stik       CHECK (biaya_stik_tambahan >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- H. tb_jaminan_sewa — [V5-3] PK = nomor_identitas (khusus Bawa Pulang)

@@ -131,7 +131,9 @@ public class BookingService {
         } else if (m != null) {
             b.setJumlahStikTambahan(m.getJumlahStikTambahan());
             b.setBiayaStikTambahan(m.getBiayaStikTambahan());
-            b.setDendaOvertime(m.getDendaOvertime());
+            // [V7] tb_main_di_tempat tidak lagi punya denda_overtime: denda
+            // overtime hanya berlaku untuk Bawa Pulang (tinggal di tb_sewa).
+            b.setDendaOvertime(0);
         }
 
         // 2) jejak karyawan (V5-5)

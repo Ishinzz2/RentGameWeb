@@ -223,26 +223,25 @@ public class BookingTulisService {
         }
     }
 
-    /** Menulis denda ke tb_sewa / tb_main_di_tempat sesuai jenis sewa. */
+    /**
+     * Menulis denda overtime ke `tb_sewa`.
+     *
+     * [V7] `tb_main_di_tempat.denda_overtime` DIHAPUS, jadi booking Di Tempat
+     * tidak menyimpan denda: denda overtime hanya berlaku bagi unit yang
+     * dibawa pulang. Nilai yang dikirim form untuk Di Tempat diabaikan (0).
+     */
     private void simpanDenda(BookingSesi b, int denda, LocalDateTime kapan) {
-        if (b.isBawaPulang()) {
-            Sewa s = sewaRepo.findById(b.getIdBooking()).orElseGet(() -> {
-                Sewa baru = new Sewa();
-                baru.setBooking(b);
-                return baru;
-            });
-            s.setDendaOvertime(denda);
-            sewaRepo.saveAndFlush(s);
-        } else {
-            MainDiTempat m = mainRepo.findById(b.getIdBooking()).orElseGet(() -> {
-                MainDiTempat baru = new MainDiTempat();
-                baru.setBooking(b);
-                baru.setNomorBilikSnapshot(b.getUnit() == null ? null : b.getUnit().getNomorBilik());
-                return baru;
-            });
-            m.setDendaOvertime(denda);
-            mainRepo.saveAndFlush(m);
+        if (!b.isBawaPulang()) {
+            b.setDendaOvertime(0);
+            return;
         }
+        Sewa s = sewaRepo.findById(b.getIdBooking()).orElseGet(() -> {
+            Sewa baru = new Sewa();
+            baru.setBooking(b);
+            return baru;
+        });
+        s.setDendaOvertime(denda);
+        sewaRepo.saveAndFlush(s);
     }
 
     // ---------------------------------------------------------------- batal
@@ -286,7 +285,8 @@ public class BookingTulisService {
             mainRepo.findById(b.getIdBooking()).ifPresent(m -> {
                 b.setJumlahStikTambahan(m.getJumlahStikTambahan());
                 b.setBiayaStikTambahan(m.getBiayaStikTambahan());
-                b.setDendaOvertime(m.getDendaOvertime());
+                // [V7] kolom denda_overtime sudah tidak ada di tb_main_di_tempat.
+                b.setDendaOvertime(0);
             });
         }
 
