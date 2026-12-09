@@ -20,7 +20,7 @@ Bagian ini dipindahkan dari `CONTRIBUTING.md` §5.6. Ringkasan tampilan + ukuran
 | GET/POST | `/units`, `/units/baru`, `/units/{id}`, `/units/{id}/ubah`, `/units/{id}/hapus` | Idem untuk Unit Konsol |
 | GET | `/games?idGame=&idUnit=&judul=&genre=&rating=` | Katalog Game + 5 filter (bukan sort) |
 | GET/POST | `/games/baru`, `/games/{id}`, `/games/{id}/ubah`, `/games/{id}/hapus` | Form & hapus Katalog Game |
-| GET | `/bookings?status=&pilih=` | Booking & Sesi + filter status + Detail Transaksi (`pilih`) + modal check-out per baris |
+| GET | `/bookings?status=&pilih=` | Booking & Sesi + filter status + Detail Transaksi (`pilih`). Aksi siklus (Check-out, Tambah Durasi, Kelola Jaminan) HANYA di panel Detail Transaksi |
 | GET | `/bookings/baru` | Form buat booking |
 | POST | `/bookings` | Simpan booking baru (status Menunggu) |
 | POST | `/bookings/{id}/serah` | Serah unit / check-in (Menunggu → Berjalan) |

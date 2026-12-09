@@ -82,25 +82,15 @@
                 </td>
                 <td class="nb-aksi">
                   <span class="nb-aksi__group">
+                    <!--
+                      Tabel hanya memuat SATU aksi: membuka Detail Transaksi.
+                      Aksi siklus (Check-out, Tambah Durasi, Kelola Jaminan)
+                      sengaja HANYA ada di panel Detail Transaksi, sesuai
+                      permintaan: tombol per-user berada di "Detail Transaksi",
+                      bukan di "Daftar Booking".
+                    -->
                     <a class="nb-btn nb-btn--ghost nb-btn--sm"
                        th:href="@{/bookings(status=${dipilih}, pilih=${b.idBooking})}">Detail</a>
-
-                    <!-- A5: Tambah Durasi -> tab Perpanjangan dengan penyewa terpilih -->
-                    <a class="nb-btn nb-btn--ghost nb-btn--sm"
-                       th:if="${b.statusBooking == 'Berjalan'}"
-                       th:href="@{/extend(booking=${b.idBooking})}"
-                       title="Buka tab Perpanjangan dengan penyewa ini terpilih">Tambah Durasi</a>
-
-                    <!-- A5: Kelola Jaminan -> tab Jaminan Sewa (hanya Bawa Pulang) -->
-                    <a class="nb-btn nb-btn--ghost nb-btn--sm"
-                       th:if="${b.statusBooking == 'Berjalan' and b.bawaPulang}"
-                       th:href="@{/jaminan(booking=${b.idBooking})}"
-                       title="Buka tab Jaminan Sewa dengan booking ini terpilih">Kelola Jaminan</a>
-
-                    <!-- A5: Check-out per transaksi -> modal (Proto/A5 Modal Check-Out) -->
-                    <button type="button" class="nb-btn nb-btn--primary nb-btn--sm"
-                            th:if="${b.statusBooking == 'Berjalan'}"
-                            th:attr="data-modal-buka=${'co-' + b.idBooking}">Check-out</button>
                   </span>
                 </td>
               </tr>
